@@ -1,0 +1,39 @@
+package components
+
+templ View(title, body string, exists bool) {
+	<body>
+		<h1>{ title }</h1>
+		<p><a href="/list">[List of All Pages]</a></p>
+		if exists {
+			<p><a href={ templ.URL("/edit/" + title) }>[Edit Page]</a></p>
+			<div>
+				@templ.Raw(body)
+			</div>
+		} else {
+			<p><a href={ templ.URL("/edit/" + title) }>[Create Page]</a></p>
+			<p><b>This page does not exist.</b></p>
+		}
+	</body>
+}
+
+templ Edit(title, body string) {
+	<h1>Editing { title }</h1>
+	<form action={ templ.URL("/save/" + title) } method="POST">
+		<div>
+			<textarea name="body" rows="20" cols="80">{ body }</textarea>
+		</div>
+		<div>
+			<input type="submit" value="Save"/>
+		</div>
+	</form>
+}
+
+templ List(pages []string) {
+	<h1>List of All Pages</h1>
+	<br/>
+	<ul>
+		for _, p := range pages {
+			<li><a href={ templ.URL("/view/" + p) }>{ p }</a></li>
+		}
+	</ul>
+}

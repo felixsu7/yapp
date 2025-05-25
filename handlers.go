@@ -1,70 +1,62 @@
 package main
 
 import (
-	"bytes"
 	"errors"
-	"html/template"
 	"io/fs"
 	"net/http"
 	"path/filepath"
-	"regexp"
 	"strings"
+
+	"github.com/go-chi/chi/v5"
+	"socmedclone/components"
 )
 
-var (
-	templates = template.Must(template.ParseGlob("./templates/*.html"))
-	validPath = regexp.MustCompile("^/(edit|save|view|list)/([a-zA-Z0-9 ]+)$")
-)
-
-func viewHandler(w http.ResponseWriter, r *http.Request, title string) error {
+func viewHandler(w http.ResponseWriter, r *http.Request) {
+	title := chi.URLParam(r, "title")
 	p := NewPage(title)
 
 	if err := p.Load(); err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
-			return renderTemplate(w, "pagenotexist", &p)
+			c := components.View(p.Title, "", false)
+			if err := c.Render(r.Context(), w); err != nil {
+				internalServerError(w, err)
+			}
+
+			return
 		}
 
-		return err
+		internalServerError(w, err)
+
+		return
 	}
 
-	buf := bytes.Buffer{}
-	// We need to transform the contents before sending it.
-	// Though this is a lazy hack.
-	if err := templates.ExecuteTemplate(&buf, "view.html", p); err != nil {
-		return err
+	c := components.View(p.Title, string(linkify(p.Body)), true)
+	if err := c.Render(r.Context(), w); err != nil {
+		internalServerError(w, err)
 	}
-	_, err := w.Write(linkify(buf.Bytes()))
-
-	return err
 }
 
-func editHandler(w http.ResponseWriter, r *http.Request, title string) error {
+func editHandler(w http.ResponseWriter, r *http.Request) {
+	title := chi.URLParam(r, "title")
 	p := NewPage(title)
 
 	if err := p.Load(); err != nil {
 		if !errors.Is(err, fs.ErrNotExist) {
-			return err
+			internalServerError(w, err)
+
+			return
 		}
 	}
 
-	return renderTemplate(w, "edit", &p)
-}
+	c := components.Edit(p.Title, string(p.Body))
 
-func saveHandler(w http.ResponseWriter, r *http.Request, title string) error {
-	body := r.FormValue("body")
-
-	p := Page{Title: title, Body: []byte(body)}
-	if err := p.Save(); err != nil {
-		return err
+	if err := c.Render(r.Context(), w); err != nil {
+		internalServerError(w, err)
 	}
-
-	http.Redirect(w, r, "/view/"+p.Title, http.StatusFound)
-
-	return nil
 }
 
 func listHandler(w http.ResponseWriter, r *http.Request) {
-	files, err := filepath.Glob("./pages/*.txt")
+	files, err := filepath.Glob("./data/*.txt")
 	if err != nil {
 		internalServerError(w, err)
 
@@ -73,25 +65,25 @@ func listHandler(w http.ResponseWriter, r *http.Request) {
 
 	for i, name := range files {
 		suffixTrimmed := strings.TrimSuffix(name, ".txt")
-		files[i] = strings.TrimPrefix(suffixTrimmed, "pages/")
+		files[i] = strings.TrimPrefix(suffixTrimmed, "data/")
 	}
 
-	if err := templates.ExecuteTemplate(w, "list.html", files); err != nil {
+	c := components.List(files)
+	if err := c.Render(r.Context(), w); err != nil {
 		internalServerError(w, err)
 	}
 }
 
-func makeHandler(fn func(http.ResponseWriter, *http.Request, string) error) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		m := validPath.FindStringSubmatch(r.URL.Path)
-		if m == nil {
-			http.NotFound(w, r)
+func saveHandler(w http.ResponseWriter, r *http.Request) {
+	title := chi.URLParam(r, "title")
+	body := r.FormValue("body")
 
-			return
-		}
+	p := Page{Title: title, Body: []byte(body)}
+	if err := p.Save(); err != nil {
+		internalServerError(w, err)
 
-		if err := fn(w, r, m[2]); err != nil {
-			internalServerError(w, err)
-		}
+		return
 	}
+
+	http.Redirect(w, r, "/view/"+p.Title, http.StatusFound)
 }

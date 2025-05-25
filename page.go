@@ -5,6 +5,8 @@ import (
 	"os"
 )
 
+const PagePathFormat = "data/%s.txt"
+
 type Page struct {
 	Title string
 	Body  []byte
