@@ -1,8 +1,11 @@
 package main
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
+	"path/filepath"
 )
 
 const PagePathFormat = "data/%s.txt"
@@ -22,7 +25,7 @@ func NewPage(name string) Page {
 }
 
 func (p *Page) Load() error {
-	filename := fmt.Sprintf(PagePathFormat, p.Title)
+	filename := filepath.Clean(fmt.Sprintf(PagePathFormat, p.Title))
 
 	body, err := os.ReadFile(filename)
 	if err != nil {
@@ -35,7 +38,11 @@ func (p *Page) Load() error {
 }
 
 func (p *Page) Save() error {
-	filename := fmt.Sprintf(PagePathFormat, p.Title)
+	if err := os.Mkdir("data", 0o700); err != nil && !errors.Is(err, fs.ErrExist) {
+		return err
+	}
+
+	filename := filepath.Clean(fmt.Sprintf(PagePathFormat, p.Title))
 
 	f, err := os.Create(filename)
 	if err != nil {

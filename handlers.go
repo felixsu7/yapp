@@ -26,7 +26,7 @@ func viewHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	c := components.View(p.Title, string(linkify(p.Body)), exists)
+	c := components.ViewComponent(p.Title, p.Body, exists)
 	fullPageRender(w, r, c)
 }
 
@@ -40,7 +40,7 @@ func editHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	c := components.Edit(p.Title, string(p.Body))
+	c := components.EditComponent(p.Title, p.Body)
 	fullPageRender(w, r, c)
 }
 
@@ -57,7 +57,7 @@ func listHandler(w http.ResponseWriter, r *http.Request) {
 		files[i] = strings.TrimPrefix(suffixTrimmed, "data/")
 	}
 
-	c := components.List(files)
+	c := components.ListComponent(files)
 	fullPageRender(w, r, c)
 }
 
