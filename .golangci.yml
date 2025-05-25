@@ -1,0 +1,67 @@
+version: "2"
+linters:
+  default: none
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - dogsled
+    - cyclop
+    - asasalint
+    - copyloopvar
+    - decorder
+    - dupl
+    - dupword
+    - durationcheck
+    - err113
+    - errchkjson
+    - errname
+    - errorlint
+    - exhaustive
+    - exptostd
+    - forbidigo
+    - funlen
+    - ginkgolinter
+    - gochecksumtype
+    - gocritic
+    - goconst
+    - gocognit
+    - godot
+    - gosec
+    - gosmopolitan
+    - iface
+    - importas
+    - intrange
+    - interfacebloat
+    - ireturn
+    - maintidx
+    - makezero
+    - misspell
+    - nestif
+    - nakedret
+    - nilerr
+    - nilnesserr
+    - nilnil
+    - nlreturn
+    - nonamedreturns
+    - perfsprint
+    - prealloc
+    - predeclared
+    - promlinter
+    - reassign
+    - recvcheck
+    - tagalign
+    - tagliatelle
+    - unconvert
+    - unparam
+    - usestdlibvars
+    - wastedassign
+    - wsl
+
+formatters:
+  enable:
+    - gofumpt
+    - gci
+    - golines
