@@ -1,7 +1,9 @@
 package main
 
 import (
+	"log"
 	"net/http"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -21,5 +23,16 @@ func main() {
 
 	r.Post("/save/{title}", saveHandler)
 
-	http.ListenAndServe(":8080", r)
+	staticDir := http.FileServer(http.Dir("static"))
+	r.Handle("/static/*", http.StripPrefix("/static/", staticDir))
+
+	server := &http.Server{
+		Addr:              ":8080",
+		Handler:           r,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+
+	if err := server.ListenAndServe(); err != nil {
+		log.Fatal(err)
+	}
 }

@@ -14,33 +14,11 @@ import (
 func viewHandler(w http.ResponseWriter, r *http.Request) {
 	title := chi.URLParam(r, "title")
 	p := NewPage(title)
+	exists := true
 
 	if err := p.Load(); err != nil {
-		if errors.Is(err, fs.ErrNotExist) {
-			c := components.View(p.Title, "", false)
-			if err := c.Render(r.Context(), w); err != nil {
-				internalServerError(w, err)
-			}
+		exists = false
 
-			return
-		}
-
-		internalServerError(w, err)
-
-		return
-	}
-
-	c := components.View(p.Title, string(linkify(p.Body)), true)
-	if err := c.Render(r.Context(), w); err != nil {
-		internalServerError(w, err)
-	}
-}
-
-func editHandler(w http.ResponseWriter, r *http.Request) {
-	title := chi.URLParam(r, "title")
-	p := NewPage(title)
-
-	if err := p.Load(); err != nil {
 		if !errors.Is(err, fs.ErrNotExist) {
 			internalServerError(w, err)
 
@@ -48,11 +26,22 @@ func editHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	c := components.Edit(p.Title, string(p.Body))
+	c := components.View(p.Title, string(linkify(p.Body)), exists)
+	fullPageRender(w, r, c)
+}
 
-	if err := c.Render(r.Context(), w); err != nil {
+func editHandler(w http.ResponseWriter, r *http.Request) {
+	title := chi.URLParam(r, "title")
+	p := NewPage(title)
+
+	if err := p.Load(); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		internalServerError(w, err)
+
+		return
 	}
+
+	c := components.Edit(p.Title, string(p.Body))
+	fullPageRender(w, r, c)
 }
 
 func listHandler(w http.ResponseWriter, r *http.Request) {
@@ -69,9 +58,7 @@ func listHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	c := components.List(files)
-	if err := c.Render(r.Context(), w); err != nil {
-		internalServerError(w, err)
-	}
+	fullPageRender(w, r, c)
 }
 
 func saveHandler(w http.ResponseWriter, r *http.Request) {

@@ -1,19 +1,36 @@
 package components
 
+import "os"
+
+templ FullPageWrapper(children templ.Component) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			{{ _, eruda := os.LookupEnv("ERUDA") }}
+			if eruda {
+				<script src="/static/eruda.js"></script>
+				<script>eruda.init();</script>
+			}
+			<link rel="stylesheet" href="/static/pico.slate.min.css"/>
+		</head>
+		<body>
+			@children
+		</body>
+	</html>
+}
+
 templ View(title, body string, exists bool) {
-	<body>
-		<h1>{ title }</h1>
-		<p><a href="/list">[List of All Pages]</a></p>
-		if exists {
-			<p><a href={ templ.URL("/edit/" + title) }>[Edit Page]</a></p>
-			<div>
-				@templ.Raw(body)
-			</div>
-		} else {
-			<p><a href={ templ.URL("/edit/" + title) }>[Create Page]</a></p>
-			<p><b>This page does not exist.</b></p>
-		}
-	</body>
+	<h1>{ title }</h1>
+	<p><a href="/list">[List of All Pages]</a></p>
+	if exists {
+		<p><a href={ templ.URL("/edit/" + title) }>[Edit Page]</a></p>
+		<div>
+			@templ.Raw(body)
+		</div>
+	} else {
+		<p><a href={ templ.URL("/edit/" + title) }>[Create Page]</a></p>
+		<p><b>This page does not exist.</b></p>
+	}
 }
 
 templ Edit(title, body string) {
