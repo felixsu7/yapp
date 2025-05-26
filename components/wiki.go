@@ -37,13 +37,21 @@ func erudaNode() Node {
 func FullPageWrapper(n Node) Node {
 	_, eruda := os.LookupEnv("ERUDA")
 
-	return HTML(
+	return Doctype(HTML(
 		Head(
+			Meta(Charset("UTF-8")),
+			Meta(Name("viewport"), Content("width=device-width, initial-scale=1")),
+			Meta(Name("color-scheme"), Content("light dark")),
+			TitleEl(Text("Y")),
 			If(eruda, erudaNode()),
 			Link(Rel("stylesheet"), Href("/static/pico.slate.min.css")),
+			Link(Rel("stylesheet"), Href("/static/styles.css")),
 		),
-		Body(n),
-	)
+		Body(
+			Class("container"),
+			n,
+		),
+	))
 }
 
 func ViewComponent(title string, body []byte, exists bool) Group {
@@ -51,21 +59,22 @@ func ViewComponent(title string, body []byte, exists bool) Group {
 	if exists {
 		raw := string(lineBreaker(linkify(body)))
 		n = []Node{
-			P(A(Href("/edit/"+title), Text("[Edit Page]"))),
-			Br(),
+			Button(Href("/edit/"+title), Text("Edit Page")),
+			Hr(),
 			Div(Raw(raw)),
 		}
 	} else {
 		n = []Node{
-			P(A(Href("/edit/"+title), Text("[Create Page]"))),
-			Br(),
+			Button(Href("/edit/"+title), Text("Create Page")),
+			Hr(),
 			P(B(Text("This page does not exist."))),
 		}
 	}
 
 	return []Node{
 		H1(Text(title)),
-		P(A(Href("/list"), Text("[List of All Pages]"))),
+		Button(Href("/list"), Text("List of All Pages")),
+		Br(),
 		n,
 	}
 }
@@ -73,7 +82,7 @@ func ViewComponent(title string, body []byte, exists bool) Group {
 func EditComponent(title string, body []byte) Group {
 	return []Node{
 		H1(Text("Editing " + title)),
-		Br(),
+		Hr(),
 		Form(
 			Action("/save/"+title),
 			Method("POST"),
@@ -90,7 +99,7 @@ func EditComponent(title string, body []byte) Group {
 func ListComponent(pages []string) Group {
 	return []Node{
 		H1(Text("List of All Pages")),
-		Br(),
+		Hr(),
 		Ul(
 			Map(pages, func(p string) Node {
 				return Li(A(Href("/view/"+p), Text(p)))
