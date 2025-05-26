@@ -4,9 +4,8 @@ import (
 	"log/slog"
 	"net/http"
 
-	"yapp/components"
-
 	"maragu.dev/gomponents"
+	"yapp/components"
 )
 
 func internalServerError(w http.ResponseWriter, err error) {

@@ -29,7 +29,7 @@ func lineBreaker(body []byte) []byte {
 
 func erudaConsole() Node {
 	return Group([]Node{
-		Script(Src("/public/eruda.js")),
+		Script(Src("/public/eruda.min.js")),
 		Script(Text("eruda.init();")),
 	})
 }
@@ -47,12 +47,15 @@ func FullPageWrapper(n Node) Node {
 			Meta(Name("viewport"), Content("width=device-width, initial-scale=1")),
 			Meta(Name("color-scheme"), Content("light dark")),
 
-			TitleEl(Text("Yapp")),
+			If(eruda, erudaConsole()),
+
+			Script(Src("/public/htmx.min.js")),
+			Script(Src("/public/alpine.min.js"), Defer()),
 
 			Link(Rel("stylesheet"), Href("/public/pico.slate.min.css")),
 			Link(Rel("stylesheet"), Href("/public/styles.css")),
 
-			If(eruda, erudaConsole()),
+			TitleEl(Text("Yapp")),
 		),
 		Body(
 			Class("container"),

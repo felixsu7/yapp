@@ -10,14 +10,24 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/ilyakaznacheev/cleanenv"
 	"yapp/router"
 )
 
+type config struct {
+	Addr string `env:"YAPP_ADDR" env-default:":8080" yaml:"addr"`
+}
+
 func main() {
-	slog.Info("starting server...")
+	var cfg config
+
+	err := cleanenv.ReadConfig("config.yml", &cfg)
+	if err != nil {
+		panic(err)
+	}
 
 	server := &http.Server{
-		Addr:              ":8080",
+		Addr:              cfg.Addr,
 		Handler:           router.New(),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
@@ -37,29 +47,26 @@ func main() {
 			<-shutdownCtx.Done()
 
 			if errors.Is(shutdownCtx.Err(), context.DeadlineExceeded) {
-				fatal(errors.New("graceful shutdown timed out.. forcing exit."))
+				panic("graceful shutdown timed out.. forcing exit.")
 			}
 		}()
 
 		// Trigger graceful shutdown
 		err := server.Shutdown(shutdownCtx)
 		if err != nil {
-			fatal(err)
+			panic(err)
 		}
 
 		serverStopCtx()
 	}()
 
-	err := server.ListenAndServe()
+	slog.Info("listening on " + server.Addr)
+
+	err = server.ListenAndServe()
 	if err != nil && !errors.Is(err, http.ErrServerClosed) {
-		fatal(err)
+		panic(err)
 	}
 
 	<-serverCtx.Done()
 	slog.Info("server shut down.")
-}
-
-func fatal(err error) {
-	slog.Error("", slog.Any("error", err))
-	os.Exit(1)
 }
