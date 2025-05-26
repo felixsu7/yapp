@@ -1,4 +1,4 @@
-package main
+package handlers
 
 import (
 	"errors"
@@ -8,12 +8,13 @@ import (
 	"strings"
 
 	"github.com/go-chi/chi/v5"
-	"socmedclone/components"
+	"yapp/components"
+	"yapp/models"
 )
 
-func viewHandler(w http.ResponseWriter, r *http.Request) {
+func ViewHandler(w http.ResponseWriter, r *http.Request) {
 	title := chi.URLParam(r, "title")
-	p := NewPage(title)
+	p := models.NewPage(title)
 	exists := true
 
 	if err := p.Load(); err != nil {
@@ -30,9 +31,9 @@ func viewHandler(w http.ResponseWriter, r *http.Request) {
 	fullPageRender(w, r, c)
 }
 
-func editHandler(w http.ResponseWriter, r *http.Request) {
+func EditHandler(w http.ResponseWriter, r *http.Request) {
 	title := chi.URLParam(r, "title")
-	p := NewPage(title)
+	p := models.NewPage(title)
 
 	if err := p.Load(); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		internalServerError(w, err)
@@ -44,7 +45,7 @@ func editHandler(w http.ResponseWriter, r *http.Request) {
 	fullPageRender(w, r, c)
 }
 
-func listHandler(w http.ResponseWriter, r *http.Request) {
+func ListHandler(w http.ResponseWriter, r *http.Request) {
 	files, err := filepath.Glob("./data/*.txt")
 	if err != nil {
 		internalServerError(w, err)
@@ -61,11 +62,11 @@ func listHandler(w http.ResponseWriter, r *http.Request) {
 	fullPageRender(w, r, c)
 }
 
-func saveHandler(w http.ResponseWriter, r *http.Request) {
+func SaveHandler(w http.ResponseWriter, r *http.Request) {
 	title := chi.URLParam(r, "title")
 	body := r.FormValue("body")
 
-	p := Page{Title: title, Body: []byte(body)}
+	p := models.Page{Title: title, Body: []byte(body)}
 	if err := p.Save(); err != nil {
 		internalServerError(w, err)
 

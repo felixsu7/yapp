@@ -27,11 +27,15 @@ func lineBreaker(body []byte) []byte {
 	return bytes.ReplaceAll(body, []byte{'\n'}, []byte("<br>"))
 }
 
-func erudaNode() Node {
+func erudaConsole() Node {
 	return Group([]Node{
-		Script(Src("/static/eruda.js")),
+		Script(Src("/public/eruda.js")),
 		Script(Text("eruda.init();")),
 	})
+}
+
+func linkButton(children ...Node) Node {
+	return A(append(children, Role("button"))...)
 }
 
 func FullPageWrapper(n Node) Node {
@@ -42,10 +46,13 @@ func FullPageWrapper(n Node) Node {
 			Meta(Charset("UTF-8")),
 			Meta(Name("viewport"), Content("width=device-width, initial-scale=1")),
 			Meta(Name("color-scheme"), Content("light dark")),
-			TitleEl(Text("Y")),
-			If(eruda, erudaNode()),
-			Link(Rel("stylesheet"), Href("/static/pico.slate.min.css")),
-			Link(Rel("stylesheet"), Href("/static/styles.css")),
+
+			TitleEl(Text("Yapp")),
+
+			Link(Rel("stylesheet"), Href("/public/pico.slate.min.css")),
+			Link(Rel("stylesheet"), Href("/public/styles.css")),
+
+			If(eruda, erudaConsole()),
 		),
 		Body(
 			Class("container"),
@@ -56,16 +63,17 @@ func FullPageWrapper(n Node) Node {
 
 func ViewComponent(title string, body []byte, exists bool) Group {
 	var n Group
+
 	if exists {
 		raw := string(lineBreaker(linkify(body)))
 		n = []Node{
-			Button(Href("/edit/"+title), Text("Edit Page")),
+			linkButton(Href("/edit/"+title), Text("Edit Page")),
 			Hr(),
-			Div(Raw(raw)),
+			Article(Div(Raw(raw))),
 		}
 	} else {
 		n = []Node{
-			Button(Href("/edit/"+title), Text("Create Page")),
+			linkButton(Href("/edit/"+title), Text("Create Page")),
 			Hr(),
 			P(B(Text("This page does not exist."))),
 		}
@@ -73,8 +81,7 @@ func ViewComponent(title string, body []byte, exists bool) Group {
 
 	return []Node{
 		H1(Text(title)),
-		Button(Href("/list"), Text("List of All Pages")),
-		Br(),
+		linkButton(Href("/list"), Text("List of All Pages")),
 		n,
 	}
 }

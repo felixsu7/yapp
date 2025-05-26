@@ -1,15 +1,16 @@
-package main
+package handlers
 
 import (
-	"log"
+	"log/slog"
 	"net/http"
 
+	"yapp/components"
+
 	"maragu.dev/gomponents"
-	"socmedclone/components"
 )
 
 func internalServerError(w http.ResponseWriter, err error) {
-	log.Println(err)
+	slog.Error("", slog.Any("error", err))
 	http.Error(w, "internal server error", http.StatusInternalServerError)
 }
 
