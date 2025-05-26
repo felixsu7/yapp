@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"os"
@@ -18,6 +19,14 @@ type config struct {
 	Addr string `env:"YAPP_ADDR" env-default:":8080" yaml:"addr"`
 }
 
+func ensureDirectories(dirs ...string) {
+	for _, dir := range dirs {
+		if err := os.Mkdir(dir, 0o700); err != nil && !errors.Is(err, fs.ErrExist) {
+			panic(err)
+		}
+	}
+}
+
 func main() {
 	var cfg config
 
@@ -25,6 +34,8 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
+
+	ensureDirectories("data", "data/users", "data/posts")
 
 	server := &http.Server{
 		Addr:              cfg.Addr,

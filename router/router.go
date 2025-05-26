@@ -11,7 +11,6 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/httplog/v2"
-	"yapp/handlers"
 )
 
 func mount(r chi.Router) {
@@ -35,14 +34,14 @@ func mount(r chi.Router) {
 	r.Use(middleware.StripSlashes)
 
 	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, "/view/index", http.StatusMovedPermanently)
+		http.Redirect(w, r, "/postlist", http.StatusMovedPermanently)
 	})
 
-	r.Get("/view/{title}", handlers.ViewHandler)
-	r.Get("/edit/{title}", handlers.EditHandler)
-	r.Get("/list", handlers.ListHandler)
+	r.Get("/post/{id}", viewPost)
+	r.Get("/makepost", viewMakePost)
+	r.Get("/postlist", viewPostList)
 
-	r.Post("/save/{title}", handlers.SaveHandler)
+	r.Post("/post", postPost)
 
 	workDir, err := os.Getwd()
 	if err != nil {
@@ -50,12 +49,12 @@ func mount(r chi.Router) {
 	}
 
 	filesDir := http.Dir(filepath.Join(workDir, "public"))
-	FileServer(r, "/public", filesDir)
+	fileServer(r, "/public", filesDir)
 }
 
-// FileServer conveniently sets up a http.FileServer handler to serve
+// fileServer conveniently sets up a http.fileServer handler to serve
 // static files from a http.FileSystem.
-func FileServer(r chi.Router, path string, root http.FileSystem) {
+func fileServer(r chi.Router, path string, root http.FileSystem) {
 	if strings.ContainsAny(path, "{}*") {
 		panic("FileServer does not permit any URL parameters.")
 	}
