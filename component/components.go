@@ -1,15 +1,18 @@
-package components
+package component
 
 import (
-	"bytes"
+	"html"
 	"os"
+	"strings"
 
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )
 
-func lineBreaker(body []byte) []byte {
-	return bytes.ReplaceAll(body, []byte{'\n'}, []byte("<br>"))
+func lineBreaker(body string) string {
+	escaped := html.EscapeString(body)
+
+	return strings.ReplaceAll(escaped, string('\n'), "<br>")
 }
 
 func linkButton(children ...Node) Node {
@@ -37,7 +40,7 @@ func FullPageWrapper(n ...Node) Node {
 			Script(Src("/public/htmx.min.js")),
 			Script(Src("/public/alpine.min.js"), Defer()),
 
-			Link(Rel("stylesheet"), Href("/public/pico.slate.min.css")),
+			Link(Rel("stylesheet"), Href("/public/bulma.min.css")),
 			Link(Rel("stylesheet"), Href("/public/styles.css")),
 
 			TitleEl(Text("Yapp")),

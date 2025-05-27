@@ -11,9 +11,24 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/httplog/v2"
+	"yapp/database"
+	"yapp/handler"
 )
 
-func mount(r chi.Router) {
+func MakeHandlerWrapper(db *database.Database) func(handler.CustomHandlerFunc) http.HandlerFunc {
+	return func(hf handler.CustomHandlerFunc) http.HandlerFunc {
+		ch := handler.CustomHandler{
+			Fn: hf,
+			Db: db,
+		}
+
+		return ch.ServeHTTP
+	}
+}
+
+func mount(r chi.Router, db *database.Database) {
+	wrap := MakeHandlerWrapper(db)
+
 	logger := httplog.NewLogger("yapp", httplog.Options{
 		// JSON:             true,
 		LogLevel:         slog.LevelDebug,
@@ -37,11 +52,12 @@ func mount(r chi.Router) {
 		http.Redirect(w, r, "/postlist", http.StatusMovedPermanently)
 	})
 
-	r.Get("/post/{id}", viewPost)
-	r.Get("/makepost", viewMakePost)
-	r.Get("/postlist", viewPostList)
+	r.Get("/post/{uuid}", wrap(handler.ViewPost))
 
-	r.Post("/post", postPost)
+	r.Get("/makepost", wrap(handler.ViewMakePost))
+	r.Get("/postlist", wrap(handler.ViewPostList))
+
+	r.Post("/post", wrap(handler.PostPost))
 
 	workDir, err := os.Getwd()
 	if err != nil {
@@ -74,10 +90,10 @@ func fileServer(r chi.Router, path string, root http.FileSystem) {
 	})
 }
 
-func New() *chi.Mux {
+func New(db *database.Database) *chi.Mux {
 	r := chi.NewRouter()
 
-	mount(r)
+	mount(r, db)
 
 	return r
 }

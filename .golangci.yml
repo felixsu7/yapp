@@ -59,6 +59,10 @@ linters:
     - usestdlibvars
     - wastedassign
     - wsl
+  exclusions:
+    rules:
+      - path: "ent/*"
+        linters: all
 
 formatters:
   enable:

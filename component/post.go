@@ -1,12 +1,10 @@
-package components
+package component
 
 import (
-	"strconv"
 	"time"
 
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
-	"yapp/models"
 )
 
 func PostPage(author, content string, date time.Time) Node {
@@ -14,7 +12,7 @@ func PostPage(author, content string, date time.Time) Node {
 		Article(
 			H5(Text(author)),
 			BlockQuote(
-				Div(Text(content)),
+				Div(Raw(lineBreaker(content))),
 				Footer(Cite(Text(date.Format(time.ANSIC)))),
 			),
 		),
@@ -40,27 +38,31 @@ func MakePostPage() Node {
 	)
 }
 
-func PostList(posts []*models.Post) Node {
+type PostArgument struct {
+	AuthorName string
+	Content    string
+	Link       string
+}
+
+func PostList(posts []PostArgument) Node {
 	return FullPageWrapper(
 		H2(Text("List of All Posts")),
 		linkButton(Href("/makepost"), Text("New Post")),
 		Br(),
 
-		Map(posts, func(p *models.Post) Node {
-			author := "id:" + strconv.FormatInt(int64(p.AuthorID), 10)
-
+		Map(posts, func(p PostArgument) Node {
 			return Div(
 				Hr(),
 
 				BlockQuote(
-					Div(Text(string(p.Content))),
+					Div(Raw(lineBreaker(p.Content))),
 
 					Footer(
-						Cite(Text(author)),
+						Cite(Text(p.AuthorName)),
 					),
 				),
 				linkButton(
-					Href("/post/"+strconv.FormatInt(int64(p.ID), 10)),
+					Href(p.Link),
 					Text("Go to Post"),
 				),
 			)

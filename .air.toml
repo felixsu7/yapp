@@ -2,8 +2,8 @@ root = "."
 tmp_dir = "tmp"
 
 [build]
-  bin = "./tmp/main"
-  cmd = "go build -o ./tmp/main ."
+  bin = "./tmp/yappserver"
+  cmd = "go build -o ./tmp/yappserver ./cmd/server"
   delay = 0
   exclude_dir = ["assets", "data", "tmp", "vendor"]
   exclude_file = []
@@ -12,7 +12,7 @@ tmp_dir = "tmp"
   follow_symlink = false
   full_bin = ""
   include_dir = []
-  include_ext = ["go", "html"]
+  include_ext = ["go"]
   kill_delay = "500ms"
   log = "build-errors.log"
   send_interrupt = true

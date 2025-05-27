@@ -12,11 +12,14 @@ import (
 	"time"
 
 	"github.com/ilyakaznacheev/cleanenv"
+	"yapp/database"
 	"yapp/router"
 )
 
 type config struct {
-	Addr string `env:"YAPP_ADDR" env-default:":8080" yaml:"addr"`
+	ServerAddr     string `env:"ADDR"     env-default:":8080" yaml:"serverAddr"`
+	DatabaseDriver string `env:"DBDRIVER"                     yaml:"databaseDriver" env-required:"true"`
+	DatabaseSource string `env:"DBSOURCE"                     yaml:"databaseSource" env-required:"true"`
 }
 
 func ensureDirectories(dirs ...string) {
@@ -35,11 +38,16 @@ func main() {
 		panic(err)
 	}
 
-	ensureDirectories("data", "data/users", "data/posts")
+	ensureDirectories("data")
+
+	db, err := database.New(cfg.DatabaseDriver, cfg.DatabaseSource)
+	if err != nil {
+		panic(err)
+	}
 
 	server := &http.Server{
-		Addr:              cfg.Addr,
-		Handler:           router.New(),
+		Addr:              cfg.ServerAddr,
+		Handler:           router.New(db),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
@@ -79,5 +87,11 @@ func main() {
 	}
 
 	<-serverCtx.Done()
+
+	err = db.Close()
+	if err != nil {
+		panic(err)
+	}
+
 	slog.Info("server shut down.")
 }
