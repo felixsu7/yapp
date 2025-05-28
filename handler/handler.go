@@ -33,3 +33,14 @@ func (h CustomHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		appErr.ServeHTTP(w, r)
 	}
 }
+
+func MakeWrapper(s *storage.Storage) func(CustomHandlerFunc) http.HandlerFunc {
+	return func(hf CustomHandlerFunc) http.HandlerFunc {
+		ch := CustomHandler{
+			Fn: hf,
+			S:  s,
+		}
+
+		return ch.ServeHTTP
+	}
+}

@@ -11,11 +11,12 @@ import (
 )
 
 func New(level, file string) (*slog.Logger, error) {
-	var w io.Writer
+	var w io.WriteCloser
 
 	if file == "" {
 		w = os.Stdout
 	} else {
+		// Memory leak.
 		f, err := os.OpenFile(file, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
 		if err != nil {
 			return nil, err
