@@ -10,28 +10,28 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/samber/slog-chi"
-	"yapp/database"
 	"yapp/handler"
+	"yapp/storage"
 )
 
-func MakeHandlerWrapper(db *database.Database) func(handler.CustomHandlerFunc) http.HandlerFunc {
+func MakeHandlerWrapper(s *storage.Storage) func(handler.CustomHandlerFunc) http.HandlerFunc {
 	return func(hf handler.CustomHandlerFunc) http.HandlerFunc {
 		ch := handler.CustomHandler{
 			Fn: hf,
-			Db: db,
+			S:  s,
 		}
 
 		return ch.ServeHTTP
 	}
 }
 
-func mount(r chi.Router, db *database.Database) {
+func mount(r chi.Router, s *storage.Storage) {
 	r.Use(middleware.RequestID)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.StripSlashes)
 	r.Use(middleware.CleanPath)
 
-	wrap := MakeHandlerWrapper(db)
+	wrap := MakeHandlerWrapper(s)
 
 	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/postlist", http.StatusMovedPermanently)
@@ -55,6 +55,7 @@ func mount(r chi.Router, db *database.Database) {
 
 func mountLogger(r chi.Router, l *slog.Logger) {
 	slogchiConfig := slogchi.Config{
+		DefaultLevel:     slog.LevelDebug,
 		ClientErrorLevel: slog.LevelWarn,
 		ServerErrorLevel: slog.LevelError,
 
@@ -85,11 +86,11 @@ func fileServer(r chi.Router, path string, root http.FileSystem) {
 	})
 }
 
-func New(db *database.Database, l *slog.Logger) *chi.Mux {
+func New(s *storage.Storage, l *slog.Logger) *chi.Mux {
 	r := chi.NewRouter()
 
 	mountLogger(r, l)
-	mount(r, db)
+	mount(r, s)
 
 	return r
 }

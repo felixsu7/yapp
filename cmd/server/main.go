@@ -5,10 +5,10 @@ import (
 	"io/fs"
 	"log/slog"
 	"os"
-	"yapp/config"
-	"yapp/server"
 
 	_ "github.com/mattn/go-sqlite3"
+	"yapp/config"
+	"yapp/server"
 )
 
 func main() {

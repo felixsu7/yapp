@@ -6,18 +6,18 @@ import (
 	"net/http"
 
 	"yapp"
-	"yapp/database"
+	"yapp/storage"
 )
 
-type CustomHandlerFunc func(w http.ResponseWriter, r *http.Request, db *database.Database) error
+type CustomHandlerFunc func(http.ResponseWriter, *http.Request, *storage.Storage) error
 
 type CustomHandler struct {
 	Fn CustomHandlerFunc
-	Db *database.Database
+	S  *storage.Storage
 }
 
 func (h CustomHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	err := h.Fn(w, r, h.Db)
+	err := h.Fn(w, r, h.S)
 	if err != nil {
 		var appErr yapp.AppError
 

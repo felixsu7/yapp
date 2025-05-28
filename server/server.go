@@ -12,14 +12,14 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"yapp/config"
-	"yapp/database"
 	"yapp/logger"
 	"yapp/router"
+	"yapp/storage"
 )
 
 type Server struct {
 	Config     config.Config
-	Database   *database.Database
+	storage    *storage.Storage
 	Log        *slog.Logger
 	Router     *chi.Mux
 	HTTPServer *http.Server
@@ -31,13 +31,13 @@ func New(cfg config.Config) (*Server, error) {
 		return nil, err
 	}
 
-	db, err := database.New(cfg.Database.Driver, cfg.Database.Source)
+	storage, err := storage.New(cfg.Database.Driver, cfg.Database.Source)
 	if err != nil {
 		return nil, err
 	}
 
-	r := router.New(db, l)
-	s := &http.Server{
+	r := router.New(storage, l)
+	httpServer := &http.Server{
 		Addr:              cfg.Server.Address,
 		Handler:           r,
 		ReadHeaderTimeout: 5 * time.Second,
@@ -45,10 +45,10 @@ func New(cfg config.Config) (*Server, error) {
 
 	server := &Server{
 		Config:     cfg,
-		Database:   db,
+		storage:    storage,
 		Log:        l,
 		Router:     r,
-		HTTPServer: s,
+		HTTPServer: httpServer,
 	}
 
 	return server, nil
@@ -65,7 +65,7 @@ func (s *Server) Run() error {
 
 	<-serverCtx.Done()
 
-	err = s.Database.Close()
+	err = s.storage.Close()
 	if err != nil {
 		return err
 	}

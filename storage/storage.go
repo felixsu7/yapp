@@ -1,4 +1,4 @@
-package database
+package storage
 
 import (
 	"context"
@@ -6,11 +6,11 @@ import (
 	"yapp/ent"
 )
 
-type Database struct {
-	Client *ent.Client
+type Storage struct {
+	DB *ent.Client
 }
 
-func New(driver, dataSource string) (*Database, error) {
+func New(driver, dataSource string) (*Storage, error) {
 	client, err := ent.Open(driver, dataSource)
 	if err != nil {
 		return nil, err
@@ -20,13 +20,13 @@ func New(driver, dataSource string) (*Database, error) {
 		return nil, err
 	}
 
-	return &Database{
-		Client: client,
+	return &Storage{
+		DB: client,
 	}, nil
 }
 
-func (db *Database) Close() error {
-	if err := db.Client.Close(); err != nil {
+func (s *Storage) Close() error {
+	if err := s.DB.Close(); err != nil {
 		return err
 	}
 

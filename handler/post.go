@@ -9,17 +9,17 @@ import (
 	"github.com/google/uuid"
 	"yapp"
 	"yapp/component"
-	"yapp/database"
 	"yapp/ent"
+	"yapp/storage"
 )
 
-func ViewPost(w http.ResponseWriter, r *http.Request, db *database.Database) error {
+func ViewPost(w http.ResponseWriter, r *http.Request, s *storage.Storage) error {
 	uuid, err := uuid.Parse(chi.URLParam(r, "uuid"))
 	if err != nil {
 		return yapp.NewError("Malformed Post UUID", http.StatusBadRequest)
 	}
 
-	p, err := db.Client.Post.Get(r.Context(), uuid)
+	p, err := s.DB.Post.Get(r.Context(), uuid)
 	if err != nil {
 		if !ent.IsNotFound(err) {
 			return err
@@ -46,14 +46,14 @@ func ViewPost(w http.ResponseWriter, r *http.Request, db *database.Database) err
 	return nil
 }
 
-func ViewMakePost(w http.ResponseWriter, r *http.Request, db *database.Database) error {
+func ViewMakePost(w http.ResponseWriter, r *http.Request, s *storage.Storage) error {
 	c := component.MakePostPage()
 
 	return c.Render(w)
 }
 
-func ViewPostList(w http.ResponseWriter, r *http.Request, db *database.Database) error {
-	posts, err := db.Client.Post.Query().All(r.Context())
+func ViewPostList(w http.ResponseWriter, r *http.Request, s *storage.Storage) error {
+	posts, err := s.DB.Post.Query().All(r.Context())
 	if err != nil {
 		return err
 	}
@@ -83,10 +83,10 @@ func ViewPostList(w http.ResponseWriter, r *http.Request, db *database.Database)
 	return c.Render(w)
 }
 
-func PostPost(w http.ResponseWriter, r *http.Request, db *database.Database) error {
+func PostPost(w http.ResponseWriter, r *http.Request, s *storage.Storage) error {
 	content := r.FormValue("content")
 
-	author, err := db.Client.User.Create().
+	author, err := s.DB.User.Create().
 		SetUsername(strconv.FormatUint(rand.Uint64(), 10)).
 		SetPasswordHash([]byte("test")).
 		Save(r.Context())
@@ -94,7 +94,7 @@ func PostPost(w http.ResponseWriter, r *http.Request, db *database.Database) err
 		return err
 	}
 
-	p, err := db.Client.Post.Create().
+	p, err := s.DB.Post.Create().
 		SetContent([]byte(content)).
 		SetAuthor(author).
 		Save(r.Context())
