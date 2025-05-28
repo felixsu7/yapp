@@ -11,6 +11,8 @@ import (
 
 type CustomHandlerFunc func(http.ResponseWriter, *http.Request, *storage.Storage) error
 
+type HandlerWrapperFunc func(CustomHandlerFunc) http.HandlerFunc
+
 type CustomHandler struct {
 	Fn CustomHandlerFunc
 	S  *storage.Storage
@@ -31,16 +33,5 @@ func (h CustomHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 
 		appErr.ServeHTTP(w, r)
-	}
-}
-
-func MakeWrapper(s *storage.Storage) func(CustomHandlerFunc) http.HandlerFunc {
-	return func(hf CustomHandlerFunc) http.HandlerFunc {
-		ch := CustomHandler{
-			Fn: hf,
-			S:  s,
-		}
-
-		return ch.ServeHTTP
 	}
 }

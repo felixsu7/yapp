@@ -10,26 +10,23 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/samber/slog-chi"
 	"yapp/handler"
-	"yapp/storage"
 )
 
-func New(s *storage.Storage, l *slog.Logger) *chi.Mux {
+func New(l *slog.Logger, wrapper handler.HandlerWrapperFunc) *chi.Mux {
 	r := chi.NewRouter()
 
 	mountLogger(r, l)
-	mount(r, s)
+	mount(r, wrapper)
 
 	return r
 }
 
-func mount(r chi.Router, s *storage.Storage) {
+func mount(r chi.Router, wrap handler.HandlerWrapperFunc) {
 	r.Use(middleware.RequestID)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.StripSlashes)
 	r.Use(middleware.CleanPath)
 	r.Use(middleware.Compress(5, "text/javascript", "text/css"))
-
-	wrap := handler.MakeWrapper(s)
 
 	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/postlist", http.StatusMovedPermanently)

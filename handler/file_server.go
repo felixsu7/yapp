@@ -1,18 +1,26 @@
 package handler
 
 import (
+	"bytes"
 	"errors"
 	"io"
 	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
+	"time"
+
 	"yapp"
 	"yapp/storage"
 )
 
+// Note that once a file is cached in memory, updating the file
+// in the filesystem does not update the cache.
 func FileServer(name string) (CustomHandlerFunc, error) {
-	cache := make(map[string][]byte)
+	cache := make(map[string]struct {
+		body    []byte
+		modtime time.Time
+	})
 
 	// Memory leak.
 	root, err := os.OpenRoot(name)
@@ -43,40 +51,24 @@ func FileServer(name string) (CustomHandlerFunc, error) {
 				return err
 			}
 
-			cache[name] = body
+			stat, err := f.Stat()
+			if err != nil {
+				return err
+			}
+
+			cache[name] = struct {
+				body    []byte
+				modtime time.Time
+			}{
+				body:    body,
+				modtime: stat.ModTime(),
+			}
 		}
 
 		f := cache[name]
+		rs := bytes.NewReader(f.body)
 
-		mime := "text/plain"
-		switch filepath.Ext(name) {
-		case ".js":
-			mime = "text/javascript"
-		case ".css":
-			mime = "text/css"
-		case ".ico":
-			mime = "image/vnd.microsoft.icon"
-		case ".jpeg":
-			mime = "image/jpeg"
-		case ".jpg":
-			mime = "image/jpeg"
-		case ".png":
-			mime = "image/png"
-		case ".svg":
-			mime = "image/svg+xml"
-		case ".webp":
-			mime = "image/webp"
-		}
-
-		w.Header().Set("Content-Type", mime)
-		w.WriteHeader(http.StatusFound)
-
-		// TODO Caching headers and cache compressed files, not using the Compress middleware.
-
-		_, err := w.Write(f)
-		if err != nil {
-			return err
-		}
+		http.ServeContent(w, r, name, f.modtime, rs)
 
 		return nil
 	}, nil

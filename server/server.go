@@ -12,6 +12,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"yapp/config"
+	"yapp/handler"
 	"yapp/logger"
 	"yapp/router"
 	"yapp/storage"
@@ -19,36 +20,34 @@ import (
 
 type Server struct {
 	Config     config.Config
-	storage    *storage.Storage
+	Storage    *storage.Storage
 	Log        *slog.Logger
 	Router     *chi.Mux
 	HTTPServer *http.Server
 }
 
 func New(cfg config.Config) (*Server, error) {
+	server := new(Server)
+	server.Config = cfg
+
 	l, err := logger.New(cfg.Logger.Level, cfg.Logger.File)
 	if err != nil {
 		return nil, err
 	}
+	server.Log = l
 
 	storage, err := storage.New(cfg.Database.Driver, cfg.Database.Source)
 	if err != nil {
 		return nil, err
 	}
+	server.Storage = storage
 
-	r := router.New(storage, l)
-	httpServer := &http.Server{
+	r := router.New(l, server.HandlerWrapper())
+
+	server.HTTPServer = &http.Server{
 		Addr:              cfg.Server.Address,
 		Handler:           r,
 		ReadHeaderTimeout: 5 * time.Second,
-	}
-
-	server := &Server{
-		Config:     cfg,
-		storage:    storage,
-		Log:        l,
-		Router:     r,
-		HTTPServer: httpServer,
 	}
 
 	return server, nil
@@ -65,7 +64,7 @@ func (s *Server) Run() error {
 
 	<-serverCtx.Done()
 
-	err = s.storage.Close()
+	err = s.Storage.Close()
 	if err != nil {
 		return err
 	}
@@ -73,6 +72,17 @@ func (s *Server) Run() error {
 	s.Log.Info("server shut down.")
 
 	return nil
+}
+
+func (s *Server) HandlerWrapper() handler.HandlerWrapperFunc {
+	return func(hf handler.CustomHandlerFunc) http.HandlerFunc {
+		ch := handler.CustomHandler{
+			Fn: hf,
+			S:  s.Storage,
+		}
+
+		return ch.ServeHTTP
+	}
 }
 
 func setupGracefulShutdown(server *http.Server) context.Context {
