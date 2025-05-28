@@ -39,10 +39,20 @@ func New(level, file string) (*slog.Logger, error) {
 		return nil, fmt.Errorf("unknown logging level: %s", level)
 	}
 
-	h := tint.NewHandler(w, &tint.Options{
-		AddSource: true,
-		Level:     leveler,
-	})
+	var h slog.Handler
+
+	if strings.HasSuffix(file, ".json") {
+		h = slog.NewJSONHandler(w, &slog.HandlerOptions{
+			AddSource: true,
+			Level:     leveler,
+		})
+	} else {
+		h = tint.NewHandler(w, &tint.Options{
+			AddSource: true,
+			Level:     leveler,
+			NoColor:   file != "",
+		})
+	}
 
 	l := slog.New(h)
 

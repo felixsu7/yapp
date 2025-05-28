@@ -26,14 +26,6 @@ func MakeHandlerWrapper(db *database.Database) func(handler.CustomHandlerFunc) h
 }
 
 func mount(r chi.Router, db *database.Database) {
-	slogchiConfig := slogchi.Config{
-		ClientErrorLevel: slog.LevelWarn,
-		ServerErrorLevel: slog.LevelError,
-
-		WithRequestID: true,
-	}
-	r.Use(slogchi.NewWithConfig(slog.Default(), slogchiConfig))
-
 	r.Use(middleware.RequestID)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.StripSlashes)
@@ -61,6 +53,16 @@ func mount(r chi.Router, db *database.Database) {
 	fileServer(r, "/public", filesDir)
 }
 
+func mountLogger(r chi.Router, l *slog.Logger) {
+	slogchiConfig := slogchi.Config{
+		ClientErrorLevel: slog.LevelWarn,
+		ServerErrorLevel: slog.LevelError,
+
+		WithRequestID: true,
+	}
+	r.Use(slogchi.NewWithConfig(l, slogchiConfig))
+}
+
 // fileServer conveniently sets up a http.fileServer handler to serve
 // static files from a http.FileSystem.
 func fileServer(r chi.Router, path string, root http.FileSystem) {
@@ -83,9 +85,10 @@ func fileServer(r chi.Router, path string, root http.FileSystem) {
 	})
 }
 
-func New(db *database.Database) *chi.Mux {
+func New(db *database.Database, l *slog.Logger) *chi.Mux {
 	r := chi.NewRouter()
 
+	mountLogger(r, l)
 	mount(r, db)
 
 	return r

@@ -1,0 +1,108 @@
+package server
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/go-chi/chi/v5"
+	"yapp/config"
+	"yapp/database"
+	"yapp/logger"
+	"yapp/router"
+)
+
+type Server struct {
+	Config     config.Config
+	Database   *database.Database
+	Log        *slog.Logger
+	Router     *chi.Mux
+	HTTPServer *http.Server
+}
+
+func New(cfg config.Config) (*Server, error) {
+	l, err := logger.New(cfg.Logger.Level, cfg.Logger.File)
+	if err != nil {
+		return nil, err
+	}
+
+	db, err := database.New(cfg.Database.Driver, cfg.Database.Source)
+	if err != nil {
+		return nil, err
+	}
+
+	r := router.New(db, l)
+	s := &http.Server{
+		Addr:              cfg.Server.Address,
+		Handler:           r,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+
+	server := &Server{
+		Config:     cfg,
+		Database:   db,
+		Log:        l,
+		Router:     r,
+		HTTPServer: s,
+	}
+
+	return server, nil
+}
+
+func (s *Server) Run() error {
+	s.Log.Info("listening on " + s.HTTPServer.Addr)
+	serverCtx := setupGracefulShutdown(s.HTTPServer)
+
+	err := s.HTTPServer.ListenAndServe()
+	if err != nil && !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+
+	<-serverCtx.Done()
+
+	err = s.Database.Close()
+	if err != nil {
+		return err
+	}
+
+	s.Log.Info("server shut down.")
+
+	return nil
+}
+
+func setupGracefulShutdown(server *http.Server) context.Context {
+	serverCtx, serverStopCtx := context.WithCancel(context.Background())
+	quitSig := make(chan os.Signal, 1)
+
+	signal.Notify(quitSig, syscall.SIGHUP, syscall.SIGINT, syscall.SIGTERM, syscall.SIGQUIT)
+
+	go func() {
+		<-quitSig
+
+		// Shutdown signal with grace period of 30 seconds
+		shutdownCtx, _ := context.WithTimeout(serverCtx, 15*time.Second)
+
+		go func() {
+			<-shutdownCtx.Done()
+
+			if errors.Is(shutdownCtx.Err(), context.DeadlineExceeded) {
+				panic("graceful shutdown timed out.. forcing exit.")
+			}
+		}()
+
+		// Trigger graceful shutdown
+		err := server.Shutdown(shutdownCtx)
+		if err != nil {
+			panic(err)
+		}
+
+		serverStopCtx()
+	}()
+
+	return serverCtx
+}
