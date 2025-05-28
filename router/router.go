@@ -6,11 +6,10 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
-	"github.com/go-chi/httplog/v2"
+	"github.com/samber/slog-chi"
 	"yapp/database"
 	"yapp/handler"
 )
@@ -27,26 +26,20 @@ func MakeHandlerWrapper(db *database.Database) func(handler.CustomHandlerFunc) h
 }
 
 func mount(r chi.Router, db *database.Database) {
-	wrap := MakeHandlerWrapper(db)
+	slogchiConfig := slogchi.Config{
+		ClientErrorLevel: slog.LevelWarn,
+		ServerErrorLevel: slog.LevelError,
 
-	logger := httplog.NewLogger("yapp", httplog.Options{
-		// JSON:             true,
-		LogLevel:         slog.LevelDebug,
-		Concise:          true,
-		RequestHeaders:   true,
-		MessageFieldName: "message",
-		// TimeFieldFormat: time.RFC850,
-		QuietDownRoutes: []string{
-			"/",
-			"/ping",
-		},
-		QuietDownPeriod: 10 * time.Second,
-		// SourceFieldName: "source",
-	})
-	r.Use(httplog.RequestLogger(logger))
+		WithRequestID: true,
+	}
+	r.Use(slogchi.NewWithConfig(slog.Default(), slogchiConfig))
 
+	r.Use(middleware.RequestID)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.StripSlashes)
+	r.Use(middleware.CleanPath)
+
+	wrap := MakeHandlerWrapper(db)
 
 	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/postlist", http.StatusMovedPermanently)

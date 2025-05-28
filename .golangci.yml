@@ -2,63 +2,81 @@ version: "2"
 linters:
   default: none
   enable:
-    - errcheck
-    - govet
-    - ineffassign
-    - staticcheck
-    - unused
-    - dogsled
-    - cyclop
-    - asasalint
+    - bidichk
+    - bodyclose
+    - canonicalheader
+    - containedctx
+    - contextcheck
     - copyloopvar
     - decorder
+    - dogsled
     - dupl
     - dupword
     - durationcheck
     - err113
+    - errcheck
     - errchkjson
     - errname
     - errorlint
     - exhaustive
-    - exptostd
-    - forbidigo
+    - fatcontext
+    - forcetypeassert
+    - funcorder
     - funlen
     - ginkgolinter
+    - gochecknoglobals
     - gochecksumtype
-    - gocritic
-    - goconst
     - gocognit
+    - goconst
+    - gocritic
+    - gocyclo
     - godot
+    - goheader
     - gosec
     - gosmopolitan
+    - govet
+    - grouper
     - iface
     - importas
-    - intrange
+    - inamedparam
+    - ineffassign
     - interfacebloat
     - ireturn
+    - lll
+    - loggercheck
     - maintidx
-    - makezero
+    - mirror
     - misspell
     - nestif
-    - nakedret
-    - nilerr
     - nilnesserr
     - nilnil
     - nlreturn
-    - nonamedreturns
+    - noctx
+    - nolintlint
+    - paralleltest
     - perfsprint
     - prealloc
     - predeclared
-    - promlinter
-    - reassign
     - recvcheck
-    - tagalign
-    - tagliatelle
+    - sloglint
+    - staticcheck
+    - thelper
+    - tparallel
     - unconvert
-    - unparam
-    - usestdlibvars
+    - unused
+    - usetesting
     - wastedassign
-    - wsl
+  settings:
+    ireturn:
+      allow:
+        # gomponents's Node
+        - Node
+        - error
+        - stdlib
+    staticcheck:
+      dot-import-whitelist:
+        - "maragu.dev/gomponents"
+        - "maragu.dev/gomponents/html"
   exclusions:
     rules:
       - path: "ent/*"

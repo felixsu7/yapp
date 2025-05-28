@@ -3,7 +3,6 @@ package database
 import (
 	"context"
 
-	_ "github.com/mattn/go-sqlite3"
 	"yapp/ent"
 )
 

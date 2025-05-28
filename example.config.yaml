@@ -1,0 +1,14 @@
+server:
+  address: ":8080"
+
+database:
+  # Currently supported: "sqlite3"
+  driver: "sqlite3"
+  # The database source should be in an environment variable instead.
+  source: "file:data/yapp.sqlite?cache=shared&_fk=1"
+
+logger:
+  # Defaults to "info"
+  level: "debug"
+  # If empty, logs will be printed to the standard output / console.
+  file: ""

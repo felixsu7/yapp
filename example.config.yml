@@ -1,5 +1,0 @@
-server_address: ":8080"
-# Currently supported: sqlite3
-database_driver: "sqlite3"
-# The database source should be in an environment variable instead.
-database_source: "file:data/yapp.sqlite?cache=shared&_fk=1"

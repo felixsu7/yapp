@@ -1,0 +1,50 @@
+package logger
+
+import (
+	"fmt"
+	"io"
+	"log/slog"
+	"os"
+	"strings"
+
+	"github.com/lmittmann/tint"
+)
+
+func New(level, file string) (*slog.Logger, error) {
+	var w io.Writer
+
+	if file == "" {
+		w = os.Stdout
+	} else {
+		f, err := os.OpenFile(file, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+		if err != nil {
+			return nil, err
+		}
+
+		w = f
+	}
+
+	var leveler slog.Leveler
+
+	switch strings.ToLower(level) {
+	case "info":
+		leveler = slog.LevelInfo
+	case "debug":
+		leveler = slog.LevelDebug
+	case "warn":
+		leveler = slog.LevelWarn
+	case "error":
+		leveler = slog.LevelError
+	default:
+		return nil, fmt.Errorf("unknown logging level: %s", level)
+	}
+
+	h := tint.NewHandler(w, &tint.Options{
+		AddSource: true,
+		Level:     leveler,
+	})
+
+	l := slog.New(h)
+
+	return l, nil
+}

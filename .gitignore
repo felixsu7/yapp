@@ -1,4 +1,5 @@
 data/
 tmp/
 *.yml
-!example.config.yml
+*.yaml
+!example.config.yaml

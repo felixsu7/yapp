@@ -15,6 +15,13 @@ type AppError struct {
 	StatusCode int
 }
 
+func NewError(message string, code int) AppError {
+	return AppError{
+		Message:    message,
+		StatusCode: code,
+	}
+}
+
 func (e AppError) Error() string {
 	var sb strings.Builder
 
@@ -47,11 +54,4 @@ func (e AppError) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	http.Error(w, msg, code)
-}
-
-func NewError(message string, code int) AppError {
-	return AppError{
-		Message:    message,
-		StatusCode: code,
-	}
 }
