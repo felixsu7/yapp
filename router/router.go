@@ -1,65 +1,60 @@
 package router
 
 import (
-	"log/slog"
 	"net/http"
 	"os"
 	"path/filepath"
 
-	"github.com/go-chi/chi/v5"
-	"github.com/go-chi/chi/v5/middleware"
-	"github.com/samber/slog-chi"
+	"yapp/component"
 	"yapp/handler"
 )
 
-func New(l *slog.Logger, wrapper handler.HandlerWrapperFunc) *chi.Mux {
-	r := chi.NewRouter()
+func New(ctx *handler.Context) http.Handler {
+	mainMux := http.NewServeMux()
 
-	mountLogger(r, l)
-	mount(r, wrapper)
+	handle := func(pattern string, hf handler.CustomHandlerFunc) {
+		wrapped := handler.CustomHandler{
+			Fn:  hf,
+			Ctx: ctx,
+		}
 
-	return r
-}
+		mainMux.Handle(pattern, wrapped)
+	}
 
-func mount(r chi.Router, wrap handler.HandlerWrapperFunc) {
-	r.Use(middleware.RequestID)
-	r.Use(middleware.Recoverer)
-	r.Use(middleware.StripSlashes)
-	r.Use(middleware.CleanPath)
-	r.Use(middleware.Compress(5, "text/javascript", "text/css"))
-
-	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, "/postlist", http.StatusMovedPermanently)
+	mainMux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/register", http.StatusMovedPermanently)
 	})
-
-	r.Get("/post/{uuid}", wrap(handler.ViewPost))
-
-	r.Get("/makepost", wrap(handler.ViewMakePost))
-	r.Get("/postlist", wrap(handler.ViewPostList))
-
-	r.Post("/post", wrap(handler.PostPost))
 
 	workDir, err := os.Getwd()
 	if err != nil {
 		panic(err)
 	}
-
 	filesDir := filepath.Join(workDir, "public")
 	fileServer, err := handler.FileServer(filesDir)
 	if err != nil {
 		panic(err)
 	}
+	handle("GET /public/", fileServer)
 
-	r.Get("/public/*", wrap(fileServer))
+	handle("GET /register", handler.StaticPage(component.RegisterPage()))
+	handle("GET /login", handler.StaticPage(component.LoginPage()))
+
+	handle("GET /post/{uuid}", handler.ViewPost)
+	handle("GET /makepost", handler.ViewMakePost)
+	handle("GET /postlist", handler.ViewPostList)
+	handle("POST /post", handler.PostPost)
+
+	handler := Chain(mainMux)
+
+	return handler
 }
 
-func mountLogger(r chi.Router, l *slog.Logger) {
-	slogchiConfig := slogchi.Config{
-		DefaultLevel:     slog.LevelDebug,
-		ClientErrorLevel: slog.LevelWarn,
-		ServerErrorLevel: slog.LevelError,
+type Middleware func(http.Handler) http.Handler
 
-		WithRequestID: true,
+func Chain(h http.Handler, middlewares ...Middleware) http.Handler {
+	for _, m := range middlewares {
+		h = m(h)
 	}
-	r.Use(slogchi.NewWithConfig(l, slogchiConfig))
+
+	return h
 }

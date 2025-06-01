@@ -1,4 +1,4 @@
-package yapp
+package handler
 
 import (
 	"net/http"
@@ -8,21 +8,21 @@ import (
 
 type ErrorType int
 
-type AppError struct {
+type Error struct {
 	// If not public, the message will be "Internal Server Error".
 	Message string
 	// If not public, the code will be 500.
 	StatusCode int
 }
 
-func NewError(message string, code int) AppError {
-	return AppError{
+func NewError(message string, code int) Error {
+	return Error{
 		Message:    message,
 		StatusCode: code,
 	}
 }
 
-func (e AppError) Error() string {
+func (e Error) Error() string {
 	var sb strings.Builder
 
 	if e.StatusCode != 0 {
@@ -41,7 +41,7 @@ func (e AppError) Error() string {
 }
 
 // TODO Present the error to the user nicer.
-func (e AppError) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+func (e Error) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	msg := e.Message
 	code := e.StatusCode
 

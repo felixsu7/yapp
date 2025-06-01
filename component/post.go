@@ -8,33 +8,37 @@ import (
 )
 
 func PostPage(author, content string, date time.Time) Node {
-	return FullPageWrapper(
-		Article(
-			H5(Text(author)),
-			BlockQuote(
-				Div(Raw(lineBreaker(content))),
-				Footer(Cite(Text(date.Format(time.ANSIC)))),
+	return baseLayout(
+		Group{
+			Article(
+				H5(Text(author)),
+				BlockQuote(
+					Div(Raw(lineBreaker(content))),
+					Footer(Cite(Text(date.Format(time.ANSIC)))),
+				),
 			),
-		),
-		Hr(),
-		linkButton(Href("/makepost"), Text("New Post")),
-		Br(),
-		linkButton(Href("/postlist"), Text("List of All Posts")),
+			Hr(),
+			linkButton(Href("/makepost"), Text("New Post")),
+			Br(),
+			linkButton(Href("/postlist"), Text("List of All Posts")),
+		},
 	)
 }
 
 func MakePostPage() Node {
-	return FullPageWrapper(
-		H2(Text("New Post")),
-		Hr(),
-		Article(
-			Form(
-				Action("/post"),
-				Method("POST"),
-				BlockQuote(Div(Textarea(Name("content")))),
-				Div(Input(Type("submit"), Value("Post"))),
+	return baseLayout(
+		Group{
+			H2(Text("New Post")),
+			Hr(),
+			Article(
+				Form(
+					Action("/post"),
+					Method("POST"),
+					BlockQuote(Div(Textarea(Name("content")))),
+					Div(Input(Type("submit"), Value("Post"))),
+				),
 			),
-		),
+		},
 	)
 }
 
@@ -45,27 +49,29 @@ type PostArgument struct {
 }
 
 func PostList(posts []PostArgument) Node {
-	return FullPageWrapper(
-		H2(Text("List of All Posts")),
-		linkButton(Href("/makepost"), Text("New Post")),
-		Br(),
+	return baseLayout(
+		Group{
+			H2(Text("List of All Posts")),
+			linkButton(Href("/makepost"), Text("New Post")),
+			Br(),
 
-		Map(posts, func(p PostArgument) Node {
-			return Div(
-				Hr(),
+			Map(posts, func(p PostArgument) Node {
+				return Div(
+					Hr(),
 
-				BlockQuote(
-					Div(Raw(lineBreaker(p.Content))),
+					BlockQuote(
+						Div(Raw(lineBreaker(p.Content))),
 
-					Footer(
-						Cite(Text(p.AuthorName)),
+						Footer(
+							Cite(Text(p.AuthorName)),
+						),
 					),
-				),
-				linkButton(
-					Href(p.Link),
-					Text("Go to Post"),
-				),
-			)
-		}),
+					linkButton(
+						Href(p.Link),
+						Text("Go to Post"),
+					),
+				)
+			}),
+		},
 	)
 }

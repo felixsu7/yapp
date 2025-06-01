@@ -5,25 +5,25 @@ import (
 	"log/slog"
 	"net/http"
 
-	"yapp"
-	"yapp/storage"
+	"maragu.dev/gomponents"
 )
 
-type CustomHandlerFunc func(http.ResponseWriter, *http.Request, *storage.Storage) error
+type CustomHandlerFunc func(*Context) error
 
 type HandlerWrapperFunc func(CustomHandlerFunc) http.HandlerFunc
 
 type CustomHandler struct {
-	Fn CustomHandlerFunc
-	S  *storage.Storage
+	Fn  CustomHandlerFunc
+	Ctx *Context
 }
 
 func (h CustomHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	err := h.Fn(w, r, h.S)
+	ctx := h.Ctx.Populate(w, r)
+	err := h.Fn(ctx)
 	if err != nil {
-		var appErr yapp.AppError
+		var appErr Error
 
-		var asserted yapp.AppError
+		var asserted Error
 		ok := errors.As(err, &asserted)
 
 		if ok {
@@ -33,5 +33,11 @@ func (h CustomHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 
 		appErr.ServeHTTP(w, r)
+	}
+}
+
+func StaticPage(page gomponents.Node) CustomHandlerFunc {
+	return func(ctx *Context) error {
+		return page.Render(ctx.W)
 	}
 }

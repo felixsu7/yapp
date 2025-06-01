@@ -5,12 +5,8 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"os"
-	"os/signal"
-	"syscall"
 	"time"
 
-	"github.com/go-chi/chi/v5"
 	"yapp/config"
 	"yapp/handler"
 	"yapp/logger"
@@ -19,14 +15,13 @@ import (
 )
 
 type Server struct {
-	Config     config.Config
+	Config     *config.Config
 	Storage    *storage.Storage
 	Log        *slog.Logger
-	Router     *chi.Mux
 	HTTPServer *http.Server
 }
 
-func New(cfg config.Config) (*Server, error) {
+func New(cfg *config.Config) (*Server, error) {
 	server := new(Server)
 	server.Config = cfg
 
@@ -42,7 +37,9 @@ func New(cfg config.Config) (*Server, error) {
 	}
 	server.Storage = storage
 
-	r := router.New(l, server.HandlerWrapper())
+	ctx := handler.NewContext(server.Storage, server.Log)
+
+	r := router.New(ctx)
 
 	server.HTTPServer = &http.Server{
 		Addr:              cfg.Server.Address,
@@ -55,17 +52,9 @@ func New(cfg config.Config) (*Server, error) {
 
 func (s *Server) Run() error {
 	s.Log.Info("listening on " + s.HTTPServer.Addr)
-	serverCtx := setupGracefulShutdown(s.HTTPServer)
 
 	err := s.HTTPServer.ListenAndServe()
 	if err != nil && !errors.Is(err, http.ErrServerClosed) {
-		return err
-	}
-
-	<-serverCtx.Done()
-
-	err = s.Storage.Close()
-	if err != nil {
 		return err
 	}
 
@@ -74,45 +63,13 @@ func (s *Server) Run() error {
 	return nil
 }
 
-func (s *Server) HandlerWrapper() handler.HandlerWrapperFunc {
-	return func(hf handler.CustomHandlerFunc) http.HandlerFunc {
-		ch := handler.CustomHandler{
-			Fn: hf,
-			S:  s.Storage,
-		}
+func (s *Server) Shutdown(ctx context.Context) error {
+	httpErr := s.HTTPServer.Shutdown(ctx)
+	dbErr := s.Storage.Close()
 
-		return ch.ServeHTTP
+	if httpErr != nil || dbErr != nil {
+		return errors.Join(dbErr, httpErr)
 	}
-}
 
-func setupGracefulShutdown(server *http.Server) context.Context {
-	serverCtx, serverStopCtx := context.WithCancel(context.Background())
-	quitSig := make(chan os.Signal, 1)
-
-	signal.Notify(quitSig, syscall.SIGHUP, syscall.SIGINT, syscall.SIGTERM, syscall.SIGQUIT)
-
-	go func() {
-		<-quitSig
-
-		// Shutdown signal with grace period of 30 seconds
-		shutdownCtx, _ := context.WithTimeout(serverCtx, 15*time.Second)
-
-		go func() {
-			<-shutdownCtx.Done()
-
-			if errors.Is(shutdownCtx.Err(), context.DeadlineExceeded) {
-				panic("graceful shutdown timed out.. forcing exit.")
-			}
-		}()
-
-		// Trigger graceful shutdown
-		err := server.Shutdown(shutdownCtx)
-		if err != nil {
-			panic(err)
-		}
-
-		serverStopCtx()
-	}()
-
-	return serverCtx
+	return nil
 }

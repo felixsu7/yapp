@@ -2,15 +2,12 @@ module yapp
 
 go 1.24.2
 
-require github.com/go-chi/chi/v5 v5.2.1
-
 require (
 	entgo.io/ent v0.14.4
 	github.com/google/uuid v1.6.0
 	github.com/kkyr/fig v0.4.0
 	github.com/lmittmann/tint v1.1.0
 	github.com/mattn/go-sqlite3 v1.14.28
-	github.com/samber/slog-chi v1.15.0
 	maragu.dev/gomponents v1.1.0
 )
 
@@ -46,11 +43,10 @@ require (
 	github.com/spf13/cast v1.8.0 // indirect
 	github.com/spf13/cobra v1.9.1 // indirect
 	github.com/spf13/pflag v1.0.6 // indirect
+	github.com/stretchr/testify v1.10.0 // indirect
 	github.com/tdewolff/parse/v2 v2.8.1 // indirect
 	github.com/zclconf/go-cty v1.14.4 // indirect
 	github.com/zclconf/go-cty-yaml v1.1.0 // indirect
-	go.opentelemetry.io/otel v1.34.0 // indirect
-	go.opentelemetry.io/otel/trace v1.34.0 // indirect
 	golang.org/x/mod v0.24.0 // indirect
 	golang.org/x/sync v0.14.0 // indirect
 	golang.org/x/sys v0.33.0 // indirect

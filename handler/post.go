@@ -5,30 +5,27 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
-	"yapp"
 	"yapp/component"
 	"yapp/ent"
-	"yapp/storage"
 )
 
-func ViewPost(w http.ResponseWriter, r *http.Request, s *storage.Storage) error {
-	uuid, err := uuid.Parse(chi.URLParam(r, "uuid"))
+func ViewPost(ctx *Context) error {
+	uuid, err := uuid.Parse(ctx.R.PathValue("uuid"))
 	if err != nil {
-		return yapp.NewError("Malformed Post UUID", http.StatusBadRequest)
+		return NewError("Malformed Post UUID", http.StatusBadRequest)
 	}
 
-	p, err := s.DB.Post.Get(r.Context(), uuid)
+	p, err := ctx.S.DB.Post.Get(ctx.R.Context(), uuid)
 	if err != nil {
 		if !ent.IsNotFound(err) {
 			return err
 		}
 
-		return yapp.NewError("Post Not Found", http.StatusNotFound)
+		return NewError("Post Not Found", http.StatusNotFound)
 	}
 
-	author, err := p.QueryAuthor().Only(r.Context())
+	author, err := p.QueryAuthor().Only(ctx.R.Context())
 	if err != nil {
 		return err
 	}
@@ -39,21 +36,21 @@ func ViewPost(w http.ResponseWriter, r *http.Request, s *storage.Storage) error 
 	}
 
 	c := component.PostPage(authorName, string(p.Content), p.Creation)
-	if err := c.Render(w); err != nil {
+	if err := c.Render(ctx.W); err != nil {
 		return err
 	}
 
 	return nil
 }
 
-func ViewMakePost(w http.ResponseWriter, r *http.Request, s *storage.Storage) error {
+func ViewMakePost(ctx *Context) error {
 	c := component.MakePostPage()
 
-	return c.Render(w)
+	return c.Render(ctx.W)
 }
 
-func ViewPostList(w http.ResponseWriter, r *http.Request, s *storage.Storage) error {
-	posts, err := s.DB.Post.Query().All(r.Context())
+func ViewPostList(ctx *Context) error {
+	posts, err := ctx.S.DB.Post.Query().All(ctx.R.Context())
 	if err != nil {
 		return err
 	}
@@ -61,7 +58,7 @@ func ViewPostList(w http.ResponseWriter, r *http.Request, s *storage.Storage) er
 	arguments := make([]component.PostArgument, len(posts))
 
 	for i, p := range posts {
-		author, err := p.QueryAuthor().Only(r.Context())
+		author, err := p.QueryAuthor().Only(ctx.R.Context())
 		if err != nil {
 			return err
 		}
@@ -80,29 +77,29 @@ func ViewPostList(w http.ResponseWriter, r *http.Request, s *storage.Storage) er
 
 	c := component.PostList(arguments)
 
-	return c.Render(w)
+	return c.Render(ctx.W)
 }
 
-func PostPost(w http.ResponseWriter, r *http.Request, s *storage.Storage) error {
-	content := r.FormValue("content")
+func PostPost(ctx *Context) error {
+	content := ctx.R.FormValue("content")
 
-	author, err := s.DB.User.Create().
+	author, err := ctx.S.DB.User.Create().
 		SetUsername(strconv.FormatUint(rand.Uint64(), 10)).
 		SetPasswordHash([]byte("test")).
-		Save(r.Context())
+		Save(ctx.R.Context())
 	if err != nil {
 		return err
 	}
 
-	p, err := s.DB.Post.Create().
+	p, err := ctx.S.DB.Post.Create().
 		SetContent([]byte(content)).
 		SetAuthor(author).
-		Save(r.Context())
+		Save(ctx.R.Context())
 	if err != nil {
 		return err
 	}
 
-	http.Redirect(w, r, "/post/"+p.ID.String(), http.StatusMovedPermanently)
+	http.Redirect(ctx.W, ctx.R, "/post/"+p.ID.String(), http.StatusMovedPermanently)
 
 	return nil
 }

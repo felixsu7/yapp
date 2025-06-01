@@ -20,17 +20,17 @@ type Config struct {
 	}
 }
 
-func Load() (Config, error) {
-	var cfg Config
+func Load() (*Config, error) {
+	cfg := new(Config)
 
 	var err error
 
 	name, exists := os.LookupEnv("YAPP_CONFIG")
 
 	if exists {
-		err = fig.Load(&cfg, fig.UseEnv("yapp"), fig.File(name))
+		err = fig.Load(cfg, fig.UseEnv("yapp"), fig.File(name))
 	} else {
-		err = fig.Load(&cfg, fig.UseEnv("yapp"))
+		err = fig.Load(cfg, fig.UseEnv("yapp"))
 	}
 
 	return cfg, err
