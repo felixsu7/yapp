@@ -22,7 +22,7 @@ type Session struct {
 	// OwnerID holds the value of the "owner_id" field.
 	OwnerID uuid.UUID `json:"owner_id,omitempty"`
 	// Token holds the value of the "token" field.
-	Token string `json:"token,omitempty"`
+	Token string `json:"-"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// ExpiresAt holds the value of the "expires_at" field.
@@ -155,8 +155,7 @@ func (s *Session) String() string {
 	builder.WriteString("owner_id=")
 	builder.WriteString(fmt.Sprintf("%v", s.OwnerID))
 	builder.WriteString(", ")
-	builder.WriteString("token=")
-	builder.WriteString(s.Token)
+	builder.WriteString("token=<sensitive>")
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(s.CreatedAt.Format(time.ANSIC))

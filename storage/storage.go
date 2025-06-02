@@ -3,9 +3,9 @@ package storage
 import (
 	"context"
 	"errors"
+	"math/rand/v2"
 	"time"
 
-	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 	"yapp/ent"
@@ -24,8 +24,6 @@ var (
 	ErrUserNotExist         = errors.New("user does not exist")
 	ErrWrongPassword        = errors.New("wrong password")
 )
-
-var tempKey = []byte("TEMPOARY_KEY_YAPP")
 
 var expirationDuration = time.Hour * 24 * 7
 
@@ -61,26 +59,12 @@ func (s *Storage) NewSession(ctx context.Context, user *ent.User) (*ent.Session,
 	createdAt := time.Now()
 	expiresAt := createdAt.Add(expirationDuration)
 
-	claims := &jwt.RegisteredClaims{
-		Issuer:    "yapp",
-		Subject:   "session",
-		Audience:  jwt.ClaimStrings{user.ID.String()},
-		IssuedAt:  jwt.NewNumericDate(createdAt),
-		ExpiresAt: jwt.NewNumericDate(expiresAt),
-	}
-
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	ss, err := token.SignedString(tempKey)
-	if err != nil {
-		return nil, err
-	}
-
 	session, err := s.DB.Session.Create().
 		SetUser(user).
 		SetOwnerID(user.ID).
 		SetCreatedAt(createdAt).
 		SetExpiresAt(expiresAt).
-		SetToken(ss).
+		SetToken(NewToken()).
 		Save(ctx)
 	if err != nil {
 		return nil, err
@@ -90,8 +74,8 @@ func (s *Storage) NewSession(ctx context.Context, user *ent.User) (*ent.Session,
 }
 
 // Will not return a session if it is expired, and said session will be revoked as well.
-func (s *Storage) SessionByToken(ctx context.Context, token *jwt.Token) (*ent.Session, error) {
-	session, err := s.DB.Session.Query().Where(session.Token(token.Raw)).Only(ctx)
+func (s *Storage) SessionByToken(ctx context.Context, token string) (*ent.Session, error) {
+	session, err := s.DB.Session.Query().Where(session.Token(token)).Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
 			return nil, ErrSessionNotExist
@@ -143,9 +127,9 @@ func (s *Storage) RevokeSession(ctx context.Context, session *ent.Session, force
 	return nil
 }
 
-// UserBySession gets a User by a jwt.Token, it will not return a User if the session associated with token was already expired, and the said session will be revoked as well.
-func (s *Storage) UserBySession(ctx context.Context, token *jwt.Token) (*ent.User, error) {
-	user, err := s.DB.Session.Query().Where(session.Token(token.Raw)).QueryUser().Only(ctx)
+// UserBySession gets a User by a token, it will not return a User if the session associated with token was already expired, and the said session will be revoked as well.
+func (s *Storage) UserBySession(ctx context.Context, token string) (*ent.User, error) {
+	user, err := s.DB.Session.Query().Where(session.Token(token)).QueryUser().Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
 			return nil, ErrUserNotExist
@@ -264,6 +248,22 @@ func (s *Storage) EnsureSession(ctx context.Context, user *ent.User) (*ent.Sessi
 	return session, nil
 }
 
+func NewToken() string {
+	buf := make([]byte, 128)
+
+	for i := range 128 {
+		buf[i] = byte('0' + rand.IntN(75))
+	}
+
+	return string(buf)
+}
+
+// TODO.
+func ValidateToken(token string) error {
+	return nil
+}
+
+/*
 func ParseToken(ss string) (*jwt.Token, error) {
 	token, err := jwt.Parse(ss,
 		func(t *jwt.Token) (any, error) {
@@ -282,6 +282,7 @@ func ParseToken(ss string) (*jwt.Token, error) {
 
 	return token, nil
 }
+*/
 
 func (s *Storage) Close() error {
 	if err := s.DB.Close(); err != nil {

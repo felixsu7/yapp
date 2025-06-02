@@ -16,7 +16,7 @@ type Session struct {
 func (Session) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("owner_id", uuid.New()).Immutable().Unique(),
-		field.String("token").Immutable().Unique(),
+		field.String("token").Sensitive().Immutable().Unique(),
 
 		field.Time("created_at").Immutable(),
 		field.Time("expires_at").Immutable(),
