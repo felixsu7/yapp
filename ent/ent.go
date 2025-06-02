@@ -9,6 +9,7 @@ import (
 	"reflect"
 	"sync"
 	"yapp/ent/post"
+	"yapp/ent/session"
 	"yapp/ent/user"
 
 	"entgo.io/ent"
@@ -74,8 +75,9 @@ var (
 func checkColumn(table, column string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			post.Table: post.ValidColumn,
-			user.Table: user.ValidColumn,
+			post.Table:    post.ValidColumn,
+			session.Table: session.ValidColumn,
+			user.Table:    user.ValidColumn,
 		})
 	})
 	return columnCheck(table, column)

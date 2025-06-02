@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"time"
 	"yapp/ent/post"
+	"yapp/ent/session"
 	"yapp/ent/user"
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -28,9 +29,29 @@ func (uc *UserCreate) SetUsername(s string) *UserCreate {
 	return uc
 }
 
+// SetEmail sets the "email" field.
+func (uc *UserCreate) SetEmail(s string) *UserCreate {
+	uc.mutation.SetEmail(s)
+	return uc
+}
+
 // SetPasswordHash sets the "password_hash" field.
 func (uc *UserCreate) SetPasswordHash(b []byte) *UserCreate {
 	uc.mutation.SetPasswordHash(b)
+	return uc
+}
+
+// SetPermissions sets the "permissions" field.
+func (uc *UserCreate) SetPermissions(u uint64) *UserCreate {
+	uc.mutation.SetPermissions(u)
+	return uc
+}
+
+// SetNillablePermissions sets the "permissions" field if the given value is not nil.
+func (uc *UserCreate) SetNillablePermissions(u *uint64) *UserCreate {
+	if u != nil {
+		uc.SetPermissions(*u)
+	}
 	return uc
 }
 
@@ -62,16 +83,16 @@ func (uc *UserCreate) SetNillableDisplayName(s *string) *UserCreate {
 	return uc
 }
 
-// SetCreation sets the "creation" field.
-func (uc *UserCreate) SetCreation(t time.Time) *UserCreate {
-	uc.mutation.SetCreation(t)
+// SetCreatedAt sets the "created_at" field.
+func (uc *UserCreate) SetCreatedAt(t time.Time) *UserCreate {
+	uc.mutation.SetCreatedAt(t)
 	return uc
 }
 
-// SetNillableCreation sets the "creation" field if the given value is not nil.
-func (uc *UserCreate) SetNillableCreation(t *time.Time) *UserCreate {
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (uc *UserCreate) SetNillableCreatedAt(t *time.Time) *UserCreate {
 	if t != nil {
-		uc.SetCreation(*t)
+		uc.SetCreatedAt(*t)
 	}
 	return uc
 }
@@ -119,6 +140,25 @@ func (uc *UserCreate) AddPosts(p ...*Post) *UserCreate {
 	return uc.AddPostIDs(ids...)
 }
 
+// SetSessionID sets the "session" edge to the Session entity by ID.
+func (uc *UserCreate) SetSessionID(id int) *UserCreate {
+	uc.mutation.SetSessionID(id)
+	return uc
+}
+
+// SetNillableSessionID sets the "session" edge to the Session entity by ID if the given value is not nil.
+func (uc *UserCreate) SetNillableSessionID(id *int) *UserCreate {
+	if id != nil {
+		uc = uc.SetSessionID(*id)
+	}
+	return uc
+}
+
+// SetSession sets the "session" edge to the Session entity.
+func (uc *UserCreate) SetSession(s *Session) *UserCreate {
+	return uc.SetSessionID(s.ID)
+}
+
 // Mutation returns the UserMutation object of the builder.
 func (uc *UserCreate) Mutation() *UserMutation {
 	return uc.mutation
@@ -154,9 +194,13 @@ func (uc *UserCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (uc *UserCreate) defaults() {
-	if _, ok := uc.mutation.Creation(); !ok {
-		v := user.DefaultCreation()
-		uc.mutation.SetCreation(v)
+	if _, ok := uc.mutation.Permissions(); !ok {
+		v := user.DefaultPermissions
+		uc.mutation.SetPermissions(v)
+	}
+	if _, ok := uc.mutation.CreatedAt(); !ok {
+		v := user.DefaultCreatedAt()
+		uc.mutation.SetCreatedAt(v)
 	}
 	if _, ok := uc.mutation.LastSeen(); !ok {
 		v := user.DefaultLastSeen()
@@ -178,6 +222,14 @@ func (uc *UserCreate) check() error {
 			return &ValidationError{Name: "username", err: fmt.Errorf(`ent: validator failed for field "User.username": %w`, err)}
 		}
 	}
+	if _, ok := uc.mutation.Email(); !ok {
+		return &ValidationError{Name: "email", err: errors.New(`ent: missing required field "User.email"`)}
+	}
+	if v, ok := uc.mutation.Email(); ok {
+		if err := user.EmailValidator(v); err != nil {
+			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "User.email": %w`, err)}
+		}
+	}
 	if _, ok := uc.mutation.PasswordHash(); !ok {
 		return &ValidationError{Name: "password_hash", err: errors.New(`ent: missing required field "User.password_hash"`)}
 	}
@@ -186,8 +238,11 @@ func (uc *UserCreate) check() error {
 			return &ValidationError{Name: "password_hash", err: fmt.Errorf(`ent: validator failed for field "User.password_hash": %w`, err)}
 		}
 	}
-	if _, ok := uc.mutation.Creation(); !ok {
-		return &ValidationError{Name: "creation", err: errors.New(`ent: missing required field "User.creation"`)}
+	if _, ok := uc.mutation.Permissions(); !ok {
+		return &ValidationError{Name: "permissions", err: errors.New(`ent: missing required field "User.permissions"`)}
+	}
+	if _, ok := uc.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "User.created_at"`)}
 	}
 	if _, ok := uc.mutation.LastSeen(); !ok {
 		return &ValidationError{Name: "last_seen", err: errors.New(`ent: missing required field "User.last_seen"`)}
@@ -231,9 +286,17 @@ func (uc *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		_spec.SetField(user.FieldUsername, field.TypeString, value)
 		_node.Username = value
 	}
+	if value, ok := uc.mutation.Email(); ok {
+		_spec.SetField(user.FieldEmail, field.TypeString, value)
+		_node.Email = value
+	}
 	if value, ok := uc.mutation.PasswordHash(); ok {
 		_spec.SetField(user.FieldPasswordHash, field.TypeBytes, value)
 		_node.PasswordHash = value
+	}
+	if value, ok := uc.mutation.Permissions(); ok {
+		_spec.SetField(user.FieldPermissions, field.TypeUint64, value)
+		_node.Permissions = value
 	}
 	if value, ok := uc.mutation.Bio(); ok {
 		_spec.SetField(user.FieldBio, field.TypeString, value)
@@ -243,9 +306,9 @@ func (uc *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		_spec.SetField(user.FieldDisplayName, field.TypeString, value)
 		_node.DisplayName = value
 	}
-	if value, ok := uc.mutation.Creation(); ok {
-		_spec.SetField(user.FieldCreation, field.TypeTime, value)
-		_node.Creation = value
+	if value, ok := uc.mutation.CreatedAt(); ok {
+		_spec.SetField(user.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
 	}
 	if value, ok := uc.mutation.LastSeen(); ok {
 		_spec.SetField(user.FieldLastSeen, field.TypeTime, value)
@@ -265,6 +328,23 @@ func (uc *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := uc.mutation.SessionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.SessionTable,
+			Columns: []string{user.SessionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(session.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.user_session = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

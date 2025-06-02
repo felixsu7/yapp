@@ -4,10 +4,12 @@ go 1.24.2
 
 require (
 	entgo.io/ent v0.14.4
+	github.com/golang-jwt/jwt/v5 v5.2.2
 	github.com/google/uuid v1.6.0
 	github.com/kkyr/fig v0.4.0
 	github.com/lmittmann/tint v1.1.0
 	github.com/mattn/go-sqlite3 v1.14.28
+	golang.org/x/crypto v0.38.0
 	maragu.dev/gomponents v1.1.0
 )
 

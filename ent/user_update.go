@@ -9,6 +9,7 @@ import (
 	"time"
 	"yapp/ent/post"
 	"yapp/ent/predicate"
+	"yapp/ent/session"
 	"yapp/ent/user"
 
 	"entgo.io/ent/dialect/sql"
@@ -44,9 +45,44 @@ func (uu *UserUpdate) SetNillableUsername(s *string) *UserUpdate {
 	return uu
 }
 
+// SetEmail sets the "email" field.
+func (uu *UserUpdate) SetEmail(s string) *UserUpdate {
+	uu.mutation.SetEmail(s)
+	return uu
+}
+
+// SetNillableEmail sets the "email" field if the given value is not nil.
+func (uu *UserUpdate) SetNillableEmail(s *string) *UserUpdate {
+	if s != nil {
+		uu.SetEmail(*s)
+	}
+	return uu
+}
+
 // SetPasswordHash sets the "password_hash" field.
 func (uu *UserUpdate) SetPasswordHash(b []byte) *UserUpdate {
 	uu.mutation.SetPasswordHash(b)
+	return uu
+}
+
+// SetPermissions sets the "permissions" field.
+func (uu *UserUpdate) SetPermissions(u uint64) *UserUpdate {
+	uu.mutation.ResetPermissions()
+	uu.mutation.SetPermissions(u)
+	return uu
+}
+
+// SetNillablePermissions sets the "permissions" field if the given value is not nil.
+func (uu *UserUpdate) SetNillablePermissions(u *uint64) *UserUpdate {
+	if u != nil {
+		uu.SetPermissions(*u)
+	}
+	return uu
+}
+
+// AddPermissions adds u to the "permissions" field.
+func (uu *UserUpdate) AddPermissions(u int64) *UserUpdate {
+	uu.mutation.AddPermissions(u)
 	return uu
 }
 
@@ -90,20 +126,6 @@ func (uu *UserUpdate) ClearDisplayName() *UserUpdate {
 	return uu
 }
 
-// SetCreation sets the "creation" field.
-func (uu *UserUpdate) SetCreation(t time.Time) *UserUpdate {
-	uu.mutation.SetCreation(t)
-	return uu
-}
-
-// SetNillableCreation sets the "creation" field if the given value is not nil.
-func (uu *UserUpdate) SetNillableCreation(t *time.Time) *UserUpdate {
-	if t != nil {
-		uu.SetCreation(*t)
-	}
-	return uu
-}
-
 // SetLastSeen sets the "last_seen" field.
 func (uu *UserUpdate) SetLastSeen(t time.Time) *UserUpdate {
 	uu.mutation.SetLastSeen(t)
@@ -133,6 +155,25 @@ func (uu *UserUpdate) AddPosts(p ...*Post) *UserUpdate {
 	return uu.AddPostIDs(ids...)
 }
 
+// SetSessionID sets the "session" edge to the Session entity by ID.
+func (uu *UserUpdate) SetSessionID(id int) *UserUpdate {
+	uu.mutation.SetSessionID(id)
+	return uu
+}
+
+// SetNillableSessionID sets the "session" edge to the Session entity by ID if the given value is not nil.
+func (uu *UserUpdate) SetNillableSessionID(id *int) *UserUpdate {
+	if id != nil {
+		uu = uu.SetSessionID(*id)
+	}
+	return uu
+}
+
+// SetSession sets the "session" edge to the Session entity.
+func (uu *UserUpdate) SetSession(s *Session) *UserUpdate {
+	return uu.SetSessionID(s.ID)
+}
+
 // Mutation returns the UserMutation object of the builder.
 func (uu *UserUpdate) Mutation() *UserMutation {
 	return uu.mutation
@@ -157,6 +198,12 @@ func (uu *UserUpdate) RemovePosts(p ...*Post) *UserUpdate {
 		ids[i] = p[i].ID
 	}
 	return uu.RemovePostIDs(ids...)
+}
+
+// ClearSession clears the "session" edge to the Session entity.
+func (uu *UserUpdate) ClearSession() *UserUpdate {
+	uu.mutation.ClearSession()
+	return uu
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -193,6 +240,11 @@ func (uu *UserUpdate) check() error {
 			return &ValidationError{Name: "username", err: fmt.Errorf(`ent: validator failed for field "User.username": %w`, err)}
 		}
 	}
+	if v, ok := uu.mutation.Email(); ok {
+		if err := user.EmailValidator(v); err != nil {
+			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "User.email": %w`, err)}
+		}
+	}
 	if v, ok := uu.mutation.PasswordHash(); ok {
 		if err := user.PasswordHashValidator(v); err != nil {
 			return &ValidationError{Name: "password_hash", err: fmt.Errorf(`ent: validator failed for field "User.password_hash": %w`, err)}
@@ -216,8 +268,17 @@ func (uu *UserUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	if value, ok := uu.mutation.Username(); ok {
 		_spec.SetField(user.FieldUsername, field.TypeString, value)
 	}
+	if value, ok := uu.mutation.Email(); ok {
+		_spec.SetField(user.FieldEmail, field.TypeString, value)
+	}
 	if value, ok := uu.mutation.PasswordHash(); ok {
 		_spec.SetField(user.FieldPasswordHash, field.TypeBytes, value)
+	}
+	if value, ok := uu.mutation.Permissions(); ok {
+		_spec.SetField(user.FieldPermissions, field.TypeUint64, value)
+	}
+	if value, ok := uu.mutation.AddedPermissions(); ok {
+		_spec.AddField(user.FieldPermissions, field.TypeUint64, value)
 	}
 	if value, ok := uu.mutation.Bio(); ok {
 		_spec.SetField(user.FieldBio, field.TypeString, value)
@@ -230,9 +291,6 @@ func (uu *UserUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	}
 	if uu.mutation.DisplayNameCleared() {
 		_spec.ClearField(user.FieldDisplayName, field.TypeString)
-	}
-	if value, ok := uu.mutation.Creation(); ok {
-		_spec.SetField(user.FieldCreation, field.TypeTime, value)
 	}
 	if value, ok := uu.mutation.LastSeen(); ok {
 		_spec.SetField(user.FieldLastSeen, field.TypeTime, value)
@@ -282,6 +340,35 @@ func (uu *UserUpdate) sqlSave(ctx context.Context) (n int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if uu.mutation.SessionCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.SessionTable,
+			Columns: []string{user.SessionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(session.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uu.mutation.SessionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.SessionTable,
+			Columns: []string{user.SessionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(session.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if n, err = sqlgraph.UpdateNodes(ctx, uu.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{user.Label}
@@ -316,9 +403,44 @@ func (uuo *UserUpdateOne) SetNillableUsername(s *string) *UserUpdateOne {
 	return uuo
 }
 
+// SetEmail sets the "email" field.
+func (uuo *UserUpdateOne) SetEmail(s string) *UserUpdateOne {
+	uuo.mutation.SetEmail(s)
+	return uuo
+}
+
+// SetNillableEmail sets the "email" field if the given value is not nil.
+func (uuo *UserUpdateOne) SetNillableEmail(s *string) *UserUpdateOne {
+	if s != nil {
+		uuo.SetEmail(*s)
+	}
+	return uuo
+}
+
 // SetPasswordHash sets the "password_hash" field.
 func (uuo *UserUpdateOne) SetPasswordHash(b []byte) *UserUpdateOne {
 	uuo.mutation.SetPasswordHash(b)
+	return uuo
+}
+
+// SetPermissions sets the "permissions" field.
+func (uuo *UserUpdateOne) SetPermissions(u uint64) *UserUpdateOne {
+	uuo.mutation.ResetPermissions()
+	uuo.mutation.SetPermissions(u)
+	return uuo
+}
+
+// SetNillablePermissions sets the "permissions" field if the given value is not nil.
+func (uuo *UserUpdateOne) SetNillablePermissions(u *uint64) *UserUpdateOne {
+	if u != nil {
+		uuo.SetPermissions(*u)
+	}
+	return uuo
+}
+
+// AddPermissions adds u to the "permissions" field.
+func (uuo *UserUpdateOne) AddPermissions(u int64) *UserUpdateOne {
+	uuo.mutation.AddPermissions(u)
 	return uuo
 }
 
@@ -362,20 +484,6 @@ func (uuo *UserUpdateOne) ClearDisplayName() *UserUpdateOne {
 	return uuo
 }
 
-// SetCreation sets the "creation" field.
-func (uuo *UserUpdateOne) SetCreation(t time.Time) *UserUpdateOne {
-	uuo.mutation.SetCreation(t)
-	return uuo
-}
-
-// SetNillableCreation sets the "creation" field if the given value is not nil.
-func (uuo *UserUpdateOne) SetNillableCreation(t *time.Time) *UserUpdateOne {
-	if t != nil {
-		uuo.SetCreation(*t)
-	}
-	return uuo
-}
-
 // SetLastSeen sets the "last_seen" field.
 func (uuo *UserUpdateOne) SetLastSeen(t time.Time) *UserUpdateOne {
 	uuo.mutation.SetLastSeen(t)
@@ -405,6 +513,25 @@ func (uuo *UserUpdateOne) AddPosts(p ...*Post) *UserUpdateOne {
 	return uuo.AddPostIDs(ids...)
 }
 
+// SetSessionID sets the "session" edge to the Session entity by ID.
+func (uuo *UserUpdateOne) SetSessionID(id int) *UserUpdateOne {
+	uuo.mutation.SetSessionID(id)
+	return uuo
+}
+
+// SetNillableSessionID sets the "session" edge to the Session entity by ID if the given value is not nil.
+func (uuo *UserUpdateOne) SetNillableSessionID(id *int) *UserUpdateOne {
+	if id != nil {
+		uuo = uuo.SetSessionID(*id)
+	}
+	return uuo
+}
+
+// SetSession sets the "session" edge to the Session entity.
+func (uuo *UserUpdateOne) SetSession(s *Session) *UserUpdateOne {
+	return uuo.SetSessionID(s.ID)
+}
+
 // Mutation returns the UserMutation object of the builder.
 func (uuo *UserUpdateOne) Mutation() *UserMutation {
 	return uuo.mutation
@@ -429,6 +556,12 @@ func (uuo *UserUpdateOne) RemovePosts(p ...*Post) *UserUpdateOne {
 		ids[i] = p[i].ID
 	}
 	return uuo.RemovePostIDs(ids...)
+}
+
+// ClearSession clears the "session" edge to the Session entity.
+func (uuo *UserUpdateOne) ClearSession() *UserUpdateOne {
+	uuo.mutation.ClearSession()
+	return uuo
 }
 
 // Where appends a list predicates to the UserUpdate builder.
@@ -478,6 +611,11 @@ func (uuo *UserUpdateOne) check() error {
 			return &ValidationError{Name: "username", err: fmt.Errorf(`ent: validator failed for field "User.username": %w`, err)}
 		}
 	}
+	if v, ok := uuo.mutation.Email(); ok {
+		if err := user.EmailValidator(v); err != nil {
+			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "User.email": %w`, err)}
+		}
+	}
 	if v, ok := uuo.mutation.PasswordHash(); ok {
 		if err := user.PasswordHashValidator(v); err != nil {
 			return &ValidationError{Name: "password_hash", err: fmt.Errorf(`ent: validator failed for field "User.password_hash": %w`, err)}
@@ -518,8 +656,17 @@ func (uuo *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) 
 	if value, ok := uuo.mutation.Username(); ok {
 		_spec.SetField(user.FieldUsername, field.TypeString, value)
 	}
+	if value, ok := uuo.mutation.Email(); ok {
+		_spec.SetField(user.FieldEmail, field.TypeString, value)
+	}
 	if value, ok := uuo.mutation.PasswordHash(); ok {
 		_spec.SetField(user.FieldPasswordHash, field.TypeBytes, value)
+	}
+	if value, ok := uuo.mutation.Permissions(); ok {
+		_spec.SetField(user.FieldPermissions, field.TypeUint64, value)
+	}
+	if value, ok := uuo.mutation.AddedPermissions(); ok {
+		_spec.AddField(user.FieldPermissions, field.TypeUint64, value)
 	}
 	if value, ok := uuo.mutation.Bio(); ok {
 		_spec.SetField(user.FieldBio, field.TypeString, value)
@@ -532,9 +679,6 @@ func (uuo *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) 
 	}
 	if uuo.mutation.DisplayNameCleared() {
 		_spec.ClearField(user.FieldDisplayName, field.TypeString)
-	}
-	if value, ok := uuo.mutation.Creation(); ok {
-		_spec.SetField(user.FieldCreation, field.TypeTime, value)
 	}
 	if value, ok := uuo.mutation.LastSeen(); ok {
 		_spec.SetField(user.FieldLastSeen, field.TypeTime, value)
@@ -577,6 +721,35 @@ func (uuo *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if uuo.mutation.SessionCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.SessionTable,
+			Columns: []string{user.SessionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(session.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uuo.mutation.SessionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.SessionTable,
+			Columns: []string{user.SessionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(session.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

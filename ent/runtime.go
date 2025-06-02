@@ -34,17 +34,39 @@ func init() {
 	// userDescUsername is the schema descriptor for username field.
 	userDescUsername := userFields[1].Descriptor()
 	// user.UsernameValidator is a validator for the "username" field. It is called by the builders before save.
-	user.UsernameValidator = userDescUsername.Validators[0].(func(string) error)
+	user.UsernameValidator = func() func(string) error {
+		validators := userDescUsername.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(username string) error {
+			for _, fn := range fns {
+				if err := fn(username); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// userDescEmail is the schema descriptor for email field.
+	userDescEmail := userFields[2].Descriptor()
+	// user.EmailValidator is a validator for the "email" field. It is called by the builders before save.
+	user.EmailValidator = userDescEmail.Validators[0].(func(string) error)
 	// userDescPasswordHash is the schema descriptor for password_hash field.
-	userDescPasswordHash := userFields[2].Descriptor()
+	userDescPasswordHash := userFields[3].Descriptor()
 	// user.PasswordHashValidator is a validator for the "password_hash" field. It is called by the builders before save.
 	user.PasswordHashValidator = userDescPasswordHash.Validators[0].(func([]byte) error)
-	// userDescCreation is the schema descriptor for creation field.
-	userDescCreation := userFields[5].Descriptor()
-	// user.DefaultCreation holds the default value on creation for the creation field.
-	user.DefaultCreation = userDescCreation.Default.(func() time.Time)
+	// userDescPermissions is the schema descriptor for permissions field.
+	userDescPermissions := userFields[4].Descriptor()
+	// user.DefaultPermissions holds the default value on creation for the permissions field.
+	user.DefaultPermissions = userDescPermissions.Default.(uint64)
+	// userDescCreatedAt is the schema descriptor for created_at field.
+	userDescCreatedAt := userFields[7].Descriptor()
+	// user.DefaultCreatedAt holds the default value on creation for the created_at field.
+	user.DefaultCreatedAt = userDescCreatedAt.Default.(func() time.Time)
 	// userDescLastSeen is the schema descriptor for last_seen field.
-	userDescLastSeen := userFields[6].Descriptor()
+	userDescLastSeen := userFields[8].Descriptor()
 	// user.DefaultLastSeen holds the default value on creation for the last_seen field.
 	user.DefaultLastSeen = userDescLastSeen.Default.(func() time.Time)
 	// userDescID is the schema descriptor for id field.

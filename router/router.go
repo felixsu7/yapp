@@ -39,6 +39,9 @@ func New(ctx *handler.Context) http.Handler {
 	handle("GET /register", handler.StaticPage(component.RegisterPage()))
 	handle("GET /login", handler.StaticPage(component.LoginPage()))
 
+	handle("POST /register", handler.RegisterSubmit)
+	handle("POST /login", handler.LoginSubmit)
+
 	handle("GET /post/{uuid}", handler.ViewPost)
 	handle("GET /makepost", handler.ViewMakePost)
 	handle("GET /postlist", handler.ViewPostList)

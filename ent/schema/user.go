@@ -1,6 +1,8 @@
 package schema
 
 import (
+	"net/mail"
+	"regexp"
 	"time"
 
 	"entgo.io/ent"
@@ -8,6 +10,8 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
 )
+
+var usernameValidator = regexp.MustCompile(`^[a-zA-Z0-9_]+$`)
 
 // User holds the schema definition for the User entity.
 type User struct {
@@ -18,11 +22,20 @@ type User struct {
 func (User) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.New()).Unique().Immutable().Default(uuid.New),
-		field.String("username").Unique().NotEmpty(),
-		field.Bytes("password_hash").NotEmpty(),
-		field.String("bio").Optional(),
+		field.String("username").Unique().NotEmpty().Match(usernameValidator),
+		field.String("email").Unique().Validate(func(email string) error {
+			_, err := mail.ParseAddress(email)
+
+			return err
+		}),
+		field.Bytes("password_hash").Sensitive().NotEmpty(),
+
+		field.Uint64("permissions").Default(0),
+
+		field.Text("bio").Optional(),
 		field.String("display_name").Optional(),
-		field.Time("creation").Default(time.Now),
+
+		field.Time("created_at").Immutable().Default(time.Now),
 		field.Time("last_seen").Default(time.Now),
 	}
 }
@@ -31,5 +44,6 @@ func (User) Fields() []ent.Field {
 func (User) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("posts", Post.Type),
+		edge.To("session", Session.Type).Unique(),
 	}
 }
