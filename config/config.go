@@ -1,10 +1,14 @@
 package config
 
 import (
+	"errors"
 	"os"
+	"time"
 
 	"github.com/kkyr/fig"
 )
+
+var ErrPasswordInvaildLength = errors.New("password lengths should be between 1 to 72")
 
 type Config struct {
 	Server struct {
@@ -17,6 +21,22 @@ type Config struct {
 	Logger struct {
 		Level string `default:"info"`
 		File  string
+	}
+	Sessions struct {
+		ExpirationDuration time.Duration `default:"168h"` // 7 days.
+	}
+	Usernames struct {
+		MinLength int `default:"4"`
+		MaxLength int `default:"24"`
+	}
+	Emails struct {
+		// Fig moment...
+		RequiredOnRegistration       string `default:"true"`
+		AllowMultipleUsersOnOneEmail string `default:"false"`
+	}
+	Passwords struct {
+		MinLength int `default:"8"`
+		MaxLength int `default:"72"`
 	}
 }
 
@@ -33,5 +53,13 @@ func Load() (*Config, error) {
 		err = fig.Load(cfg, fig.UseEnv("yapp"))
 	}
 
-	return cfg, err
+	if err != nil {
+		return nil, err
+	}
+
+	if cfg.Passwords.MinLength < 1 || cfg.Passwords.MaxLength > 72 {
+		return nil, ErrPasswordInvaildLength
+	}
+
+	return cfg, nil
 }

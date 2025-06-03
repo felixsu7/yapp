@@ -22,8 +22,10 @@ func New(ctx *handler.Context) http.Handler {
 	}
 
 	mainMux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, "/register", http.StatusMovedPermanently)
+		http.Redirect(w, r, "/home", http.StatusMovedPermanently)
 	})
+
+	handle("GET /home", handler.HomePage)
 
 	workDir, err := os.Getwd()
 	if err != nil {

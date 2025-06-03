@@ -3,36 +3,37 @@ package storage
 import (
 	"context"
 	"errors"
-	"math/rand/v2"
-	"time"
+	"strings"
 
-	"github.com/google/uuid"
-	"golang.org/x/crypto/bcrypt"
+	"yapp/config"
 	"yapp/ent"
-	"yapp/ent/session"
-	"yapp/ent/user"
 )
 
 var (
-	ErrEmailAlreadyUsed     = errors.New("email is already used")
-	ErrPasswordTooLong      = errors.New("password is too long")
-	ErrPasswordTooShort     = errors.New("password is too short")
-	ErrSessionAlreadyExist  = errors.New("session already does exist")
-	ErrSessionNotExist      = errors.New("session does not exist")
-	ErrSessionNotExpiredYet = errors.New("session is not expired yet")
-	ErrUserAlreadyExist     = errors.New("user already does exist")
-	ErrUserNotExist         = errors.New("user does not exist")
-	ErrWrongPassword        = errors.New("wrong password")
+	ErrCannotParseBool       = errors.New("cannot parse bool")
+	ErrInvalidConfigOneEmail = errors.New("invaild config: AllowMultipleUsersOnOneEmail")
+	ErrInvalidConfigRequired = errors.New("invaild config: EmailRequiredOnRegistration")
 )
 
-var expirationDuration = time.Hour * 24 * 7
-
 type Storage struct {
-	DB *ent.Client
+	ORM                          *ent.Client
+	cfg                          *config.Config
+	EmailRequiredOnRegistration  bool
+	AllowMultipleUsersOnOneEmail bool
 }
 
-func New(driver, dataSource string) (*Storage, error) {
-	client, err := ent.Open(driver, dataSource)
+func New(cfg *config.Config) (*Storage, error) {
+	required, err := parseBool(cfg.Emails.RequiredOnRegistration)
+	if err != nil {
+		return nil, ErrInvalidConfigRequired
+	}
+
+	oneEmail, err := parseBool(cfg.Emails.AllowMultipleUsersOnOneEmail)
+	if err != nil {
+		return nil, ErrInvalidConfigOneEmail
+	}
+
+	client, err := ent.Open(cfg.Database.Driver, cfg.Database.Source)
 	if err != nil {
 		return nil, err
 	}
@@ -42,252 +43,30 @@ func New(driver, dataSource string) (*Storage, error) {
 	}
 
 	return &Storage{
-		DB: client,
+		ORM:                          client,
+		cfg:                          cfg,
+		EmailRequiredOnRegistration:  required,
+		AllowMultipleUsersOnOneEmail: oneEmail,
 	}, nil
 }
 
-// NewSession associates a new session with user, will error if there is already a session associated with usee.
-func (s *Storage) NewSession(ctx context.Context, user *ent.User) (*ent.Session, error) {
-	existing, err := s.DB.Session.Query().Where(session.OwnerID(user.ID)).Exist(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if existing {
-		return nil, ErrSessionAlreadyExist
-	}
-
-	createdAt := time.Now()
-	expiresAt := createdAt.Add(expirationDuration)
-
-	session, err := s.DB.Session.Create().
-		SetUser(user).
-		SetOwnerID(user.ID).
-		SetCreatedAt(createdAt).
-		SetExpiresAt(expiresAt).
-		SetToken(NewToken()).
-		Save(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	return session, nil
-}
-
-// Will not return a session if it is expired, and said session will be revoked as well.
-func (s *Storage) SessionByToken(ctx context.Context, token string) (*ent.Session, error) {
-	session, err := s.DB.Session.Query().Where(session.Token(token)).Only(ctx)
-	if err != nil {
-		if ent.IsNotFound(err) {
-			return nil, ErrSessionNotExist
-		}
-
-		return nil, err
-	}
-
-	if session.ExpiresAt.Before(time.Now()) {
-		err := s.RevokeSession(ctx, session, false)
-
-		return nil, err
-	}
-
-	return session, nil
-}
-
-// Will not return a session if it is expired, and said session will be revoked as well.
-func (s *Storage) SessionByUser(ctx context.Context, user uuid.UUID) (*ent.Session, error) {
-	session, err := s.DB.Session.Query().Where(session.OwnerID(user)).Only(ctx)
-	if err != nil {
-		if ent.IsNotFound(err) {
-			return nil, ErrSessionNotExist
-		}
-
-		return nil, err
-	}
-
-	if session.ExpiresAt.Before(time.Now()) {
-		err := s.RevokeSession(ctx, session, false)
-
-		return nil, err
-	}
-
-	return session, nil
-}
-
-// RevokeSession revokes session, will error if the session isn't expired yet, unless force is set to true.
-func (s *Storage) RevokeSession(ctx context.Context, session *ent.Session, force bool) error {
-	if !force && session.ExpiresAt.After(time.Now()) {
-		return ErrSessionNotExpiredYet
-	}
-
-	err := s.DB.Session.DeleteOne(session).Exec(ctx)
-	if err != nil {
-		return err
-	}
-
-	return nil
-}
-
-// UserBySession gets a User by a token, it will not return a User if the session associated with token was already expired, and the said session will be revoked as well.
-func (s *Storage) UserBySession(ctx context.Context, token string) (*ent.User, error) {
-	user, err := s.DB.Session.Query().Where(session.Token(token)).QueryUser().Only(ctx)
-	if err != nil {
-		if ent.IsNotFound(err) {
-			return nil, ErrUserNotExist
-		}
-
-		return nil, err
-	}
-
-	if user.Edges.Session.ExpiresAt.Before(time.Now()) {
-		err := s.RevokeSession(ctx, user.Edges.Session, false)
-
-		return nil, err
-	}
-
-	return user, nil
-}
-
-// This will not make a new session.
-func (s *Storage) RegisterUser(
-	ctx context.Context,
-	username, email, displayName string,
-	plaintextPassword []byte,
-) (*ent.User, error) {
-	existingUsername, err := s.DB.User.Query().Where(user.Username(username)).Exist(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if existingUsername {
-		return nil, ErrUserAlreadyExist
-	}
-
-	existingEmail, err := s.DB.User.Query().Where(user.Email(email)).Exist(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if existingEmail {
-		return nil, ErrEmailAlreadyUsed
-	}
-
-	if len(plaintextPassword) < 8 {
-		return nil, ErrPasswordTooShort
-	}
-
-	if len(plaintextPassword) > 72 {
-		return nil, ErrPasswordTooLong
-	}
-
-	userCreator := s.DB.User.Create().
-		SetUsername(username).
-		SetEmail(email).
-		SetDisplayName(displayName)
-
-	passwordHash, err := bcrypt.GenerateFromPassword(plaintextPassword, bcrypt.DefaultCost)
-	if err != nil {
-		return nil, err
-	}
-	userCreator.SetPasswordHash(passwordHash)
-
-	user, err := userCreator.Save(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	return user, nil
-}
-
-// LoginUser simply returns the user if the provided username and password is correct.
-// It does not do anything related to sessions.
-// See [EnsureSession].
-func (s *Storage) LoginUser(
-	ctx context.Context,
-	username string,
-	plaintextPassword []byte,
-) (*ent.User, error) {
-	user, err := s.DB.User.Query().Where(user.Username(username)).Only(ctx)
-	if err != nil {
-		if ent.IsNotFound(err) {
-			return nil, ErrUserNotExist
-		}
-
-		return nil, err
-	}
-
-	err = bcrypt.CompareHashAndPassword(user.PasswordHash, plaintextPassword)
-	if err != nil {
-		if errors.Is(err, bcrypt.ErrMismatchedHashAndPassword) {
-			return nil, ErrWrongPassword
-		}
-
-		return nil, err
-	}
-
-	return user, nil
-}
-
-// EnsureSession ensures that the user has a non-expired session unless there is unexpected error.
-func (s *Storage) EnsureSession(ctx context.Context, user *ent.User) (*ent.Session, error) {
-	session, err := s.SessionByUser(ctx, user.ID)
-	if err != nil && !errors.Is(err, ErrSessionNotExist) {
-		return nil, err
-	}
-
-	if errors.Is(err, ErrSessionNotExist) {
-		return s.NewSession(ctx, user)
-	}
-
-	if session.ExpiresAt.Before(time.Now()) {
-		err := s.RevokeSession(ctx, session, false)
-		if err != nil {
-			return nil, err
-		}
-
-		return s.NewSession(ctx, user)
-	}
-
-	return session, nil
-}
-
-func NewToken() string {
-	buf := make([]byte, 128)
-
-	for i := range 128 {
-		buf[i] = byte('0' + rand.IntN(75))
-	}
-
-	return string(buf)
-}
-
-// TODO.
-func ValidateToken(token string) error {
-	return nil
-}
-
-/*
-func ParseToken(ss string) (*jwt.Token, error) {
-	token, err := jwt.Parse(ss,
-		func(t *jwt.Token) (any, error) {
-			return tempKey, nil
-		},
-		jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}),
-		jwt.WithIssuer("yapp"),
-		jwt.WithSubject("session"),
-		jwt.WithIssuedAt(),
-		jwt.WithExpirationRequired(),
-		jwt.WithStrictDecoding(),
-	)
-	if err != nil {
-		return nil, err
-	}
-
-	return token, nil
-}
-*/
-
 func (s *Storage) Close() error {
-	if err := s.DB.Close(); err != nil {
+	if err := s.ORM.Close(); err != nil {
 		return err
 	}
 
 	return nil
+}
+
+func parseBool(data string) (bool, error) {
+	loweredCase := strings.ToLower(data)
+
+	switch loweredCase {
+	case "true":
+		return true, nil
+	case "false":
+		return false, nil
+	default:
+		return false, ErrCannotParseBool
+	}
 }

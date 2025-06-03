@@ -31,7 +31,7 @@ func New(cfg *config.Config) (*Server, error) {
 	}
 	server.Log = l
 
-	storage, err := storage.New(cfg.Database.Driver, cfg.Database.Source)
+	storage, err := storage.New(cfg)
 	if err != nil {
 		return nil, err
 	}

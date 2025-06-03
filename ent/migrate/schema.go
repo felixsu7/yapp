@@ -55,7 +55,7 @@ var (
 	UsersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID, Unique: true},
 		{Name: "username", Type: field.TypeString, Unique: true},
-		{Name: "email", Type: field.TypeString, Unique: true},
+		{Name: "email", Type: field.TypeString},
 		{Name: "password_hash", Type: field.TypeBytes},
 		{Name: "permissions", Type: field.TypeUint64, Default: 0},
 		{Name: "bio", Type: field.TypeString, Nullable: true, Size: 2147483647},

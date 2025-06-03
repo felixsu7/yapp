@@ -1,30 +1,31 @@
 package handler
 
 import (
-	"fmt"
-	"io"
+	"net/http"
 )
 
 func LoginSubmit(ctx *Context) error {
 	username := ctx.R.FormValue("username")
 	password := ctx.R.FormValue("password")
 
-	user, err := ctx.S.LoginUser(ctx.R.Context(), username, []byte(password))
+	user, err := ctx.S.LoginUser(ctx, username, []byte(password))
 	if err != nil {
 		return err
 	}
 
-	fmt.Println(user)
-
-	session, err := ctx.S.EnsureSession(ctx.R.Context(), user)
+	session, err := ctx.S.EnsureSession(ctx, user)
 	if err != nil {
 		return err
 	}
-	fmt.Println(session)
 
-	_, err = io.WriteString(ctx.W, "logged in as: "+user.Username)
+	err = ctx.SetSessionAndUser(session, user)
+	if err != nil {
+		return err
+	}
 
-	return err
+	http.Redirect(ctx.W, ctx.R, "/home", http.StatusMovedPermanently)
+
+	return nil
 }
 
 func RegisterSubmit(ctx *Context) error {
@@ -33,21 +34,22 @@ func RegisterSubmit(ctx *Context) error {
 	password := ctx.R.FormValue("password")
 	displayName := ctx.R.FormValue("display_name")
 
-	user, err := ctx.S.RegisterUser(ctx.R.Context(), username, email, displayName, []byte(password))
+	user, err := ctx.S.RegisterUser(ctx, username, email, displayName, []byte(password))
 	if err != nil {
 		return err
 	}
 
-	fmt.Println(user)
-
-	session, err := ctx.S.EnsureSession(ctx.R.Context(), user)
+	session, err := ctx.S.EnsureSession(ctx, user)
 	if err != nil {
 		return err
 	}
 
-	fmt.Println(session)
+	err = ctx.SetSessionAndUser(session, user)
+	if err != nil {
+		return err
+	}
 
-	_, err = io.WriteString(ctx.W, "logged in as: "+user.Username)
+	http.Redirect(ctx.W, ctx.R, "/home", http.StatusMovedPermanently)
 
-	return err
+	return nil
 }

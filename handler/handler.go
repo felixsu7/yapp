@@ -2,7 +2,6 @@ package handler
 
 import (
 	"errors"
-	"log/slog"
 	"net/http"
 
 	"maragu.dev/gomponents"
@@ -29,7 +28,7 @@ func (h CustomHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if ok {
 			appErr = asserted
 		} else {
-			slog.ErrorContext(r.Context(), err.Error())
+			ctx.Log.ErrorContext(r.Context(), err.Error())
 		}
 
 		appErr.ServeHTTP(w, r)

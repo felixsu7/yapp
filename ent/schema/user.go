@@ -23,7 +23,11 @@ func (User) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.New()).Unique().Immutable().Default(uuid.New),
 		field.String("username").Unique().NotEmpty().Match(usernameValidator),
-		field.String("email").Unique().Validate(func(email string) error {
+		field.String("email").Validate(func(email string) error {
+			if email == "" {
+				return nil
+			}
+
 			_, err := mail.ParseAddress(email)
 
 			return err

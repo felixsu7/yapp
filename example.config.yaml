@@ -1,14 +1,29 @@
-server:
-  address: ":8080"
+Server:
+  Address: ":8080"
 
-database:
+Database:
   # Currently supported: "sqlite3"
-  driver: "sqlite3"
+  Driver: "sqlite3"
   # The database source should be in an environment variable instead.
-  source: "file:data/yapp.sqlite?cache=shared&_fk=1"
+  Source: "file:data/yapp.sqlite?cache=shared&_fk=1"
 
-logger:
+Logger:
   # Defaults to "info"
-  level: "debug"
+  Level: "debug"
   # If empty, logs will be printed to the standard output / console.
-  file: ""
+  File: ""
+
+Sessions:
+  ExpirationDuration: "168h"
+
+Usernames:
+  MinLength: 4
+  MaxLength: 24
+
+Emails:
+  RequiredOnRegistration: "true"
+  AllowMultipleUsersOnOneEmail: "false"
+
+Passwords:
+  MinLength: 8
+  MaxLength: 72

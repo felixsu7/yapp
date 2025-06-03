@@ -16,7 +16,7 @@ func ViewPost(ctx *Context) error {
 		return NewError("Malformed Post UUID", http.StatusBadRequest)
 	}
 
-	p, err := ctx.S.DB.Post.Get(ctx.R.Context(), uuid)
+	p, err := ctx.S.ORM.Post.Get(ctx, uuid)
 	if err != nil {
 		if !ent.IsNotFound(err) {
 			return err
@@ -25,7 +25,7 @@ func ViewPost(ctx *Context) error {
 		return NewError("Post Not Found", http.StatusNotFound)
 	}
 
-	author, err := p.QueryAuthor().Only(ctx.R.Context())
+	author, err := p.QueryAuthor().Only(ctx)
 	if err != nil {
 		return err
 	}
@@ -50,7 +50,7 @@ func ViewMakePost(ctx *Context) error {
 }
 
 func ViewPostList(ctx *Context) error {
-	posts, err := ctx.S.DB.Post.Query().All(ctx.R.Context())
+	posts, err := ctx.S.ORM.Post.Query().All(ctx)
 	if err != nil {
 		return err
 	}
@@ -58,7 +58,7 @@ func ViewPostList(ctx *Context) error {
 	arguments := make([]component.PostArgument, len(posts))
 
 	for i, p := range posts {
-		author, err := p.QueryAuthor().Only(ctx.R.Context())
+		author, err := p.QueryAuthor().Only(ctx)
 		if err != nil {
 			return err
 		}
@@ -83,18 +83,18 @@ func ViewPostList(ctx *Context) error {
 func PostPost(ctx *Context) error {
 	content := ctx.R.FormValue("content")
 
-	author, err := ctx.S.DB.User.Create().
+	author, err := ctx.S.ORM.User.Create().
 		SetUsername(strconv.FormatUint(rand.Uint64(), 10)).
 		SetPasswordHash([]byte("test")).
-		Save(ctx.R.Context())
+		Save(ctx)
 	if err != nil {
 		return err
 	}
 
-	p, err := ctx.S.DB.Post.Create().
+	p, err := ctx.S.ORM.Post.Create().
 		SetContent([]byte(content)).
 		SetAuthor(author).
-		Save(ctx.R.Context())
+		Save(ctx)
 	if err != nil {
 		return err
 	}
