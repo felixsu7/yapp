@@ -14,6 +14,7 @@ var (
 	ErrNotLoggedIn          = errors.New("not logged in")
 	ErrSessionNotLoaded     = errors.New("session not loaded")
 	ErrSessionOwnerMismatch = errors.New("session owner mismatch")
+	ErrShouldReauth         = errors.New("should reauth")
 )
 
 // Context acts as a container of many structs that are used by the handlers.
@@ -68,6 +69,12 @@ func (ctx *Context) LoadSession() error {
 
 	session, err := ctx.S.SessionByToken(ctx, cookie.Value)
 	if err != nil {
+		if errors.Is(err, storage.ErrSessionNotExist) || errors.Is(err, storage.ErrSessionExpired) {
+			// Let's just assume that if the session doesn't exist, is just the session expired a long time ago
+			// If it doesn't exist in the first place, it's still better to consider it as needing to reauth.
+			return ErrShouldReauth
+		}
+
 		return err
 	}
 	ctx.session = session

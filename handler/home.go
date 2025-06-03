@@ -8,9 +8,12 @@ import (
 
 func HomePage(ctx *Context) error {
 	err := ctx.LoadSession()
+	if err != nil {
+		if errors.Is(err, ErrNotLoggedIn) || errors.Is(err, ErrShouldReauth) {
+			return component.HomePage(component.HomePageProps{LoggedIn: false}).Render(ctx.W)
+		}
 
-	if errors.Is(err, ErrNotLoggedIn) {
-		return component.HomePage(component.HomePageProps{LoggedIn: false}).Render(ctx.W)
+		return err
 	}
 
 	user, err := ctx.User()

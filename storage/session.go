@@ -114,6 +114,7 @@ func (s *Storage) SessionByUser(ctx context.Context, user uuid.UUID) (*ent.Sessi
 }
 
 // RevokeSession revokes session, will error if the session isn't expired yet, unless force is set to true.
+// TODO instead of deleting it, mark it as revoked instead.
 func (s *Storage) RevokeSession(ctx context.Context, session *ent.Session, force bool) error {
 	if !force && session.ExpiresAt.After(time.Now()) {
 		return ErrSessionNotExpired
