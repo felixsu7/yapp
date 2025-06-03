@@ -77,11 +77,11 @@ func (ctx *Context) LoadSession() error {
 
 // SetSession sets the session of the request and this context, and sets ctx.User to nil.
 // This does not handle invalid or expired sessions.
-func (ctx *Context) SetSession(s *ent.Session) {
+func (ctx *Context) SetSession(session *ent.Session) {
 	cookie := &http.Cookie{
 		Name:    "session_token",
-		Value:   s.Token,
-		Expires: s.ExpiresAt,
+		Value:   session.Token,
+		Expires: session.ExpiresAt,
 		Path:    "/",
 
 		Secure:   true,
@@ -91,21 +91,21 @@ func (ctx *Context) SetSession(s *ent.Session) {
 
 	http.SetCookie(ctx.W, cookie)
 
-	ctx.session = s
+	ctx.session = session
 	ctx.user = nil
 }
 
 // Same as SetSession, but also sets the user to avoid excessive querying.
 // Throws ErrSessionOwnerMismatch if the session owner and user does not match.
-func (ctx *Context) SetSessionAndUser(s *ent.Session, u *ent.User) error {
-	if s.OwnerID != u.ID {
+func (ctx *Context) SetSessionAndUser(session *ent.Session, user *ent.User) error {
+	if session.OwnerID != user.ID {
 		return ErrSessionOwnerMismatch
 	}
 
 	cookie := &http.Cookie{
 		Name:    "session_token",
-		Value:   s.Token,
-		Expires: s.ExpiresAt,
+		Value:   session.Token,
+		Expires: session.ExpiresAt,
 		Path:    "/",
 
 		Secure:   true,
@@ -115,8 +115,8 @@ func (ctx *Context) SetSessionAndUser(s *ent.Session, u *ent.User) error {
 
 	http.SetCookie(ctx.W, cookie)
 
-	ctx.session = s
-	ctx.user = u
+	ctx.session = session
+	ctx.user = user
 
 	return nil
 }
@@ -157,6 +157,6 @@ func (ctx *Context) Err() error {
 }
 
 // Value calls the http.Request.Context().Value.
-func (ctx *Context) Value(key any) any {
+func (ctx *Context) Value(key any) any { //nolint:ireturn
 	return ctx.R.Context().Value(key)
 }

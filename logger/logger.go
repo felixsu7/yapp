@@ -11,10 +11,10 @@ import (
 )
 
 func New(level, file string) (*slog.Logger, error) {
-	var w io.WriteCloser
+	var logFile io.WriteCloser
 
 	if file == "" {
-		w = os.Stdout
+		logFile = os.Stdout
 	} else {
 		// Memory leak.
 		f, err := os.OpenFile(file, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600) //nolint:gosec
@@ -22,7 +22,7 @@ func New(level, file string) (*slog.Logger, error) {
 			return nil, err
 		}
 
-		w = f
+		logFile = f
 	}
 
 	var leveler slog.Leveler
@@ -40,22 +40,22 @@ func New(level, file string) (*slog.Logger, error) {
 		return nil, fmt.Errorf("unknown logging level: %s", level) //nolint:err113
 	}
 
-	var h slog.Handler
+	var handler slog.Handler
 
 	if strings.HasSuffix(file, ".json") {
-		h = slog.NewJSONHandler(w, &slog.HandlerOptions{
+		handler = slog.NewJSONHandler(logFile, &slog.HandlerOptions{
 			AddSource: true,
 			Level:     leveler,
 		})
 	} else {
-		h = tint.NewHandler(w, &tint.Options{
+		handler = tint.NewHandler(logFile, &tint.Options{
 			AddSource: true,
 			Level:     leveler,
 			NoColor:   file != "",
 		})
 	}
 
-	l := slog.New(h)
+	l := slog.New(handler)
 
 	return l, nil
 }

@@ -2,6 +2,8 @@ version: "2"
 linters:
   default: none
   enable:
+    - asasalint
+    - asciicheck
     - bidichk
     - bodyclose
     - canonicalheader
@@ -19,12 +21,14 @@ linters:
     - errname
     - errorlint
     - exhaustive
+    - exptostd
     - fatcontext
     - forcetypeassert
     - funcorder
     - funlen
     - ginkgolinter
     - gochecknoglobals
+    - gochecknoinits
     - gochecksumtype
     - gocognit
     - goconst
@@ -32,21 +36,28 @@ linters:
     - gocyclo
     - godot
     - goheader
+    - goprintffuncname
     - gosec
     - gosmopolitan
     - govet
+    - grouper
     - grouper
     - iface
     - importas
     - inamedparam
     - ineffassign
     - interfacebloat
+    - intrange
     - ireturn
     - lll
     - loggercheck
     - maintidx
+    - makezero
     - mirror
     - misspell
+    - mnd
+    - musttag
+    - nakedret
     - nestif
     - nilnesserr
     - nilnil
@@ -57,14 +68,24 @@ linters:
     - perfsprint
     - prealloc
     - predeclared
+    - promlinter
+    - protogetter
+    - reassign
     - recvcheck
+    - rowserrcheck
     - sloglint
+    - spancheck
+    - sqlclosecheck
     - staticcheck
+    - tagliatelle
+    - testableexamples
     - thelper
     - tparallel
     - unconvert
     - unused
+    - usestdlibvars
     - usetesting
+    - varnamelen
     - wastedassign
   settings:
     ireturn:
@@ -77,6 +98,14 @@ linters:
       dot-import-whitelist:
         - "maragu.dev/gomponents"
         - "maragu.dev/gomponents/html"
+    varnamelen:
+      ignore-type-assert-ok: true
+      ignore-map-index-ok: true
+      ignore-chan-recv-ok: true
+      ignore-decls:
+        - w http.ResponseWriter
+        - r *http.Request
+        - sb strings.Builder
   exclusions:
     rules:
       - path: "ent/*"

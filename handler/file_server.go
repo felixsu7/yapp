@@ -20,8 +20,8 @@ func FileServer(dir string) (CustomHandlerFunc, error) {
 	}
 
 	return func(ctx *Context) error {
-		filename := filepath.Base(ctx.R.URL.Path)
-		f, err := root.Open(filename)
+		assetName := filepath.Base(ctx.R.URL.Path)
+		asset, err := root.Open(assetName)
 		if err != nil {
 			if errors.Is(err, fs.ErrNotExist) {
 				return NewError("file not found", http.StatusNotFound)
@@ -30,24 +30,24 @@ func FileServer(dir string) (CustomHandlerFunc, error) {
 			return err
 		}
 		defer func() {
-			if err := f.Close(); err != nil {
+			if err := asset.Close(); err != nil {
 				panic(err)
 			}
 		}()
 
-		content, err := io.ReadAll(f)
+		data, err := io.ReadAll(asset)
 		if err != nil {
 			return err
 		}
 
-		stat, err := f.Stat()
+		stat, err := asset.Stat()
 		if err != nil {
 			return err
 		}
 
-		rs := bytes.NewReader(content)
+		rs := bytes.NewReader(data)
 
-		http.ServeContent(ctx.W, ctx.R, filename, stat.ModTime(), rs)
+		http.ServeContent(ctx.W, ctx.R, assetName, stat.ModTime(), rs)
 
 		return nil
 	}, nil
