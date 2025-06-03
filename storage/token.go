@@ -5,5 +5,5 @@ import (
 )
 
 func newToken() string {
-	return rand.Text()
+	return rand.Text() + rand.Text()
 }

@@ -86,7 +86,7 @@ func (ctx *Context) SetSession(session *ent.Session) {
 
 		Secure:   true,
 		HttpOnly: true,
-		SameSite: http.SameSiteStrictMode,
+		SameSite: http.SameSiteLaxMode,
 	}
 
 	http.SetCookie(ctx.W, cookie)
@@ -110,7 +110,7 @@ func (ctx *Context) SetSessionAndUser(session *ent.Session, user *ent.User) erro
 
 		Secure:   true,
 		HttpOnly: true,
-		SameSite: http.SameSiteStrictMode,
+		SameSite: http.SameSiteLaxMode,
 	}
 
 	http.SetCookie(ctx.W, cookie)

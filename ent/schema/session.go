@@ -18,6 +18,9 @@ func (Session) Fields() []ent.Field {
 		field.UUID("owner_id", uuid.New()).Immutable().Unique(),
 		field.String("token").Sensitive().Immutable().Unique(),
 
+		// Only stored server-side, never send this to the client-side.
+		// field.String("secondaryToken").Sensitive().Immutable(),
+
 		field.Time("created_at").Immutable(),
 		field.Time("expires_at").Immutable(),
 	}
