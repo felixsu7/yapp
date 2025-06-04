@@ -23,14 +23,30 @@ var (
 	ErrUsernameTooLong  = errors.New("username too long")
 	ErrUsernameTooShort = errors.New("username too short")
 	ErrWrongPassword    = errors.New("wrong password")
+	ErrFieldNotFilled   = errors.New("field not filled")
+	ErrSessionInvalid   = errors.New("session invalid")
 )
 
-// This will not make a new session.
+/*
+RegisterUser is a wrapper function for registering an user, intended to be called directly with form values.
+This does not create a new session for the new user.
+
+Returns ErrFieldNotFilled if username and/or plaintextPassword is empty; callers need to distinguish the missing values.
+Returns ErrUserExist if there is already an user associated with the provided username.
+Returns ErrEmailRequired if Config.Emails.RequiredOnRegistration is true and email is empty.
+Returns ErrInvalidEmail if email is not empty but is invaild.
+Returns ErrEmailUsed if Config.Emails.AllowMultipleUsersOnOneEmail is false and there is already an user associated with the provided email.
+ErrUsernameTooShort, ErrUsernameTooLong, ErrPasswordTooShort, ErrPasswordTooLong, pretty self-explanatory.
+*/
 func (s *Storage) RegisterUser(
 	ctx context.Context,
 	username, email, displayName string,
 	plaintextPassword []byte,
 ) (*ent.User, error) {
+	if username == "" && len(plaintextPassword) == 0 {
+		return nil, ErrFieldNotFilled
+	}
+
 	existingUsername, err := s.ORM.User.Query().Where(user.Username(username)).Exist(ctx)
 	if err != nil {
 		return nil, err
@@ -87,14 +103,22 @@ func (s *Storage) RegisterUser(
 	return userCreator.Save(ctx)
 }
 
-// LoginUser simply returns the user if the provided username and password is correct.
-// It does not do anything related to sessions.
-// See [EnsureSession].
+/*
+LoginUser is wrapper function for checking if the provided credentials is correct, this does not create a new session for the user if it is successful, callers should be careful to not directly tell the client these errors, instead, present a generic error.
+
+Returns ErrFieldNotFilled if username and/or plaintextPassword is empty; callers need to distinguish the missing values.
+Returns ErrUserNotExist if the username does not correspond to any registered user.
+Returns ErrWrongPassword if the password is incorrect.
+Anything else is unexpected and should be handled as an internal server error.
+*/
 func (s *Storage) LoginUser(
 	ctx context.Context,
 	username string,
 	plaintextPassword []byte,
 ) (*ent.User, error) {
+	if username == "" || len(plaintextPassword) == 0 {
+		return nil, ErrFieldNotFilled
+	}
 	user, err := s.ORM.User.Query().Where(user.Username(username)).Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
@@ -116,10 +140,18 @@ func (s *Storage) LoginUser(
 	return user, nil
 }
 
-// UserBySession gets a User by a token
-// It will not return a User if the session associated with token was already expired
-// and the said session will be revoked as well.
+/*
+UserBySession gets the user associated with the provided session token.
+
+Returns ErrSessionInvalid if token is empty.
+Returns ErrSessionNotExist if there is no session associated with the token.
+Returns ErrSessionExpired if the associated session has been expired.
+Anything else is unexpected and should be handled as an internal server error.
+*/
 func (s *Storage) UserBySession(ctx context.Context, token string) (*ent.User, error) {
+	if token == "" {
+		return nil, ErrSessionInvalid
+	}
 	session, err := s.ORM.Session.Query().Where(session.Token(token)).WithUser().Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {

@@ -17,7 +17,11 @@ var (
 	ErrSessionNotExpired = errors.New("session is not expired yet")
 )
 
-// NewSession associates a new session with user, will error if there is already a session associated with usee.
+/*
+NewSession creates a new session associated with user.
+
+Returns ErrSessionExist if the user already has a session.
+*/
 func (s *Storage) NewSession(ctx context.Context, user *ent.User) (*ent.Session, error) {
 	existing, err := s.ORM.Session.Query().Where(session.OwnerID(user.ID)).Exist(ctx)
 	if err != nil {
@@ -44,7 +48,9 @@ func (s *Storage) NewSession(ctx context.Context, user *ent.User) (*ent.Session,
 	return session, nil
 }
 
-// EnsureSession ensures that the user has a non-expired session unless there is unexpected error.
+/*
+EnsureSession will ensure to return a session for user unless there is an unexpected error.
+*/
 func (s *Storage) EnsureSession(ctx context.Context, user *ent.User) (*ent.Session, error) {
 	session, err := s.SessionByUser(ctx, user.ID)
 	if err != nil {
@@ -67,7 +73,12 @@ func (s *Storage) EnsureSession(ctx context.Context, user *ent.User) (*ent.Sessi
 	return session, nil
 }
 
-// Will not return a session if it is expired, and said session will be revoked as well.
+/*
+SessionByToken returns the session associated with token, unless it has been expired.
+
+Returns ErrSessionNotExist if there is no session associated with token.
+Returns ErrSessionExpired if the associated session has been expired.
+*/
 func (s *Storage) SessionByToken(ctx context.Context, token string) (*ent.Session, error) {
 	session, err := s.ORM.Session.Query().Where(session.Token(token)).Only(ctx)
 	if err != nil {
@@ -90,7 +101,13 @@ func (s *Storage) SessionByToken(ctx context.Context, token string) (*ent.Sessio
 	return session, nil
 }
 
-// Will not return a session if it is expired, and said session will be revoked as well.
+/*
+SessionByUser returns the session associated with user, unless it has been expired; does not handle invalid users.
+
+Returns ErrSessionNotExist if there is no session associated with token.
+Returns ErrSessionExpired if the associated session has been expired.
+*/
+
 func (s *Storage) SessionByUser(ctx context.Context, user uuid.UUID) (*ent.Session, error) {
 	session, err := s.ORM.Session.Query().Where(session.OwnerID(user)).Only(ctx)
 	if err != nil {
@@ -113,8 +130,11 @@ func (s *Storage) SessionByUser(ctx context.Context, user uuid.UUID) (*ent.Sessi
 	return session, nil
 }
 
-// RevokeSession revokes session, will error if the session isn't expired yet, unless force is set to true.
-// TODO instead of deleting it, mark it as revoked instead.
+/*
+RevokeSession only revokes session if hasn't expired yet, but if force is true, revoke it anyways.
+
+Returns ErrSessionNotExpired if force is false and session hasn't expired yet.
+*/
 func (s *Storage) RevokeSession(ctx context.Context, session *ent.Session, force bool) error {
 	if !force && session.ExpiresAt.After(time.Now()) {
 		return ErrSessionNotExpired

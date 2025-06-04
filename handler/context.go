@@ -19,8 +19,8 @@ var (
 	ErrShouldReauth         = errors.New("should reauth")
 )
 
-// Context acts as a container of request-scoped structs as well as some helper methods.
-// Implements the context.Context interface by forwarding the calls to the http.Request.Context().
+// Context contains of many request-scoped structs as well as some persistent structs and helper methods.
+// Implements the context.Context interface by forwarding the calls to the inner http.Request.Context().
 // If W and R is nil, the context is not in the scope of a request.
 type Context struct {
 	S   *storage.Storage
@@ -33,8 +33,7 @@ type Context struct {
 	user    *ent.User
 }
 
-// Returns a new Context holding structs that does not change per request.
-// Use Context.Populate() for request-scoped contexts.
+// NewContext returns a new Context with only persistent structs, use Context.Populate() for request-scoped contexts.
 func NewContext(s *storage.Storage, l *slog.Logger) *Context {
 	return &Context{
 		S:   s,
@@ -42,8 +41,7 @@ func NewContext(s *storage.Storage, l *slog.Logger) *Context {
 	}
 }
 
-// Returns a request-scoped copy of Context.
-// Handlers does not need to do this as CustomHandler.ServeHTTP already does it.
+// Returns a request-scoped copy of Context, handlers does not need to do this as CustomHandler.ServeHTTP already does it.
 func (ctx *Context) Populate(w http.ResponseWriter, r *http.Request) *Context {
 	return &Context{
 		W:   w,
@@ -53,8 +51,12 @@ func (ctx *Context) Populate(w http.ResponseWriter, r *http.Request) *Context {
 	}
 }
 
-// LoadSession loads the session associated with the session_token cookie in the request.
-// The session may be expired or invalid, or the associated cookie is empty, in that case, this will return an error.
+/*
+LoadSession loads the session associated with the session_token cookie into the Context.
+
+Returns ErrNotLoggedIn if there is no session token in the request.
+Returns ErrShouldReauth if there is a session token in the request, but it can not be used; wraps ErrSessionNotExist or ErrSessionExpired.
+*/
 func (ctx *Context) LoadSession() (*ent.Session, error) {
 	cookie, err := ctx.R.Cookie(SessionTokenCookie)
 	if err != nil && !errors.Is(err, http.ErrNoCookie) {
@@ -68,7 +70,7 @@ func (ctx *Context) LoadSession() (*ent.Session, error) {
 	session, err := ctx.S.SessionByToken(ctx, cookie.Value)
 	if err != nil {
 		if errors.Is(err, storage.ErrSessionNotExist) || errors.Is(err, storage.ErrSessionExpired) {
-			return nil, ErrShouldReauth
+			return nil, errors.Join(ErrShouldReauth, err)
 		}
 
 		return nil, err
@@ -78,8 +80,7 @@ func (ctx *Context) LoadSession() (*ent.Session, error) {
 	return ctx.session, nil
 }
 
-// SetSession sets the session of the request and this context, and sets ctx.User to nil.
-// This does not handle invalid or expired sessions.
+// SetSession sets the session into the Request/Client, callers need to be careful as this does not handle invalid or expired sessions.
 func (ctx *Context) SetSession(session *ent.Session) {
 	cookie := &http.Cookie{
 		Name:    SessionTokenCookie,
@@ -98,7 +99,7 @@ func (ctx *Context) SetSession(session *ent.Session) {
 	ctx.user = nil
 }
 
-// Same as SetSession, but also sets the user to avoid excessive querying.
+// Same as SetSession, but also sets the user to avoid excessive database operations.
 // Throws ErrSessionOwnerMismatch if the session owner and user does not match.
 func (ctx *Context) SetSessionAndUser(session *ent.Session, user *ent.User) error {
 	if session.OwnerID != user.ID {
@@ -125,8 +126,7 @@ func (ctx *Context) SetSessionAndUser(session *ent.Session, user *ent.User) erro
 }
 
 // User returns the user associated with the session.
-// This handles the event of when session's owner and the current user mismatch.
-// Throws ErrSessionNotLoaded if there is no session loaded.
+// Throws ErrSessionNotLoaded if there is no session loaded in the Context.
 func (ctx *Context) User() (*ent.User, error) {
 	if ctx.session == nil {
 		return nil, ErrSessionNotLoaded
