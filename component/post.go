@@ -7,21 +7,43 @@ import (
 	. "maragu.dev/gomponents/html"
 )
 
-func PostPage(author, content string, date time.Time) Node {
-	return baseLayout(
-		Group{
-			Article(
-				H5(Text(author)),
-				BlockQuote(
-					Div(Raw(lineBreaker(content))),
-					Footer(Cite(Text(date.Format(time.ANSIC)))),
-				),
+type PostProps struct {
+	Content           string
+	AuthorDisplayName string
+	AuthorUsername    string
+	PostedWhen        time.Time
+	Navbar            NavbarProps
+}
+
+func getName(username, display string) string {
+	if display == "" {
+		return username
+	}
+
+	return display
+}
+
+func PostPage(props PostProps) Node {
+	pageTitle := title(getName(props.AuthorUsername, props.AuthorDisplayName) + "'s Post")
+
+	return baseLayout(Group{pageTitle, postBody(props)})
+}
+
+func postBody(props PostProps) Node {
+	return Section(Class("hero is-fullheight-with-navbar"),
+		navbar(props.Navbar),
+		heroBody(Div(
+			Class("box"),
+			Cite(
+				Class("is-pulled-right is-relative is-overlay"),
+				Text(time.Since(props.PostedWhen).Truncate(time.Second).String()+" ago."),
 			),
+			H4(Class("title is-4"), Text(getName(props.AuthorUsername, props.AuthorDisplayName))),
+			H6(Class("subtitle is-6"), Text("@"+props.AuthorUsername)),
 			Hr(),
-			linkButton(Href("/makepost"), Text("New Post")),
-			Br(),
-			linkButton(Href("/postlist"), Text("List of All Posts")),
-		},
+			Div(Class("content"), Text(props.Content)),
+		)),
+		footer(),
 	)
 }
 

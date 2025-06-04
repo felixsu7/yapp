@@ -19,8 +19,6 @@ type Post struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID uuid.UUID `json:"id,omitempty"`
-	// AuthorID holds the value of the "author_id" field.
-	AuthorID uuid.UUID `json:"author_id,omitempty"`
 	// Content holds the value of the "content" field.
 	Content []byte `json:"content,omitempty"`
 	// Creation holds the value of the "creation" field.
@@ -28,6 +26,7 @@ type Post struct {
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the PostQuery when eager-loading is set.
 	Edges        PostEdges `json:"edges"`
+	user_posts   *uuid.UUID
 	selectValues sql.SelectValues
 }
 
@@ -60,8 +59,10 @@ func (*Post) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case post.FieldCreation:
 			values[i] = new(sql.NullTime)
-		case post.FieldID, post.FieldAuthorID:
+		case post.FieldID:
 			values[i] = new(uuid.UUID)
+		case post.ForeignKeys[0]: // user_posts
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -83,12 +84,6 @@ func (po *Post) assignValues(columns []string, values []any) error {
 			} else if value != nil {
 				po.ID = *value
 			}
-		case post.FieldAuthorID:
-			if value, ok := values[i].(*uuid.UUID); !ok {
-				return fmt.Errorf("unexpected type %T for field author_id", values[i])
-			} else if value != nil {
-				po.AuthorID = *value
-			}
 		case post.FieldContent:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field content", values[i])
@@ -100,6 +95,13 @@ func (po *Post) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field creation", values[i])
 			} else if value.Valid {
 				po.Creation = value.Time
+			}
+		case post.ForeignKeys[0]:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field user_posts", values[i])
+			} else if value.Valid {
+				po.user_posts = new(uuid.UUID)
+				*po.user_posts = *value.S.(*uuid.UUID)
 			}
 		default:
 			po.selectValues.Set(columns[i], values[i])
@@ -142,9 +144,6 @@ func (po *Post) String() string {
 	var builder strings.Builder
 	builder.WriteString("Post(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", po.ID))
-	builder.WriteString("author_id=")
-	builder.WriteString(fmt.Sprintf("%v", po.AuthorID))
-	builder.WriteString(", ")
 	builder.WriteString("content=")
 	builder.WriteString(fmt.Sprintf("%v", po.Content))
 	builder.WriteString(", ")

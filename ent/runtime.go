@@ -18,11 +18,11 @@ func init() {
 	postFields := schema.Post{}.Fields()
 	_ = postFields
 	// postDescContent is the schema descriptor for content field.
-	postDescContent := postFields[2].Descriptor()
+	postDescContent := postFields[1].Descriptor()
 	// post.ContentValidator is a validator for the "content" field. It is called by the builders before save.
 	post.ContentValidator = postDescContent.Validators[0].(func([]byte) error)
 	// postDescCreation is the schema descriptor for creation field.
-	postDescCreation := postFields[3].Descriptor()
+	postDescCreation := postFields[2].Descriptor()
 	// post.DefaultCreation holds the default value on creation for the creation field.
 	post.DefaultCreation = postDescCreation.Default.(func() time.Time)
 	// postDescID is the schema descriptor for id field.

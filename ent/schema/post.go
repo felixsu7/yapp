@@ -18,7 +18,6 @@ type Post struct {
 func (Post) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.New()).Unique().Immutable().Default(uuid.New),
-		field.UUID("author_id", uuid.New()).Immutable(),
 		field.Bytes("content").NotEmpty(),
 		field.Time("creation").Default(time.Now),
 	}
@@ -29,7 +28,6 @@ func (Post) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("author", User.Type).
 			Ref("posts").
-			Field("author_id").
 			Unique().
 			Immutable().
 			Required(),

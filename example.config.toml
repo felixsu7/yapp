@@ -15,11 +15,11 @@ ExpirationDuration = "168h"
 
 [Usernames]
 MinLength = 4
-MaxLength = 4
+MaxLength = 24
 
 [Emails]
 RequiredOnRegistration = true
-AllowMultipleUsersOnOneEmail = true
+AllowMultipleUsersOnOneEmail = false
 
 [Passwords]
 MinLength = 8

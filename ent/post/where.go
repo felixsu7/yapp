@@ -56,11 +56,6 @@ func IDLTE(id uuid.UUID) predicate.Post {
 	return predicate.Post(sql.FieldLTE(FieldID, id))
 }
 
-// AuthorID applies equality check predicate on the "author_id" field. It's identical to AuthorIDEQ.
-func AuthorID(v uuid.UUID) predicate.Post {
-	return predicate.Post(sql.FieldEQ(FieldAuthorID, v))
-}
-
 // Content applies equality check predicate on the "content" field. It's identical to ContentEQ.
 func Content(v []byte) predicate.Post {
 	return predicate.Post(sql.FieldEQ(FieldContent, v))
@@ -69,26 +64,6 @@ func Content(v []byte) predicate.Post {
 // Creation applies equality check predicate on the "creation" field. It's identical to CreationEQ.
 func Creation(v time.Time) predicate.Post {
 	return predicate.Post(sql.FieldEQ(FieldCreation, v))
-}
-
-// AuthorIDEQ applies the EQ predicate on the "author_id" field.
-func AuthorIDEQ(v uuid.UUID) predicate.Post {
-	return predicate.Post(sql.FieldEQ(FieldAuthorID, v))
-}
-
-// AuthorIDNEQ applies the NEQ predicate on the "author_id" field.
-func AuthorIDNEQ(v uuid.UUID) predicate.Post {
-	return predicate.Post(sql.FieldNEQ(FieldAuthorID, v))
-}
-
-// AuthorIDIn applies the In predicate on the "author_id" field.
-func AuthorIDIn(vs ...uuid.UUID) predicate.Post {
-	return predicate.Post(sql.FieldIn(FieldAuthorID, vs...))
-}
-
-// AuthorIDNotIn applies the NotIn predicate on the "author_id" field.
-func AuthorIDNotIn(vs ...uuid.UUID) predicate.Post {
-	return predicate.Post(sql.FieldNotIn(FieldAuthorID, vs...))
 }
 
 // ContentEQ applies the EQ predicate on the "content" field.

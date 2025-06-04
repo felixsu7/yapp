@@ -2,9 +2,7 @@ package routes
 
 import (
 	"errors"
-	"math/rand/v2"
 	"net/http"
-	"strconv"
 
 	"github.com/google/uuid"
 	"yapp/component"
@@ -37,12 +35,29 @@ func ViewPost(ctx *handler.Context) error {
 		return err
 	}
 
-	authorName := author.DisplayName
-	if authorName == "" {
-		authorName = author.Username
+	props := component.PostProps{
+		Content:           string(p.Content),
+		AuthorDisplayName: author.DisplayName,
+		AuthorUsername:    author.Username,
+		PostedWhen:        p.Creation,
 	}
 
-	c := component.PostPage(authorName, string(p.Content), p.Creation)
+	_, err = ctx.LoadSession()
+	if err == nil {
+		user, err := ctx.User()
+		if err != nil {
+			return err
+		}
+		props.Navbar = component.NavbarProps{
+			LoggedIn:    true,
+			Username:    user.Username,
+			DisplayName: user.DisplayName,
+		}
+	} else if !errors.Is(err, handler.ErrShouldReauth) && !errors.Is(err, handler.ErrNotLoggedIn) {
+		return err
+	}
+
+	c := component.PostPage(props)
 	if err := c.Render(ctx.W); err != nil {
 		return err
 	}
@@ -89,11 +104,12 @@ func ViewPostList(ctx *handler.Context) error {
 
 func PostPost(ctx *handler.Context) error {
 	content := ctx.R.FormValue("content")
+	_, err := ctx.LoadSession()
+	if err != nil {
+		return err
+	}
 
-	author, err := ctx.S.ORM.User.Create().
-		SetUsername(strconv.FormatUint(rand.Uint64(), 10)).
-		SetPasswordHash([]byte("test")).
-		Save(ctx)
+	author, err := ctx.User()
 	if err != nil {
 		return err
 	}

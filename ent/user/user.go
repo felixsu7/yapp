@@ -43,7 +43,7 @@ const (
 	// It exists in this package in order to avoid circular dependency with the "post" package.
 	PostsInverseTable = "posts"
 	// PostsColumn is the table column denoting the posts relation/edge.
-	PostsColumn = "author_id"
+	PostsColumn = "user_posts"
 	// SessionTable is the table that holds the session relation/edge.
 	SessionTable = "users"
 	// SessionInverseTable is the table name for the Session entity.

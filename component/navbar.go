@@ -48,7 +48,7 @@ func navbarEnd(props NavbarProps) Node {
 				button("is-primary", "/login", "Login"),
 				button("is-light", "/register", "Register"),
 			}),
-			If(props.LoggedIn, logoutButton()),
+			If(props.LoggedIn, Group{button("is-info", "/makepost", "New Post"), logoutButton()}),
 		))
 }
 
