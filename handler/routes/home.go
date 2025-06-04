@@ -3,8 +3,8 @@ package routes
 import (
 	"errors"
 
-	"yapp/component"
 	"yapp/handler"
+	"yapp/handler/component"
 )
 
 func HomePage(ctx *handler.Context) error {

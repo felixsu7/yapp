@@ -32,7 +32,7 @@ func (s *Storage) NewSession(ctx context.Context, user *ent.User) (*ent.Session,
 	}
 
 	createdAt := time.Now()
-	expiresAt := createdAt.Add(s.cfg.Sessions.ExpirationDuration)
+	expiresAt := createdAt.Add(s.Config.Sessions.ExpirationDuration)
 
 	session, err := s.ORM.Session.Create().
 		SetUser(user).

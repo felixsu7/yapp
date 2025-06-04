@@ -3,16 +3,16 @@ package storage
 import (
 	"context"
 
-	"yapp/config"
 	"yapp/ent"
 )
 
+// Storage holds persistent structs across requests as well as some wrapper functions around database operations that are not associated with any request.
 type Storage struct {
-	ORM *ent.Client
-	cfg *config.Config
+	ORM    *ent.Client
+	Config *Config
 }
 
-func New(cfg *config.Config) (*Storage, error) {
+func New(cfg *Config) (*Storage, error) {
 	client, err := ent.Open(cfg.Database.Driver, cfg.Database.Source)
 	if err != nil {
 		return nil, err
@@ -23,8 +23,8 @@ func New(cfg *config.Config) (*Storage, error) {
 	}
 
 	return &Storage{
-		ORM: client,
-		cfg: cfg,
+		ORM:    client,
+		Config: cfg,
 	}, nil
 }
 

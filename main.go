@@ -1,0 +1,142 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"strings"
+	"syscall"
+
+	"github.com/lmittmann/tint"
+	_ "github.com/mattn/go-sqlite3"
+	"yapp/handler"
+	"yapp/handler/routes"
+	"yapp/storage"
+)
+
+func main() {
+	configFilename, _ := os.LookupEnv("YAPP_CONFIG")
+	config, err := storage.LoadConfig(configFilename)
+	must(err)
+
+	logger, err := newLogger(config.Logger.Level, config.Logger.File)
+	must(err)
+	slog.SetDefault(logger)
+
+	storage, err := storage.New(config)
+	must(err)
+
+	ctx := handler.NewContext(storage, logger)
+
+	router := routes.NewRouter(ctx)
+
+	httpServer := &http.Server{
+		Addr:              config.Server.Address,
+		Handler:           router,
+		ReadHeaderTimeout: config.Server.ReadHeaderTimeout,
+	}
+
+	quitSig := make(chan os.Signal, 1)
+	signal.Notify(quitSig, syscall.SIGTERM, os.Interrupt)
+
+	serverCtx, serverStopCtx := context.WithCancel(context.Background())
+	// Graceful shutdown.
+	go func() {
+		<-quitSig
+
+		shutdownCtx, shutdownStopCtx := context.WithTimeout(
+			serverCtx,
+			config.Server.GracefulShutdown,
+		)
+
+		go func() {
+			<-shutdownCtx.Done()
+
+			if errors.Is(shutdownCtx.Err(), context.DeadlineExceeded) {
+				panic("graceful shutdown timed out.. forcing exit.")
+			}
+		}()
+
+		dbErr := storage.Close()
+		httpErr := httpServer.Shutdown(shutdownCtx)
+
+		if dbErr != nil || httpErr != nil {
+			panic(errors.Join(dbErr, httpErr))
+		}
+
+		serverStopCtx()
+		shutdownStopCtx()
+	}()
+
+	logger.Info("listening on " + httpServer.Addr)
+
+	err = httpServer.ListenAndServe()
+	if err != nil && !errors.Is(err, http.ErrServerClosed) {
+		panic(err)
+	}
+
+	<-serverCtx.Done()
+
+	logger.Info("server shut down.")
+}
+
+func must(err error) {
+	if err != nil {
+		panic(err)
+	}
+}
+
+func newLogger(level, file string) (*slog.Logger, error) {
+	var logFile io.WriteCloser
+
+	if file == "" {
+		logFile = os.Stdout
+	} else {
+		// Memory leak.
+		f, err := os.OpenFile(file, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600) //nolint:gosec,mnd
+		if err != nil {
+			return nil, err
+		}
+
+		logFile = f
+	}
+
+	var leveler slog.Leveler
+
+	switch strings.ToLower(level) {
+	case "info":
+		leveler = slog.LevelInfo
+	case "debug":
+		leveler = slog.LevelDebug
+	case "warn":
+		leveler = slog.LevelWarn
+	case "error":
+		leveler = slog.LevelError
+	default:
+		return nil, fmt.Errorf("unknown logging level: %s", level) //nolint:err113
+	}
+
+	var handler slog.Handler
+
+	if strings.HasSuffix(file, ".json") {
+		handler = slog.NewJSONHandler(logFile, &slog.HandlerOptions{
+			AddSource: true,
+			Level:     leveler,
+		})
+	} else {
+		handler = tint.NewHandler(logFile, &tint.Options{
+			AddSource: true,
+			Level:     leveler,
+			NoColor:   file != "",
+		})
+	}
+
+	l := slog.New(handler)
+
+	return l, nil
+}

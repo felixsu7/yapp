@@ -5,9 +5,9 @@ import (
 	"net/http"
 
 	"github.com/google/uuid"
-	"yapp/component"
 	"yapp/ent"
 	"yapp/handler"
+	"yapp/handler/component"
 )
 
 var (

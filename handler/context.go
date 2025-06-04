@@ -19,7 +19,7 @@ var (
 	ErrShouldReauth         = errors.New("should reauth")
 )
 
-// Context contains of many request-scoped structs as well as some persistent structs and helper methods.
+// Context holds structs that are associated with the current request, as well as wrapper functions for database operations.
 // Implements the context.Context interface by forwarding the calls to the inner http.Request.Context().
 // If W and R is nil, the context is not in the scope of a request.
 type Context struct {

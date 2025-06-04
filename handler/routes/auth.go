@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"time"
 
-	"yapp/component"
 	"yapp/handler"
+	"yapp/handler/component"
 )
 
 type FieldNotFilledError struct {

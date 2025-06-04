@@ -7,7 +7,10 @@ import (
 
 func newToken() string {
 	buf := make([]byte, 32)
-	rand.Read(buf)
+	_, err := rand.Read(buf)
+	if err != nil {
+		panic(err)
+	}
 
 	return hex.EncodeToString(buf)
 }

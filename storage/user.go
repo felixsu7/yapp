@@ -55,7 +55,7 @@ func (s *Storage) RegisterUser(
 		return nil, ErrUserExist
 	}
 
-	if email == "" && s.cfg.Emails.RequiredOnRegistration {
+	if email == "" && s.Config.Emails.RequiredOnRegistration {
 		return nil, ErrEmailRequired
 	}
 
@@ -65,7 +65,7 @@ func (s *Storage) RegisterUser(
 		}
 	}
 
-	if email != "" && !s.cfg.Emails.AllowMultipleUsersOnOneEmail {
+	if email != "" && !s.Config.Emails.AllowMultipleUsersOnOneEmail {
 		existingEmail, err := s.ORM.User.Query().Where(user.Email(email)).Exist(ctx)
 		if err != nil {
 			return nil, err
@@ -75,17 +75,17 @@ func (s *Storage) RegisterUser(
 		}
 	}
 
-	if len(username) < s.cfg.Usernames.MinLength {
+	if len(username) < s.Config.Usernames.MinLength {
 		return nil, ErrUsernameTooShort
 	}
-	if len(username) > s.cfg.Usernames.MaxLength {
+	if len(username) > s.Config.Usernames.MaxLength {
 		return nil, ErrUsernameTooLong
 	}
 
-	if len(plaintextPassword) < s.cfg.Passwords.MinLength {
+	if len(plaintextPassword) < s.Config.Passwords.MinLength {
 		return nil, ErrPasswordTooShort
 	}
-	if len(plaintextPassword) > s.cfg.Passwords.MaxLength {
+	if len(plaintextPassword) > s.Config.Passwords.MaxLength {
 		return nil, ErrPasswordTooLong
 	}
 

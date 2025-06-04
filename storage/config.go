@@ -1,4 +1,4 @@
-package config
+package storage
 
 import (
 	"errors"
@@ -40,7 +40,7 @@ type Config struct {
 	}
 }
 
-func Load(name string) (*Config, error) {
+func LoadConfig(name string) (*Config, error) {
 	cfg := new(Config)
 
 	var err error
