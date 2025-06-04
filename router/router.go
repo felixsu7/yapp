@@ -5,8 +5,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"yapp/component"
 	"yapp/handler"
+	"yapp/handler/routes"
+	"yapp/middleware"
 )
 
 func New(ctx *handler.Context) http.Handler {
@@ -25,41 +26,32 @@ func New(ctx *handler.Context) http.Handler {
 		http.Redirect(w, r, "/home", http.StatusMovedPermanently)
 	})
 
-	handle("GET /home", handler.HomePage)
+	handle("GET /home", routes.HomePage)
 
 	workDir, err := os.Getwd()
 	if err != nil {
 		panic(err)
 	}
 	filesDir := filepath.Join(workDir, "public")
-	fileServer, err := handler.FileServer(filesDir)
+	fileServer, err := routes.FileServer(filesDir)
 	if err != nil {
 		panic(err)
 	}
 	handle("GET /public/", fileServer)
 
-	handle("GET /register", handler.StaticPage(component.RegisterPage()))
-	handle("GET /login", handler.StaticPage(component.LoginPage()))
+	handle("GET /register", routes.RegisterPage)
+	handle("GET /login", routes.LoginPage)
 
-	handle("POST /register", handler.RegisterSubmit)
-	handle("POST /login", handler.LoginSubmit)
+	handle("POST /register", routes.RegisterSubmit)
+	handle("POST /login", routes.LoginSubmit)
+	handle("POST /logout", routes.Logout)
 
-	handle("GET /post/{uuid}", handler.ViewPost)
-	handle("GET /makepost", handler.ViewMakePost)
-	handle("GET /postlist", handler.ViewPostList)
-	handle("POST /post", handler.PostPost)
+	handle("GET /post/{uuid}", routes.ViewPost)
+	handle("GET /makepost", routes.ViewMakePost)
+	handle("GET /postlist", routes.ViewPostList)
+	handle("POST /post", routes.PostPost)
 
-	handler := Chain(mainMux)
+	handler := middleware.Chain(mainMux)
 
 	return handler
-}
-
-type Middleware func(http.Handler) http.Handler
-
-func Chain(h http.Handler, middlewares ...Middleware) http.Handler {
-	for _, m := range middlewares {
-		h = m(h)
-	}
-
-	return h
 }

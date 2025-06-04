@@ -12,7 +12,6 @@ func LoginPage() Node {
 func loginPageBody() Node {
 	registerLink := A(
 		Class("button is-pulled-right is-light is-outlined is-link is-responsive"),
-		HxBoost(),
 		Href("/register"),
 		Text("Don't have an account?"),
 	)
@@ -21,7 +20,7 @@ func loginPageBody() Node {
 	// Bulma's is-fullheight[-with-navbar] does not work well in mobile browsers.
 	// See: https://github.com/jgthms/bulma/issues/2659
 	return Section(Class("hero is-fullheight-with-navbar"),
-		navbar(),
+		navbar(NavbarProps{}),
 		heroBody(Div(Class("box"),
 			header,
 			loginForm(),

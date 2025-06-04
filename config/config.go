@@ -2,55 +2,53 @@ package config
 
 import (
 	"errors"
-	"os"
 	"time"
 
-	"github.com/kkyr/fig"
+	"github.com/ilyakaznacheev/cleanenv"
 )
 
 var ErrPasswordInvaildLength = errors.New("password lengths should be between 1 to 72")
 
 type Config struct {
 	Server struct {
-		Address string `default:":8080"`
+		Address           string        `env-default:":8080" env:"YAPP_ADDRESS"`
+		ReadHeaderTimeout time.Duration `env-default:"5s"`
+		GracefulShutdown  time.Duration `env-default:"25s"`
 	}
 	Database struct {
-		Driver string `validate:"required"`
-		Source string `validate:"required"`
+		Driver string `env-required:"true" env:"YAPP_DBDRIVER"`
+		Source string `env-required:"true" env:"YAPP_DBSOURCE"`
 	}
 	Logger struct {
-		Level string `default:"info"`
-		File  string
+		Level string `env-default:"info"`
+		File  string `env:"YAPP_LOGFILE"`
 	}
 	Sessions struct {
-		ExpirationDuration time.Duration `default:"168h"` // 7 days.
+		ExpirationDuration time.Duration `env-default:"168h"` // 7 days.
 	}
 	Usernames struct {
-		MinLength int `default:"4"`
-		MaxLength int `default:"24"`
+		MinLength int `env-default:"4"`
+		MaxLength int `env-default:"24"`
 	}
 	Emails struct {
-		// Fig moment...
-		RequiredOnRegistration       string `default:"true"`
-		AllowMultipleUsersOnOneEmail string `default:"false"`
+		RequiredOnRegistration       bool `env-default:"true"`
+		AllowMultipleUsersOnOneEmail bool `env-default:"false"`
 	}
 	Passwords struct {
-		MinLength int `default:"8"`
-		MaxLength int `default:"72"`
+		MinLength int `env-default:"8"`
+		MaxLength int `env-default:"72"`
 	}
 }
 
-func Load() (*Config, error) {
+func Load(name string) (*Config, error) {
 	cfg := new(Config)
 
 	var err error
 
-	name, exists := os.LookupEnv("YAPP_CONFIG")
-
-	if exists {
-		err = fig.Load(cfg, fig.UseEnv("yapp"), fig.File(name))
+	if name != "" {
+		err = cleanenv.ReadConfig(name, cfg)
 	} else {
-		err = fig.Load(cfg, fig.UseEnv("yapp"))
+		err = cleanenv.ReadConfig("config.toml", cfg)
 	}
 
 	if err != nil {

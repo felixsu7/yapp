@@ -8,7 +8,6 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
-	"time"
 
 	_ "github.com/mattn/go-sqlite3"
 	"yapp/config"
@@ -16,7 +15,8 @@ import (
 )
 
 func main() {
-	cfg, err := config.Load()
+	cfgname, _ := os.LookupEnv("YAPP_CONFIG")
+	cfg, err := config.Load(cfgname)
 	must(err)
 
 	ensureDirectories("data")
@@ -41,7 +41,10 @@ func setupGracefulShutdown(server *server.Server) context.Context {
 	go func() {
 		<-quitSig
 
-		shutdownCtx, shutdownStopCtx := context.WithTimeout(serverCtx, 15*time.Second)
+		shutdownCtx, shutdownStopCtx := context.WithTimeout(
+			serverCtx,
+			server.Config.Server.GracefulShutdown,
+		)
 
 		go func() {
 			<-shutdownCtx.Done()
@@ -72,7 +75,7 @@ func must(err error) {
 
 func ensureDirectories(dirs ...string) {
 	for _, dir := range dirs {
-		if err := os.Mkdir(dir, 0o750); err != nil && !errors.Is(err, fs.ErrExist) {
+		if err := os.Mkdir(dir, 0o750); err != nil && !errors.Is(err, fs.ErrExist) { //nolint:mnd
 			panic(err)
 		}
 	}

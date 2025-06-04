@@ -5,7 +5,6 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"time"
 
 	"yapp/config"
 	"yapp/handler"
@@ -44,7 +43,7 @@ func New(cfg *config.Config) (*Server, error) {
 	server.HTTPServer = &http.Server{
 		Addr:              cfg.Server.Address,
 		Handler:           r,
-		ReadHeaderTimeout: 5 * time.Second,
+		ReadHeaderTimeout: cfg.Server.ReadHeaderTimeout,
 	}
 
 	return server, nil

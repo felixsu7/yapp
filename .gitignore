@@ -1,9 +1,8 @@
 data/
 tmp/
 
-*.yml
-*.yaml
-!example.config.yaml
+*.toml
+!example.config.toml
 
 *.log
 *.log.json

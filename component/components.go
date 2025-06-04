@@ -28,3 +28,11 @@ func lineBreaker(body string) string {
 func linkButton(children ...Node) Node {
 	return A(append(children, Role("button"))...)
 }
+
+func button(classes, href, text string) Node {
+	return A(Class("button "+classes), Text(text), Href(href))
+}
+
+func logoutButton() Node {
+	return A(HxPost("/logout"), Class("button is-danger"), Text("Logout"))
+}

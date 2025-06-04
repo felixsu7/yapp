@@ -20,8 +20,14 @@ func HomePage(props HomePageProps) Node {
 }
 
 func homePageBody(props HomePageProps) Node {
+	navbarProps := NavbarProps{
+		LoggedIn:    props.LoggedIn,
+		Username:    props.Username,
+		DisplayName: props.DisplayName,
+	}
+
 	return Section(Class("hero is-fullheight-with-navbar"),
-		navbar(),
+		navbar(navbarProps),
 		heroBody(loginCard(props)),
 		footer(),
 	)
@@ -31,7 +37,7 @@ func loginCard(props HomePageProps) Node {
 	username := "You are not logged in!"
 	alsoKnownAs := "Also known as: " + props.DisplayName
 	email := "Your email address is: " + props.EmailAddress
-	registeredSince := props.RegisteredSince.Local().Format(time.DateTime)
+	registeredSince := props.RegisteredSince.UTC().Format(time.DateTime)
 	if props.LoggedIn {
 		username = "You are logged in as: " + props.Username
 	}

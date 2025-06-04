@@ -5,12 +5,19 @@ import (
 	. "maragu.dev/gomponents/html"
 )
 
-func navbar() Node {
-	return heroHead(Group{yappBrand(), navbarBurger()}, navbarMenu(), navbarEnd())
+type NavbarProps struct {
+	LoggedIn    bool
+	Username    string
+	DisplayName string
+}
+
+func navbar(props NavbarProps) Node {
+	return heroHead(Group{yappBrand(), navbarBurger()}, navbarMenu(), navbarEnd(props))
 }
 
 func yappBrand() Node {
 	return A(Class("navbar-item"),
+		Href("/home"),
 		Strong(
 			Class("is-size-4 is-family-code has-text-info"),
 			Text("Yapp"),
@@ -31,20 +38,18 @@ func navbarBurger() Node {
 }
 
 func navbarMenu() Node {
-	return Group{
-		navbarItem(A(Text("A"))),
-		navbarItem(A(Text("B"))),
-		navbarItem(A(Text("C"))),
-	}
+	return Group{}
 }
 
-func navbarEnd() Node {
+func navbarEnd(props NavbarProps) Node {
 	return navbarItem(
 		Div(Class("buttons"),
-			A(Class("button is-primary"), Text("Primary")),
-			A(Class("button is-light"), Text("Light")),
-		),
-	)
+			If(!props.LoggedIn, Group{
+				button("is-primary", "/login", "Login"),
+				button("is-light", "/register", "Register"),
+			}),
+			If(props.LoggedIn, logoutButton()),
+		))
 }
 
 func navbarItem(n ...Node) Node {

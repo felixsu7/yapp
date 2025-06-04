@@ -10,6 +10,8 @@ import (
 	"yapp/storage"
 )
 
+const SessionTokenCookie = "session_token"
+
 var (
 	ErrNotLoggedIn          = errors.New("not logged in")
 	ErrSessionNotLoaded     = errors.New("session not loaded")
@@ -17,11 +19,9 @@ var (
 	ErrShouldReauth         = errors.New("should reauth")
 )
 
-// Context acts as a container of many structs that are used by the handlers.
-// Thus cutting down on long function signatures and providing helper methods in a cleaner way.
-
+// Context acts as a container of request-scoped structs as well as some helper methods.
+// Implements the context.Context interface by forwarding the calls to the http.Request.Context().
 // If W and R is nil, the context is not in the scope of a request.
-// It is not like context.Context though, maybe rename it to avoid confusion?
 type Context struct {
 	S   *storage.Storage
 	Log *slog.Logger
@@ -33,11 +33,9 @@ type Context struct {
 	user    *ent.User
 }
 
-// Returns a new Context holding structs that does not change per request; Use Context.Populate for handlers.
-func NewContext(
-	s *storage.Storage,
-	l *slog.Logger,
-) *Context {
+// Returns a new Context holding structs that does not change per request.
+// Use Context.Populate() for request-scoped contexts.
+func NewContext(s *storage.Storage, l *slog.Logger) *Context {
 	return &Context{
 		S:   s,
 		Log: l,
@@ -57,36 +55,34 @@ func (ctx *Context) Populate(w http.ResponseWriter, r *http.Request) *Context {
 
 // LoadSession loads the session associated with the session_token cookie in the request.
 // The session may be expired or invalid, or the associated cookie is empty, in that case, this will return an error.
-func (ctx *Context) LoadSession() error {
-	cookie, err := ctx.R.Cookie("session_token")
+func (ctx *Context) LoadSession() (*ent.Session, error) {
+	cookie, err := ctx.R.Cookie(SessionTokenCookie)
 	if err != nil && !errors.Is(err, http.ErrNoCookie) {
-		return err
+		return nil, err
 	}
 
 	if errors.Is(err, http.ErrNoCookie) {
-		return ErrNotLoggedIn
+		return nil, ErrNotLoggedIn
 	}
 
 	session, err := ctx.S.SessionByToken(ctx, cookie.Value)
 	if err != nil {
 		if errors.Is(err, storage.ErrSessionNotExist) || errors.Is(err, storage.ErrSessionExpired) {
-			// Let's just assume that if the session doesn't exist, is just the session expired a long time ago
-			// If it doesn't exist in the first place, it's still better to consider it as needing to reauth.
-			return ErrShouldReauth
+			return nil, ErrShouldReauth
 		}
 
-		return err
+		return nil, err
 	}
 	ctx.session = session
 
-	return nil
+	return ctx.session, nil
 }
 
 // SetSession sets the session of the request and this context, and sets ctx.User to nil.
 // This does not handle invalid or expired sessions.
 func (ctx *Context) SetSession(session *ent.Session) {
 	cookie := &http.Cookie{
-		Name:    "session_token",
+		Name:    SessionTokenCookie,
 		Value:   session.Token,
 		Expires: session.ExpiresAt,
 		Path:    "/",
@@ -110,7 +106,7 @@ func (ctx *Context) SetSessionAndUser(session *ent.Session, user *ent.User) erro
 	}
 
 	cookie := &http.Cookie{
-		Name:    "session_token",
+		Name:    SessionTokenCookie,
 		Value:   session.Token,
 		Expires: session.ExpiresAt,
 		Path:    "/",

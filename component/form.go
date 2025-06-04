@@ -29,3 +29,7 @@ func formSubmit(value, classes string) Node {
 		),
 	)
 }
+
+// func csrfToken(csrf string) Node {
+// 	return Input(Type("hidden"), Name("CSRF_TOKEN"), Value(csrf))
+// }

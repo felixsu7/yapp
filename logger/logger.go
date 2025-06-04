@@ -17,7 +17,7 @@ func New(level, file string) (*slog.Logger, error) {
 		logFile = os.Stdout
 	} else {
 		// Memory leak.
-		f, err := os.OpenFile(file, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600) //nolint:gosec
+		f, err := os.OpenFile(file, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600) //nolint:gosec,mnd
 		if err != nil {
 			return nil, err
 		}

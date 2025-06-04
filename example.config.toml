@@ -1,0 +1,26 @@
+[Server]
+Address = ":8080"
+ReadHeaderTimeout = "5s"
+
+[Database]
+Driver = "sqlite3"
+Source = "file:data/yapp.sqlite?cache=shared&_fk=1"
+
+[Logger]
+Level = "info"
+File = ""
+
+[Sessions]
+ExpirationDuration = "168h"
+
+[Usernames]
+MinLength = 4
+MaxLength = 4
+
+[Emails]
+RequiredOnRegistration = true
+AllowMultipleUsersOnOneEmail = true
+
+[Passwords]
+MinLength = 8
+MaxLength = 72

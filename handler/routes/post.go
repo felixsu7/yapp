@@ -1,6 +1,7 @@
-package handler
+package routes
 
 import (
+	"errors"
 	"math/rand/v2"
 	"net/http"
 	"strconv"
@@ -8,12 +9,18 @@ import (
 	"github.com/google/uuid"
 	"yapp/component"
 	"yapp/ent"
+	"yapp/handler"
 )
 
-func ViewPost(ctx *Context) error {
+var (
+	ErrMalformedPostID = errors.New("malformed post id")
+	ErrPostNotFound    = errors.New("post not found")
+)
+
+func ViewPost(ctx *handler.Context) error {
 	uuid, err := uuid.Parse(ctx.R.PathValue("uuid"))
 	if err != nil {
-		return NewError("Malformed Post UUID", http.StatusBadRequest)
+		return ErrMalformedPostID
 	}
 
 	p, err := ctx.S.ORM.Post.Get(ctx, uuid)
@@ -22,7 +29,7 @@ func ViewPost(ctx *Context) error {
 			return err
 		}
 
-		return NewError("Post Not Found", http.StatusNotFound)
+		return ErrPostNotFound
 	}
 
 	author, err := p.QueryAuthor().Only(ctx)
@@ -43,13 +50,13 @@ func ViewPost(ctx *Context) error {
 	return nil
 }
 
-func ViewMakePost(ctx *Context) error {
+func ViewMakePost(ctx *handler.Context) error {
 	c := component.MakePostPage()
 
 	return c.Render(ctx.W)
 }
 
-func ViewPostList(ctx *Context) error {
+func ViewPostList(ctx *handler.Context) error {
 	posts, err := ctx.S.ORM.Post.Query().All(ctx)
 	if err != nil {
 		return err
@@ -80,7 +87,7 @@ func ViewPostList(ctx *Context) error {
 	return c.Render(ctx.W)
 }
 
-func PostPost(ctx *Context) error {
+func PostPost(ctx *handler.Context) error {
 	content := ctx.R.FormValue("content")
 
 	author, err := ctx.S.ORM.User.Create().

@@ -39,7 +39,7 @@ func (s *Storage) RegisterUser(
 		return nil, ErrUserExist
 	}
 
-	if email == "" && s.EmailRequiredOnRegistration {
+	if email == "" && s.cfg.Emails.RequiredOnRegistration {
 		return nil, ErrEmailRequired
 	}
 
@@ -49,7 +49,7 @@ func (s *Storage) RegisterUser(
 		}
 	}
 
-	if email != "" && !s.AllowMultipleUsersOnOneEmail {
+	if email != "" && !s.cfg.Emails.AllowMultipleUsersOnOneEmail {
 		existingEmail, err := s.ORM.User.Query().Where(user.Email(email)).Exist(ctx)
 		if err != nil {
 			return nil, err

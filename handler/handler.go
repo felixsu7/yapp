@@ -1,15 +1,12 @@
 package handler
 
 import (
-	"errors"
 	"net/http"
 
 	"maragu.dev/gomponents"
 )
 
 type CustomHandlerFunc func(*Context) error
-
-type HandlerWrapperFunc func(CustomHandlerFunc) http.HandlerFunc
 
 type CustomHandler struct {
 	Fn  CustomHandlerFunc
@@ -20,18 +17,7 @@ func (h CustomHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	ctx := h.Ctx.Populate(w, r)
 	err := h.Fn(ctx)
 	if err != nil {
-		var appErr Error
-
-		var asserted Error
-		ok := errors.As(err, &asserted)
-
-		if ok {
-			appErr = asserted
-		} else {
-			ctx.Log.ErrorContext(r.Context(), err.Error())
-		}
-
-		appErr.ServeHTTP(w, r)
+		ErrorHandler(ctx, err)
 	}
 }
 
