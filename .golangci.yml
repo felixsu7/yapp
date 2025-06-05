@@ -110,9 +110,3 @@ linters:
     rules:
       - path: "ent/*"
         linters: all
-
-formatters:
-  enable:
-    - gofumpt
-    - gci
-    - golines

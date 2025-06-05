@@ -1,6 +1,6 @@
 data/
 *.sqlite
-tmp/
+.tmp/
 
 *.toml
 !example.config.toml

@@ -5,11 +5,11 @@ import (
 	"errors"
 	"net/mail"
 	"time"
-
-	"golang.org/x/crypto/bcrypt"
 	"yapp/ent"
 	"yapp/ent/session"
 	"yapp/ent/user"
+
+	"golang.org/x/crypto/bcrypt"
 )
 
 var (
@@ -38,6 +38,7 @@ Returns ErrInvalidEmail if email is not empty but is invaild.
 Returns ErrEmailUsed if Config.Emails.AllowMultipleUsersOnOneEmail is false and there is already an user associated with the provided email.
 ErrUsernameTooShort, ErrUsernameTooLong, ErrPasswordTooShort, ErrPasswordTooLong, pretty self-explanatory.
 */
+//nolint:funlen
 func (s *Storage) RegisterUser(
 	ctx context.Context,
 	username, email, displayName string,
@@ -109,7 +110,6 @@ LoginUser is wrapper function for checking if the provided credentials is correc
 Returns ErrFieldNotFilled if username and/or plaintextPassword is empty; callers need to distinguish the missing values.
 Returns ErrUserNotExist if the username does not correspond to any registered user.
 Returns ErrWrongPassword if the password is incorrect.
-Anything else is unexpected and should be handled as an internal server error.
 */
 func (s *Storage) LoginUser(
 	ctx context.Context,
@@ -146,7 +146,6 @@ UserBySession gets the user associated with the provided session token.
 Returns ErrSessionInvalid if token is empty.
 Returns ErrSessionNotExist if there is no session associated with the token.
 Returns ErrSessionExpired if the associated session has been expired.
-Anything else is unexpected and should be handled as an internal server error.
 */
 func (s *Storage) UserBySession(ctx context.Context, token string) (*ent.User, error) {
 	if token == "" {

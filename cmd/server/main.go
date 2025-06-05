@@ -11,14 +11,17 @@ import (
 	"os/signal"
 	"strings"
 	"syscall"
-
-	"github.com/lmittmann/tint"
-	_ "github.com/mattn/go-sqlite3"
 	"yapp/handler"
 	"yapp/handler/routes"
 	"yapp/storage"
+
+	"github.com/lmittmann/tint"
+	_ "github.com/mattn/go-sqlite3"
 )
 
+// No need to abstruct this into many smaller functions.
+//
+//nolint:funlen
 func main() {
 	configFilename, _ := os.LookupEnv("YAPP_CONFIG")
 	config, err := storage.LoadConfig(configFilename)
@@ -33,7 +36,7 @@ func main() {
 
 	ctx := handler.NewContext(storage, logger)
 
-	router := routes.NewRouter(ctx)
+	router := routes.New(ctx)
 
 	httpServer := &http.Server{
 		Addr:              config.Server.Address,

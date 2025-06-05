@@ -5,7 +5,6 @@ import (
 	"log/slog"
 	"net/http"
 	"time"
-
 	"yapp/ent"
 	"yapp/storage"
 )
@@ -51,6 +50,37 @@ func (ctx *Context) Populate(w http.ResponseWriter, r *http.Request) *Context {
 	}
 }
 
+// Cookie returns the value of the cookie with the name, returns empty string if there is no associated cookie.
+func (ctx *Context) Cookie(name string) string {
+	cookie, err := ctx.R.Cookie(name)
+	if errors.Is(err, http.ErrNoCookie) {
+		return ""
+	}
+
+	return cookie.Value
+}
+
+// SetCookie sets the cookie into the request, it doesn't check if there is already existing cookie with that name.
+func (ctx *Context) SetCookie(name, value string, expires time.Time) {
+	cookie := &http.Cookie{
+		Name:    name,
+		Value:   value,
+		Expires: expires,
+
+		Path:     "/",
+		Secure:   true,
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+	}
+
+	http.SetCookie(ctx.W, cookie)
+}
+
+// Shorthand for Context.SetCookie(name, "", time.UnixMilli(0)), or deleting the cookie.
+func (ctx *Context) DeleteCookie(name string) {
+	ctx.SetCookie(name, "", time.UnixMilli(0))
+}
+
 /*
 LoadSession loads the session associated with the session_token cookie into the Context.
 
@@ -58,16 +88,12 @@ Returns ErrNotLoggedIn if there is no session token in the request.
 Returns ErrShouldReauth if there is a session token in the request, but it can not be used; wraps ErrSessionNotExist or ErrSessionExpired.
 */
 func (ctx *Context) LoadSession() (*ent.Session, error) {
-	cookie, err := ctx.R.Cookie(SessionTokenCookie)
-	if err != nil && !errors.Is(err, http.ErrNoCookie) {
-		return nil, err
-	}
-
-	if errors.Is(err, http.ErrNoCookie) {
+	sessionToken := ctx.Cookie(SessionTokenCookie)
+	if sessionToken == "" {
 		return nil, ErrNotLoggedIn
 	}
 
-	session, err := ctx.S.SessionByToken(ctx, cookie.Value)
+	session, err := ctx.S.SessionByToken(ctx, sessionToken)
 	if err != nil {
 		if errors.Is(err, storage.ErrSessionNotExist) || errors.Is(err, storage.ErrSessionExpired) {
 			return nil, errors.Join(ErrShouldReauth, err)
@@ -80,21 +106,9 @@ func (ctx *Context) LoadSession() (*ent.Session, error) {
 	return ctx.session, nil
 }
 
-// SetSession sets the session into the Request/Client, callers need to be careful as this does not handle invalid or expired sessions.
+// SetSession sets the session into the Request/Client, callers need to be careful as this does not check for invalid or expired sessions.
 func (ctx *Context) SetSession(session *ent.Session) {
-	cookie := &http.Cookie{
-		Name:    SessionTokenCookie,
-		Value:   session.Token,
-		Expires: session.ExpiresAt,
-		Path:    "/",
-
-		Secure:   true,
-		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
-	}
-
-	http.SetCookie(ctx.W, cookie)
-
+	ctx.SetCookie(SessionTokenCookie, session.Token, session.ExpiresAt)
 	ctx.session = session
 	ctx.user = nil
 }
@@ -106,19 +120,7 @@ func (ctx *Context) SetSessionAndUser(session *ent.Session, user *ent.User) erro
 		return ErrSessionOwnerMismatch
 	}
 
-	cookie := &http.Cookie{
-		Name:    SessionTokenCookie,
-		Value:   session.Token,
-		Expires: session.ExpiresAt,
-		Path:    "/",
-
-		Secure:   true,
-		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
-	}
-
-	http.SetCookie(ctx.W, cookie)
-
+	ctx.SetCookie(SessionTokenCookie, session.Token, session.ExpiresAt)
 	ctx.session = session
 	ctx.user = user
 

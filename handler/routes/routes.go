@@ -1,0 +1,47 @@
+package routes
+
+import (
+	"net/http"
+	"os"
+	"path/filepath"
+	"yapp/handler"
+)
+
+func New(ctx *handler.Context) *handler.CustomMux {
+	r := handler.NewCustomMux(ctx) //nolint:varnamelen
+
+	r.Use(handler.Logger, handler.SessionLoader)
+
+	r.Handle("GET /{$}", func(ctx *handler.Context) error {
+		http.Redirect(ctx.W, ctx.R, "/home", http.StatusMovedPermanently)
+
+		return nil
+	})
+
+	r.Handle("GET /home", HomePage)
+
+	workDir, err := os.Getwd()
+	if err != nil {
+		panic(err)
+	}
+	filesDir := filepath.Join(workDir, "public")
+	fileServer, err := FileServer(filesDir)
+	if err != nil {
+		panic(err)
+	}
+	r.Handle("GET /public/", fileServer)
+
+	r.Handle("GET /register", RegisterPage)
+	r.Handle("GET /login", LoginPage)
+
+	r.Handle("POST /register", RegisterSubmit)
+	r.Handle("POST /login", LoginSubmit)
+	r.Handle("POST /logout", Logout)
+
+	r.Handle("GET /post/{uuid}", ViewPost)
+	r.Handle("GET /makepost", ViewMakePost)
+	r.Handle("GET /postlist", ViewPostList)
+	r.Handle("POST /post", PostPost)
+
+	return r
+}

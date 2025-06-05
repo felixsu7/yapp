@@ -3,8 +3,6 @@ package routes
 import (
 	"errors"
 	"net/http"
-	"time"
-
 	"yapp/handler"
 	"yapp/handler/component"
 )
@@ -20,16 +18,11 @@ func (e FieldNotFilledError) Error() string {
 func LoginPage(ctx *handler.Context) error {
 	_, err := ctx.LoadSession()
 	if errors.Is(err, handler.ErrShouldReauth) {
-		cookie := &http.Cookie{
-			Name:     "session_token",
-			Value:    "",
-			Path:     "/",
-			Expires:  time.Unix(0, 0),
-			HttpOnly: true,
-		}
-		http.SetCookie(ctx.W, cookie)
+		ctx.DeleteCookie(handler.SessionTokenCookie)
 
+		return err
 	}
+
 	if !errors.Is(err, handler.ErrNotLoggedIn) {
 		http.Redirect(ctx.W, ctx.R, "/home", http.StatusSeeOther)
 	}
@@ -40,15 +33,9 @@ func LoginPage(ctx *handler.Context) error {
 func RegisterPage(ctx *handler.Context) error {
 	_, err := ctx.LoadSession()
 	if errors.Is(err, handler.ErrShouldReauth) {
-		cookie := &http.Cookie{
-			Name:     "session_token",
-			Value:    "",
-			Path:     "/",
-			Expires:  time.Unix(0, 0),
-			HttpOnly: true,
-		}
-		http.SetCookie(ctx.W, cookie)
+		ctx.DeleteCookie(handler.SessionTokenCookie)
 
+		return err
 	}
 
 	if !errors.Is(err, handler.ErrNotLoggedIn) {
@@ -62,14 +49,7 @@ func Logout(ctx *handler.Context) error {
 	session, err := ctx.LoadSession()
 	if !errors.Is(err, handler.ErrNotLoggedIn) {
 		err := ctx.S.RevokeSession(ctx, session, true)
-		cookie := &http.Cookie{
-			Name:     "session_token",
-			Value:    "",
-			Path:     "/",
-			Expires:  time.Unix(0, 0),
-			HttpOnly: true,
-		}
-		http.SetCookie(ctx.W, cookie)
+		ctx.DeleteCookie(handler.SessionTokenCookie)
 		if err != nil {
 			return err
 		}
