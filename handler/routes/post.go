@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"yapp/ent"
 	"yapp/handler"
-	"yapp/handler/component"
+	"yapp/handler/ui"
 
 	"github.com/google/uuid"
 )
@@ -35,7 +35,7 @@ func ViewPost(ctx *handler.Context) error {
 		return err
 	}
 
-	props := component.PostProps{
+	props := ui.PostProps{
 		Content:           string(p.Content),
 		AuthorDisplayName: author.DisplayName,
 		AuthorUsername:    author.Username,
@@ -46,13 +46,13 @@ func ViewPost(ctx *handler.Context) error {
 	if err != nil {
 		return err
 	}
-	props.Navbar = component.NavbarProps{
+	props.Navbar = ui.NavbarProps{
 		LoggedIn:    true,
 		Username:    user.Username,
 		DisplayName: user.DisplayName,
 	}
 
-	c := component.PostPage(props)
+	c := ui.PostPage(props)
 	if err := c.Render(ctx.W); err != nil {
 		return err
 	}
@@ -61,7 +61,7 @@ func ViewPost(ctx *handler.Context) error {
 }
 
 func ViewMakePost(ctx *handler.Context) error {
-	c := component.MakePostPage()
+	c := ui.MakePostPage()
 
 	return c.Render(ctx.W)
 }
@@ -72,7 +72,7 @@ func ViewPostList(ctx *handler.Context) error {
 		return err
 	}
 
-	arguments := make([]component.PostArgument, len(posts))
+	arguments := make([]ui.PostArgument, len(posts))
 
 	for i, p := range posts {
 		author, err := p.QueryAuthor().Only(ctx)
@@ -85,14 +85,14 @@ func ViewPostList(ctx *handler.Context) error {
 			authorName = author.Username
 		}
 
-		arguments[i] = component.PostArgument{
+		arguments[i] = ui.PostArgument{
 			AuthorName: authorName,
 			Content:    string(p.Content),
 			Link:       "/post/" + p.ID.String(),
 		}
 	}
 
-	c := component.PostList(arguments)
+	c := ui.PostList(arguments)
 
 	return c.Render(ctx.W)
 }

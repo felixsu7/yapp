@@ -2,12 +2,12 @@ package routes
 
 import (
 	"yapp/handler"
-	"yapp/handler/component"
+	"yapp/handler/ui"
 )
 
 func HomePage(ctx *handler.Context) error {
 	if !ctx.LoggedIn() {
-		return component.HomePage(component.HomePageProps{}).Render(ctx.W)
+		return ui.HomePage(ui.HomePageProps{}).Render(ctx.W)
 	}
 
 	user, err := ctx.User()
@@ -15,7 +15,7 @@ func HomePage(ctx *handler.Context) error {
 		return err
 	}
 
-	props := component.HomePageProps{
+	props := ui.HomePageProps{
 		LoggedIn:        true,
 		Username:        user.Username,
 		EmailAddress:    user.Email,
@@ -23,7 +23,7 @@ func HomePage(ctx *handler.Context) error {
 		DisplayName:     user.DisplayName,
 	}
 
-	page := component.HomePage(props)
+	page := ui.HomePage(props)
 
 	return page.Render(ctx.W)
 }

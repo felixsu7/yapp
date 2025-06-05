@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 	"yapp/ent"
-	"yapp/storage"
+	"yapp/store"
 
 	"github.com/google/uuid"
 )
@@ -24,7 +24,7 @@ var (
 // Implements the context.Context interface by forwarding the calls to the inner http.Request.Context().
 // If W and R is nil, the context is not in the scope of a request.
 type Context struct {
-	S *storage.Storage
+	S *store.Store
 
 	W http.ResponseWriter
 	R *http.Request
@@ -35,7 +35,7 @@ type Context struct {
 }
 
 // NewContext returns a new Context with only persistent structs, use Context.Populate() for request-scoped contexts.
-func NewContext(s *storage.Storage) *Context {
+func NewContext(s *store.Store) *Context {
 	return &Context{
 		S: s,
 	}
@@ -131,7 +131,7 @@ func (ctx *Context) LoadSession() (*ent.Session, error) {
 
 	session, err := ctx.S.SessionByToken(ctx, sessionToken)
 	if err != nil {
-		if errors.Is(err, storage.ErrSessionNotExist) || errors.Is(err, storage.ErrSessionExpired) {
+		if errors.Is(err, store.ErrSessionNotExist) || errors.Is(err, store.ErrSessionExpired) {
 			return nil, errors.Join(ErrShouldReauth, err)
 		}
 

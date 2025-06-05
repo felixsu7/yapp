@@ -1,4 +1,4 @@
-package storage
+package store
 
 import (
 	"context"
@@ -39,7 +39,7 @@ Returns ErrEmailUsed if Config.Emails.AllowMultipleUsersOnOneEmail is false and 
 ErrUsernameTooShort, ErrUsernameTooLong, ErrPasswordTooShort, ErrPasswordTooLong, pretty self-explanatory.
 */
 //nolint:funlen
-func (s *Storage) RegisterUser(
+func (s *Store) RegisterUser(
 	ctx context.Context,
 	username, email, displayName string,
 	plaintextPassword []byte,
@@ -111,7 +111,7 @@ Returns ErrFieldNotFilled if username and/or plaintextPassword is empty; callers
 Returns ErrUserNotExist if the username does not correspond to any registered user.
 Returns ErrWrongPassword if the password is incorrect.
 */
-func (s *Storage) LoginUser(
+func (s *Store) LoginUser(
 	ctx context.Context,
 	username string,
 	plaintextPassword []byte,
@@ -147,7 +147,7 @@ Returns ErrSessionInvalid if token is empty.
 Returns ErrSessionNotExist if there is no session associated with the token.
 Returns ErrSessionExpired if the associated session has been expired.
 */
-func (s *Storage) UserBySession(ctx context.Context, token string) (*ent.User, error) {
+func (s *Store) UserBySession(ctx context.Context, token string) (*ent.User, error) {
 	if token == "" {
 		return nil, ErrSessionInvalid
 	}

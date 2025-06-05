@@ -1,17 +1,17 @@
-package storage
+package store
 
 import (
 	"context"
 	"yapp/ent"
 )
 
-// Storage holds persistent structs across requests as well as some wrapper functions around database operations that are not associated with any request.
-type Storage struct {
+// Store holds persistent structs across requests as well as some wrapper functions around database operations that are not associated with any request.
+type Store struct {
 	ORM    *ent.Client
 	Config *Config
 }
 
-func New(cfg *Config) (*Storage, error) {
+func New(cfg *Config) (*Store, error) {
 	client, err := ent.Open(cfg.Database.Driver, cfg.Database.Source)
 	if err != nil {
 		return nil, err
@@ -21,13 +21,13 @@ func New(cfg *Config) (*Storage, error) {
 		return nil, err
 	}
 
-	return &Storage{
+	return &Store{
 		ORM:    client,
 		Config: cfg,
 	}, nil
 }
 
-func (s *Storage) Close() error {
+func (s *Store) Close() error {
 	if err := s.ORM.Close(); err != nil {
 		return err
 	}

@@ -1,4 +1,4 @@
-package component
+package ui
 
 import (
 	. "maragu.dev/gomponents"

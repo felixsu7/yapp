@@ -3,7 +3,7 @@ package routes
 import (
 	"net/http"
 	"yapp/handler"
-	"yapp/handler/component"
+	"yapp/handler/ui"
 )
 
 type FieldNotFilledError struct {
@@ -19,7 +19,7 @@ func LoginPage(ctx *handler.Context) error {
 		http.Redirect(ctx.W, ctx.R, "/home", http.StatusSeeOther)
 	}
 
-	return component.LoginPage().Render(ctx.W)
+	return ui.LoginPage().Render(ctx.W)
 }
 
 func RegisterPage(ctx *handler.Context) error {
@@ -27,7 +27,7 @@ func RegisterPage(ctx *handler.Context) error {
 		http.Redirect(ctx.W, ctx.R, "/home", http.StatusSeeOther)
 	}
 
-	return component.RegisterPage().Render(ctx.W)
+	return ui.RegisterPage().Render(ctx.W)
 }
 
 func Logout(ctx *handler.Context) error {

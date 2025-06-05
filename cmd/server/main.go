@@ -13,7 +13,7 @@ import (
 	"syscall"
 	"yapp/handler"
 	"yapp/handler/routes"
-	"yapp/storage"
+	"yapp/store"
 
 	"github.com/lmittmann/tint"
 	_ "github.com/mattn/go-sqlite3"
@@ -24,17 +24,17 @@ import (
 //nolint:funlen
 func main() {
 	configFilename, _ := os.LookupEnv("YAPP_CONFIG")
-	config, err := storage.LoadConfig(configFilename)
+	config, err := store.LoadConfig(configFilename)
 	must(err)
 
 	logger, err := newLogger(config.Logger.Level, config.Logger.File)
 	must(err)
 	slog.SetDefault(logger)
 
-	storage, err := storage.New(config)
+	store, err := store.New(config)
 	must(err)
 
-	ctx := handler.NewContext(storage)
+	ctx := handler.NewContext(store)
 
 	router := routes.New(ctx)
 
@@ -65,7 +65,7 @@ func main() {
 			}
 		}()
 
-		dbErr := storage.Close()
+		dbErr := store.Close()
 		httpErr := httpServer.Shutdown(shutdownCtx)
 
 		if dbErr != nil || httpErr != nil {
