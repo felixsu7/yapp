@@ -1,7 +1,6 @@
 package routes
 
 import (
-	"errors"
 	"net/http"
 	"yapp/handler"
 	"yapp/handler/component"
@@ -16,14 +15,7 @@ func (e FieldNotFilledError) Error() string {
 }
 
 func LoginPage(ctx *handler.Context) error {
-	_, err := ctx.LoadSession()
-	if errors.Is(err, handler.ErrShouldReauth) {
-		ctx.DeleteCookie(handler.SessionTokenCookie)
-
-		return err
-	}
-
-	if !errors.Is(err, handler.ErrNotLoggedIn) {
+	if ctx.LoggedIn() {
 		http.Redirect(ctx.W, ctx.R, "/home", http.StatusSeeOther)
 	}
 
@@ -31,14 +23,7 @@ func LoginPage(ctx *handler.Context) error {
 }
 
 func RegisterPage(ctx *handler.Context) error {
-	_, err := ctx.LoadSession()
-	if errors.Is(err, handler.ErrShouldReauth) {
-		ctx.DeleteCookie(handler.SessionTokenCookie)
-
-		return err
-	}
-
-	if !errors.Is(err, handler.ErrNotLoggedIn) {
+	if ctx.LoggedIn() {
 		http.Redirect(ctx.W, ctx.R, "/home", http.StatusSeeOther)
 	}
 
@@ -46,8 +31,8 @@ func RegisterPage(ctx *handler.Context) error {
 }
 
 func Logout(ctx *handler.Context) error {
-	session, err := ctx.LoadSession()
-	if !errors.Is(err, handler.ErrNotLoggedIn) {
+	if ctx.LoggedIn() {
+		session := ctx.Session()
 		err := ctx.S.RevokeSession(ctx, session, true)
 		ctx.DeleteCookie(handler.SessionTokenCookie)
 		if err != nil {
@@ -55,8 +40,8 @@ func Logout(ctx *handler.Context) error {
 		}
 	}
 
-	ctx.W.Header().Set("HX-Location", "/home")
-	_, err = ctx.W.Write(nil)
+	ctx.W.Header().Set("HX-Redirect", "/home")
+	_, err := ctx.W.Write(nil)
 
 	return err
 }

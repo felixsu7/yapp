@@ -81,6 +81,41 @@ func (ctx *Context) DeleteCookie(name string) {
 	ctx.SetCookie(name, "", time.UnixMilli(0))
 }
 
+// LoggedIn checks if the client is logged in and has a session that hasn't expired yet.
+// Call Context.LoadSession first; though the SessionLoader already does this.
+func (ctx *Context) LoggedIn() bool {
+	if ctx.session == nil {
+		return false
+	}
+	if ctx.session.ExpiresAt.Before(time.Now()) { // Expired
+		err := ctx.S.RevokeSession(ctx, ctx.session, false)
+		if err != nil {
+			ctx.Log.ErrorContext(ctx, err.Error())
+		}
+
+		return false
+	}
+
+	return true
+}
+
+// Session returns the current loaded session or nil if it isn't loaded or it is expired.
+func (ctx *Context) Session() *ent.Session {
+	if ctx.session == nil {
+		return nil
+	}
+	if ctx.session.ExpiresAt.Before(time.Now()) {
+		err := ctx.S.RevokeSession(ctx, ctx.session, false)
+		if err != nil {
+			ctx.Log.ErrorContext(ctx, err.Error())
+		}
+
+		return nil
+	}
+
+	return ctx.session
+}
+
 /*
 LoadSession loads the session associated with the session_token cookie into the Context.
 

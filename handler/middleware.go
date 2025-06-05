@@ -28,11 +28,12 @@ func UseMiddleware(ctx *Context, original CustomHandlerFunc, middlewares ...Midd
 func Logger(next CustomHandlerFunc) CustomHandlerFunc {
 	return func(ctx *Context) error {
 		var sb strings.Builder
+		sb.WriteString(" - ")
 		for name, headers := range ctx.R.Header {
 			sb.WriteString(fmt.Sprintf("[%s: %q] ", name, strings.Join(headers, ", ")))
 		}
 
-		msg := fmt.Sprintf("%s %s from %s - %s", ctx.R.Method, ctx.R.RequestURI, ctx.R.RemoteAddr, sb.String())
+		msg := fmt.Sprintf("%s %s from %s%s", ctx.R.Method, ctx.R.RequestURI, ctx.R.RemoteAddr, sb.String())
 		ctx.Log.DebugContext(ctx, msg)
 
 		return next(ctx)
@@ -42,8 +43,10 @@ func Logger(next CustomHandlerFunc) CustomHandlerFunc {
 func SessionLoader(next CustomHandlerFunc) CustomHandlerFunc {
 	return func(ctx *Context) error {
 		_, err := ctx.LoadSession()
-		if errors.Is(err, ErrShouldReauth) {
-			ctx.DeleteCookie(SessionTokenCookie)
+		if err != nil && !errors.Is(err, ErrNotLoggedIn) {
+			if errors.Is(err, ErrShouldReauth) {
+				ctx.DeleteCookie(SessionTokenCookie)
+			}
 
 			return err
 		}

@@ -3,11 +3,11 @@ package routes
 import (
 	"errors"
 	"net/http"
-
-	"github.com/google/uuid"
 	"yapp/ent"
 	"yapp/handler"
 	"yapp/handler/component"
+
+	"github.com/google/uuid"
 )
 
 var (
@@ -42,19 +42,14 @@ func ViewPost(ctx *handler.Context) error {
 		PostedWhen:        p.Creation,
 	}
 
-	_, err = ctx.LoadSession()
-	if err == nil {
-		user, err := ctx.User()
-		if err != nil {
-			return err
-		}
-		props.Navbar = component.NavbarProps{
-			LoggedIn:    true,
-			Username:    user.Username,
-			DisplayName: user.DisplayName,
-		}
-	} else if !errors.Is(err, handler.ErrShouldReauth) && !errors.Is(err, handler.ErrNotLoggedIn) {
+	user, err := ctx.User()
+	if err != nil {
 		return err
+	}
+	props.Navbar = component.NavbarProps{
+		LoggedIn:    true,
+		Username:    user.Username,
+		DisplayName: user.DisplayName,
 	}
 
 	c := component.PostPage(props)
@@ -104,10 +99,6 @@ func ViewPostList(ctx *handler.Context) error {
 
 func PostPost(ctx *handler.Context) error {
 	content := ctx.R.FormValue("content")
-	_, err := ctx.LoadSession()
-	if err != nil {
-		return err
-	}
 
 	author, err := ctx.User()
 	if err != nil {

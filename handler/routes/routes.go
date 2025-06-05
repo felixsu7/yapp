@@ -10,15 +10,13 @@ import (
 func New(ctx *handler.Context) *handler.CustomMux {
 	r := handler.NewCustomMux(ctx) //nolint:varnamelen
 
-	r.Use(handler.Logger, handler.SessionLoader)
+	r.Use(handler.Logger)
 
 	r.Handle("GET /{$}", func(ctx *handler.Context) error {
 		http.Redirect(ctx.W, ctx.R, "/home", http.StatusMovedPermanently)
 
 		return nil
 	})
-
-	r.Handle("GET /home", HomePage)
 
 	workDir, err := os.Getwd()
 	if err != nil {
@@ -31,6 +29,9 @@ func New(ctx *handler.Context) *handler.CustomMux {
 	}
 	r.Handle("GET /public/", fileServer)
 
+	r.Use(handler.SessionLoader)
+
+	r.Handle("GET /home", HomePage)
 	r.Handle("GET /register", RegisterPage)
 	r.Handle("GET /login", LoginPage)
 

@@ -1,20 +1,13 @@
 package routes
 
 import (
-	"errors"
-
 	"yapp/handler"
 	"yapp/handler/component"
 )
 
 func HomePage(ctx *handler.Context) error {
-	_, err := ctx.LoadSession()
-	if err != nil {
-		if errors.Is(err, handler.ErrNotLoggedIn) || errors.Is(err, handler.ErrShouldReauth) {
-			return component.HomePage(component.HomePageProps{}).Render(ctx.W)
-		}
-
-		return err
+	if !ctx.LoggedIn() {
+		return component.HomePage(component.HomePageProps{}).Render(ctx.W)
 	}
 
 	user, err := ctx.User()
