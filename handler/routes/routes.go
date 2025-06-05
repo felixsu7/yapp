@@ -10,7 +10,17 @@ import (
 func New(ctx *handler.Context) *handler.CustomMux {
 	r := handler.NewCustomMux(ctx) //nolint:varnamelen
 
-	r.Use(handler.Logger)
+	r.Use(handler.RequestLogger)
+	r.Use(handler.ResponseLogger)
+
+	// Catch-all 404 handler
+	r.Handle("/", func(ctx *handler.Context) error {
+		if ctx.R.URL.Path != "/" {
+			return handler.ErrNotFound
+		}
+
+		return nil
+	})
 
 	r.Handle("GET /{$}", func(ctx *handler.Context) error {
 		http.Redirect(ctx.W, ctx.R, "/home", http.StatusMovedPermanently)

@@ -7,6 +7,8 @@ import (
 	"time"
 	"yapp/ent"
 	"yapp/storage"
+
+	"github.com/google/uuid"
 )
 
 const SessionTokenCookie = "session_token"
@@ -22,31 +24,30 @@ var (
 // Implements the context.Context interface by forwarding the calls to the inner http.Request.Context().
 // If W and R is nil, the context is not in the scope of a request.
 type Context struct {
-	S   *storage.Storage
-	Log *slog.Logger
+	S *storage.Storage
 
 	W http.ResponseWriter
 	R *http.Request
 
-	session *ent.Session
-	user    *ent.User
+	RequestID uuid.UUID
+	session   *ent.Session
+	user      *ent.User
 }
 
 // NewContext returns a new Context with only persistent structs, use Context.Populate() for request-scoped contexts.
-func NewContext(s *storage.Storage, l *slog.Logger) *Context {
+func NewContext(s *storage.Storage) *Context {
 	return &Context{
-		S:   s,
-		Log: l,
+		S: s,
 	}
 }
 
 // Returns a request-scoped copy of Context, handlers does not need to do this as CustomHandler.ServeHTTP already does it.
 func (ctx *Context) Populate(w http.ResponseWriter, r *http.Request) *Context {
 	return &Context{
-		W:   w,
-		R:   r,
-		S:   ctx.S,
-		Log: ctx.Log,
+		W:         w,
+		R:         r,
+		S:         ctx.S,
+		RequestID: uuid.Must(uuid.NewV7()),
 	}
 }
 
@@ -90,7 +91,7 @@ func (ctx *Context) LoggedIn() bool {
 	if ctx.session.ExpiresAt.Before(time.Now()) { // Expired
 		err := ctx.S.RevokeSession(ctx, ctx.session, false)
 		if err != nil {
-			ctx.Log.ErrorContext(ctx, err.Error())
+			slog.ErrorContext(ctx, err.Error())
 		}
 
 		return false
@@ -107,7 +108,7 @@ func (ctx *Context) Session() *ent.Session {
 	if ctx.session.ExpiresAt.Before(time.Now()) {
 		err := ctx.S.RevokeSession(ctx, ctx.session, false)
 		if err != nil {
-			ctx.Log.ErrorContext(ctx, err.Error())
+			slog.ErrorContext(ctx, err.Error())
 		}
 
 		return nil

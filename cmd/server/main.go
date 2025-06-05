@@ -34,7 +34,7 @@ func main() {
 	storage, err := storage.New(config)
 	must(err)
 
-	ctx := handler.NewContext(storage, logger)
+	ctx := handler.NewContext(storage)
 
 	router := routes.New(ctx)
 

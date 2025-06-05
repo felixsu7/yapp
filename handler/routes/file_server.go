@@ -3,10 +3,10 @@ package routes
 import (
 	"errors"
 	"io/fs"
+	"log/slog"
 	"net/http"
 	"os"
 	"path/filepath"
-
 	"yapp/handler"
 )
 
@@ -32,7 +32,7 @@ func FileServer(dir string) (handler.CustomHandlerFunc, error) {
 
 		defer func() {
 			if err := asset.Close(); err != nil {
-				ctx.Log.ErrorContext(ctx, err.Error())
+				slog.ErrorContext(ctx, err.Error())
 			}
 		}()
 

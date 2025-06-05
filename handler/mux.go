@@ -1,8 +1,11 @@
 package handler
 
 import (
+	"errors"
 	"net/http"
 )
+
+var ErrNotFound = errors.New("not found")
 
 type CustomMux struct {
 	wrapping           *http.ServeMux
