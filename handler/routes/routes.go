@@ -22,6 +22,12 @@ func New(ctx *handler.Context) *handler.CustomMux {
 		return nil
 	})
 
+	r.Handle("/favicon.ico", func(ctx *handler.Context) error {
+		ctx.W.WriteHeader(http.StatusNoContent)
+
+		return nil
+	})
+
 	r.Handle("GET /{$}", func(ctx *handler.Context) error {
 		http.Redirect(ctx.W, ctx.R, "/home", http.StatusMovedPermanently)
 
@@ -49,7 +55,7 @@ func New(ctx *handler.Context) *handler.CustomMux {
 	r.Handle("POST /login", LoginSubmit)
 	r.Handle("POST /logout", Logout)
 
-	r.Handle("GET /post/{uuid}", ViewPost)
+	r.Handle("GET /post/{id}", ViewPost)
 	r.Handle("GET /makepost", ViewMakePost)
 	r.Handle("GET /postlist", ViewPostList)
 	r.Handle("POST /post", PostPost)

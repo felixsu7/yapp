@@ -4,7 +4,7 @@ ReadHeaderTimeout = "5s"
 
 [Database]
 Driver = "sqlite3"
-Source = "file:yapp.sqlite?cache=shared&_fk=1"
+Source = "file:test.db?cache=shared&_fk=1"
 
 [Logger]
 Level = "debug"

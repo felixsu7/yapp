@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 	"time"
-	"yapp/ent"
+	"yapp/models"
 	"yapp/store"
 
 	"github.com/google/uuid"
@@ -30,8 +30,8 @@ type Context struct {
 	R *http.Request
 
 	RequestID uuid.UUID
-	session   *ent.Session
-	user      *ent.User
+	session   *models.Session
+	user      *models.User
 }
 
 // NewContext returns a new Context with only persistent structs, use Context.Populate() for request-scoped contexts.
@@ -101,7 +101,7 @@ func (ctx *Context) LoggedIn() bool {
 }
 
 // Session returns the current loaded session or nil if it isn't loaded or it is expired.
-func (ctx *Context) Session() *ent.Session {
+func (ctx *Context) Session() *models.Session {
 	if ctx.session == nil {
 		return nil
 	}
@@ -123,7 +123,7 @@ LoadSession loads the session associated with the session_token cookie into the 
 Returns ErrNotLoggedIn if there is no session token in the request.
 Returns ErrShouldReauth if there is a session token in the request, but it can not be used; wraps ErrSessionNotExist or ErrSessionExpired.
 */
-func (ctx *Context) LoadSession() (*ent.Session, error) {
+func (ctx *Context) LoadSession() (*models.Session, error) {
 	sessionToken := ctx.Cookie(SessionTokenCookie)
 	if sessionToken == "" {
 		return nil, ErrNotLoggedIn
@@ -143,7 +143,7 @@ func (ctx *Context) LoadSession() (*ent.Session, error) {
 }
 
 // SetSession sets the session into the Request/Client, callers need to be careful as this does not check for invalid or expired sessions.
-func (ctx *Context) SetSession(session *ent.Session) {
+func (ctx *Context) SetSession(session *models.Session) {
 	ctx.SetCookie(SessionTokenCookie, session.Token, session.ExpiresAt)
 	ctx.session = session
 	ctx.user = nil
@@ -151,7 +151,7 @@ func (ctx *Context) SetSession(session *ent.Session) {
 
 // Same as SetSession, but also sets the user to avoid excessive database operations.
 // Throws ErrSessionOwnerMismatch if the session owner and user does not match.
-func (ctx *Context) SetSessionAndUser(session *ent.Session, user *ent.User) error {
+func (ctx *Context) SetSessionAndUser(session *models.Session, user *models.User) error {
 	if session.OwnerID != user.ID {
 		return ErrSessionOwnerMismatch
 	}
@@ -165,7 +165,7 @@ func (ctx *Context) SetSessionAndUser(session *ent.Session, user *ent.User) erro
 
 // User returns the user associated with the session.
 // Throws ErrSessionNotLoaded if there is no session loaded in the Context.
-func (ctx *Context) User() (*ent.User, error) {
+func (ctx *Context) User() (*models.User, error) {
 	if ctx.session == nil {
 		return nil, ErrSessionNotLoaded
 	}

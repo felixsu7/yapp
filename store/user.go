@@ -2,12 +2,11 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"net/mail"
 	"time"
-	"yapp/ent"
-	"yapp/ent/session"
-	"yapp/ent/user"
+	"yapp/models"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -43,12 +42,12 @@ func (s *Store) RegisterUser(
 	ctx context.Context,
 	username, email, displayName string,
 	plaintextPassword []byte,
-) (*ent.User, error) {
+) (*models.User, error) {
 	if username == "" && len(plaintextPassword) == 0 {
 		return nil, ErrFieldNotFilled
 	}
 
-	existingUsername, err := s.ORM.User.Query().Where(user.Username(username)).Exist(ctx)
+	existingUsername, err := models.Users.Query(models.SelectWhere.Users.Username.EQ(username)).Exists(ctx, s)
 	if err != nil {
 		return nil, err
 	}
@@ -67,7 +66,7 @@ func (s *Store) RegisterUser(
 	}
 
 	if email != "" && !s.Config.Emails.AllowMultipleUsersOnOneEmail {
-		existingEmail, err := s.ORM.User.Query().Where(user.Email(email)).Exist(ctx)
+		existingEmail, err := models.Users.Query(models.SelectWhere.Users.Email.EQ(email)).Exists(ctx, s)
 		if err != nil {
 			return nil, err
 		}
@@ -90,18 +89,22 @@ func (s *Store) RegisterUser(
 		return nil, ErrPasswordTooLong
 	}
 
-	userCreator := s.ORM.User.Create().
-		SetUsername(username).
-		SetEmail(email).
-		SetDisplayName(displayName)
-
 	passwordHash, err := bcrypt.GenerateFromPassword(plaintextPassword, bcrypt.DefaultCost)
 	if err != nil {
 		return nil, err
 	}
-	userCreator.SetPasswordHash(passwordHash)
 
-	return userCreator.Save(ctx)
+	now := time.Now()
+	user, err := models.Users.Insert(&models.UserSetter{
+		Username:     &username,
+		Email:        &email,
+		PasswordHash: &passwordHash,
+		DisplayName:  &sql.Null[string]{V: displayName, Valid: true},
+		CreatedAt:    &now,
+		LastSeen:     &now,
+	}).One(ctx, s)
+
+	return user, err
 }
 
 /*
@@ -115,19 +118,18 @@ func (s *Store) LoginUser(
 	ctx context.Context,
 	username string,
 	plaintextPassword []byte,
-) (*ent.User, error) {
+) (*models.User, error) {
 	if username == "" || len(plaintextPassword) == 0 {
 		return nil, ErrFieldNotFilled
 	}
-	user, err := s.ORM.User.Query().Where(user.Username(username)).Only(ctx)
+	user, err := models.Users.Query(models.SelectWhere.Users.Username.EQ(username)).One(ctx, s)
 	if err != nil {
-		if ent.IsNotFound(err) {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrUserNotExist
 		}
 
 		return nil, err
 	}
-
 	err = bcrypt.CompareHashAndPassword(user.PasswordHash, plaintextPassword)
 	if err != nil {
 		if errors.Is(err, bcrypt.ErrMismatchedHashAndPassword) {
@@ -147,27 +149,19 @@ Returns ErrSessionInvalid if token is empty.
 Returns ErrSessionNotExist if there is no session associated with the token.
 Returns ErrSessionExpired if the associated session has been expired.
 */
-func (s *Store) UserBySession(ctx context.Context, token string) (*ent.User, error) {
+func (s *Store) UserBySession(ctx context.Context, token string) (*models.User, error) {
 	if token == "" {
 		return nil, ErrSessionInvalid
 	}
-	session, err := s.ORM.Session.Query().Where(session.Token(token)).WithUser().Only(ctx)
+
+	user, err := models.Users.Query(models.SelectWhere.Users.CurrentSession.EQ(token)).One(ctx, s)
 	if err != nil {
-		if ent.IsNotFound(err) {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrSessionNotExist
 		}
 
 		return nil, err
 	}
 
-	if session.ExpiresAt.Before(time.Now()) {
-		err := s.RevokeSession(ctx, session, false)
-		if err != nil {
-			return nil, err
-		}
-
-		return nil, ErrSessionExpired
-	}
-
-	return session.Edges.UserOrErr()
+	return user, nil
 }

@@ -1,13 +1,14 @@
 package routes
 
 import (
+	"database/sql"
 	"errors"
 	"net/http"
-	"yapp/ent"
+	"strconv"
+	"time"
 	"yapp/handler"
 	"yapp/handler/ui"
-
-	"github.com/google/uuid"
+	"yapp/models"
 )
 
 var (
@@ -16,28 +17,28 @@ var (
 )
 
 func ViewPost(ctx *handler.Context) error {
-	uuid, err := uuid.Parse(ctx.R.PathValue("uuid"))
+	id, err := strconv.ParseInt(ctx.R.PathValue("id"), 10, 32)
 	if err != nil {
 		return ErrMalformedPostID
 	}
 
-	p, err := ctx.S.ORM.Post.Get(ctx, uuid)
+	p, err := models.FindPost(ctx, ctx.S, int32(id))
 	if err != nil {
-		if !ent.IsNotFound(err) {
-			return err
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrPostNotFound
 		}
 
-		return ErrPostNotFound
+		return err
 	}
 
-	author, err := p.QueryAuthor().Only(ctx)
+	author, err := models.FindUser(ctx, ctx.S, p.Author)
 	if err != nil {
 		return err
 	}
 
 	props := ui.PostProps{
 		Content:           string(p.Content),
-		AuthorDisplayName: author.DisplayName,
+		AuthorDisplayName: author.DisplayName.V,
 		AuthorUsername:    author.Username,
 		PostedWhen:        p.Creation,
 	}
@@ -49,7 +50,7 @@ func ViewPost(ctx *handler.Context) error {
 	props.Navbar = ui.NavbarProps{
 		LoggedIn:    true,
 		Username:    user.Username,
-		DisplayName: user.DisplayName,
+		DisplayName: user.DisplayName.V,
 	}
 
 	c := ui.PostPage(props)
@@ -67,7 +68,7 @@ func ViewMakePost(ctx *handler.Context) error {
 }
 
 func ViewPostList(ctx *handler.Context) error {
-	posts, err := ctx.S.ORM.Post.Query().All(ctx)
+	posts, err := models.Posts.Query().All(ctx, ctx.S)
 	if err != nil {
 		return err
 	}
@@ -75,12 +76,12 @@ func ViewPostList(ctx *handler.Context) error {
 	arguments := make([]ui.PostArgument, len(posts))
 
 	for i, p := range posts {
-		author, err := p.QueryAuthor().Only(ctx)
+		author, err := models.FindUser(ctx, ctx.S, p.Author)
 		if err != nil {
 			return err
 		}
 
-		authorName := author.DisplayName
+		authorName := author.DisplayName.V
 		if authorName == "" {
 			authorName = author.Username
 		}
@@ -88,7 +89,7 @@ func ViewPostList(ctx *handler.Context) error {
 		arguments[i] = ui.PostArgument{
 			AuthorName: authorName,
 			Content:    string(p.Content),
-			Link:       "/post/" + p.ID.String(),
+			Link:       "/post/" + strconv.FormatInt(int64(p.ID), 10),
 		}
 	}
 
@@ -98,22 +99,29 @@ func ViewPostList(ctx *handler.Context) error {
 }
 
 func PostPost(ctx *handler.Context) error {
-	content := ctx.R.FormValue("content")
+	content := []byte(ctx.R.FormValue("content"))
 
 	author, err := ctx.User()
 	if err != nil {
 		return err
 	}
 
-	p, err := ctx.S.ORM.Post.Create().
-		SetContent([]byte(content)).
-		SetAuthor(author).
-		Save(ctx)
+	now := time.Now()
+	var visibility int32
+
+	p, err := models.Posts.Insert(&models.PostSetter{
+		Content:    &content,
+		Creation:   &now,
+		Author:     &author.ID,
+		Visibility: &visibility,
+	}).One(ctx, ctx.S)
 	if err != nil {
 		return err
 	}
 
-	http.Redirect(ctx.W, ctx.R, "/post/"+p.ID.String(), http.StatusMovedPermanently)
+	postID := strconv.FormatInt(int64(p.ID), 10)
+
+	http.Redirect(ctx.W, ctx.R, "/post/"+postID, http.StatusMovedPermanently)
 
 	return nil
 }

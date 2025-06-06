@@ -2,12 +2,10 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"time"
-	"yapp/ent"
-	"yapp/ent/session"
-
-	"github.com/google/uuid"
+	"yapp/models"
 )
 
 var (
@@ -22,26 +20,40 @@ NewSession creates a new session associated with user.
 
 Returns ErrSessionExist if the user already has a session.
 */
-func (s *Store) NewSession(ctx context.Context, user *ent.User) (*ent.Session, error) {
-	existing, err := s.ORM.Session.Query().Where(session.OwnerID(user.ID)).Exist(ctx)
+func (s *Store) NewSession(ctx context.Context, user *models.User) (*models.Session, error) {
+	exists, err := models.SessionExists(ctx, s, user.CurrentSession.V)
 	if err != nil {
 		return nil, err
 	}
-	if existing {
+	if exists {
+		// existing, err := models.SessionExists(ctx, s, user.CurrentSession.V)
+		// if err != nil {
+		// 	return nil, err
+		// }
+		// if existing {
 		return nil, ErrSessionExist
+		// }
 	}
 
-	createdAt := time.Now()
-	expiresAt := createdAt.Add(s.Config.Sessions.ExpirationDuration)
+	issuedAt := time.Now()
+	expiresAt := issuedAt.Add(s.Config.Sessions.ExpirationDuration)
+	token := newToken()
+	identifiers := make([]byte, 0)
 
-	session, err := s.ORM.Session.Create().
-		SetUser(user).
-		SetOwnerID(user.ID).
-		SetCreatedAt(createdAt).
-		SetExpiresAt(expiresAt).
-		SetToken(newToken()).
-		Save(ctx)
+	session, err := models.Sessions.Insert(&models.SessionSetter{
+		Token:       &token,
+		OwnerID:     &user.ID,
+		IssuedAt:    &issuedAt,
+		ExpiresAt:   &expiresAt,
+		Identifiers: &identifiers,
+	}).One(ctx, s)
 	if err != nil {
+		return nil, err
+	}
+
+	if err := user.Update(ctx, s, &models.UserSetter{
+		CurrentSession: &sql.Null[string]{V: session.Token, Valid: true},
+	}); err != nil {
 		return nil, err
 	}
 
@@ -51,14 +63,14 @@ func (s *Store) NewSession(ctx context.Context, user *ent.User) (*ent.Session, e
 /*
 EnsureSession will ensure to return a session for user unless there is an unexpected error.
 */
-func (s *Store) EnsureSession(ctx context.Context, user *ent.User) (*ent.Session, error) {
-	session, err := s.SessionByUser(ctx, user.ID)
+func (s *Store) EnsureSession(ctx context.Context, user *models.User) (*models.Session, error) {
+	session, err := models.FindSession(ctx, s, user.CurrentSession.V)
 	if err != nil {
-		if !errors.Is(err, ErrSessionNotExist) {
-			return nil, err
+		if errors.Is(err, sql.ErrNoRows) {
+			return s.NewSession(ctx, user)
 		}
 
-		return s.NewSession(ctx, user)
+		return nil, err
 	}
 
 	if session.ExpiresAt.Before(time.Now()) {
@@ -79,23 +91,14 @@ SessionByToken returns the session associated with token, unless it has been exp
 Returns ErrSessionNotExist if there is no session associated with token.
 Returns ErrSessionExpired if the associated session has been expired.
 */
-func (s *Store) SessionByToken(ctx context.Context, token string) (*ent.Session, error) {
-	session, err := s.ORM.Session.Query().Where(session.Token(token)).Only(ctx)
+func (s *Store) SessionByToken(ctx context.Context, token string) (*models.Session, error) {
+	session, err := models.FindSession(ctx, s, token)
 	if err != nil {
-		if ent.IsNotFound(err) {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrSessionNotExist
 		}
 
 		return nil, err
-	}
-
-	if session.ExpiresAt.Before(time.Now()) {
-		err := s.RevokeSession(ctx, session, false)
-		if err != nil {
-			return nil, err
-		}
-
-		return nil, ErrSessionExpired
 	}
 
 	return session, nil
@@ -108,23 +111,14 @@ Returns ErrSessionNotExist if there is no session associated with token.
 Returns ErrSessionExpired if the associated session has been expired.
 */
 
-func (s *Store) SessionByUser(ctx context.Context, user uuid.UUID) (*ent.Session, error) {
-	session, err := s.ORM.Session.Query().Where(session.OwnerID(user)).Only(ctx)
+func (s *Store) SessionByUser(ctx context.Context, user int32) (*models.Session, error) {
+	session, err := models.Sessions.Query(models.SelectWhere.Sessions.OwnerID.EQ(user)).One(ctx, s)
 	if err != nil {
-		if ent.IsNotFound(err) {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrSessionNotExist
 		}
 
 		return nil, err
-	}
-
-	if session.ExpiresAt.Before(time.Now()) {
-		err := s.RevokeSession(ctx, session, false)
-		if err != nil {
-			return nil, err
-		}
-
-		return nil, ErrSessionExpired
 	}
 
 	return session, nil
@@ -135,12 +129,23 @@ RevokeSession only revokes session if hasn't expired yet, but if force is true, 
 
 Returns ErrSessionNotExpired if force is false and session hasn't expired yet.
 */
-func (s *Store) RevokeSession(ctx context.Context, session *ent.Session, force bool) error {
+func (s *Store) RevokeSession(ctx context.Context, session *models.Session, force bool) error {
 	if !force && session.ExpiresAt.After(time.Now()) {
 		return ErrSessionNotExpired
 	}
 
-	err := s.ORM.Session.DeleteOne(session).Exec(ctx)
+	if err := session.LoadOwnerUser(ctx, s); err != nil {
+		return err
+	}
+
+	err := session.Delete(ctx, s)
+	if err != nil {
+		return err
+	}
+
+	err = session.R.OwnerUser.Update(ctx, s, &models.UserSetter{
+		CurrentSession: &sql.Null[string]{Valid: true},
+	})
 	if err != nil {
 		return err
 	}

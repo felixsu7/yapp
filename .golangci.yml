@@ -108,5 +108,5 @@ linters:
         - sb strings.Builder
   exclusions:
     rules:
-      - path: "ent/*"
+      - path: "models/*"
         linters: all

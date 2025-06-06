@@ -2,35 +2,48 @@ package store
 
 import (
 	"context"
-	"yapp/ent"
+	"database/sql"
+
+	"github.com/stephenafamo/bob"
+	"github.com/stephenafamo/scan"
 )
 
 // Store holds persistent structs across requests as well as some wrapper functions around database operations that are not associated with any request.
 type Store struct {
-	ORM    *ent.Client
+	DB     bob.DB
 	Config *Config
 }
 
-func New(cfg *Config) (*Store, error) {
-	client, err := ent.Open(cfg.Database.Driver, cfg.Database.Source)
+func New(config *Config) (*Store, error) {
+	database, err := bob.Open(config.Database.Driver, config.Database.Source)
 	if err != nil {
 		return nil, err
 	}
 
-	if err := client.Schema.Create(context.Background()); err != nil {
+	if err := database.Ping(); err != nil {
 		return nil, err
 	}
 
 	return &Store{
-		ORM:    client,
-		Config: cfg,
+		DB:     database,
+		Config: config,
 	}, nil
 }
 
 func (s *Store) Close() error {
-	if err := s.ORM.Close(); err != nil {
+	if err := s.DB.Close(); err != nil {
 		return err
 	}
 
 	return nil
+}
+
+// Redirects calls to s.DB.QueryContext.
+func (s *Store) QueryContext(ctx context.Context, query string, args ...any) (scan.Rows, error) { //nolint:ireturn
+	return s.DB.QueryContext(ctx, query, args...)
+}
+
+// Redirects calls to s.DB.ExecContext.
+func (s *Store) ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error) {
+	return s.DB.ExecContext(ctx, query, args...)
 }

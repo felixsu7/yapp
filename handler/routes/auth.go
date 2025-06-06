@@ -40,10 +40,12 @@ func Logout(ctx *handler.Context) error {
 		}
 	}
 
-	ctx.W.Header().Set("HX-Redirect", "/home")
-	_, err := ctx.W.Write(nil)
+	ctx.W.Header().Set("Hx-Redirect", "/home")
+	if _, err := ctx.W.Write(nil); err != nil {
+		return err
+	}
 
-	return err
+	return nil
 }
 
 func LoginSubmit(ctx *handler.Context) error {

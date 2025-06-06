@@ -20,7 +20,7 @@ func HomePage(ctx *handler.Context) error {
 		Username:        user.Username,
 		EmailAddress:    user.Email,
 		RegisteredSince: user.CreatedAt,
-		DisplayName:     user.DisplayName,
+		DisplayName:     user.DisplayName.V,
 	}
 
 	page := ui.HomePage(props)
