@@ -40,7 +40,7 @@ func Logout(ctx *handler.Context) error {
 		}
 	}
 
-	ctx.W.Header().Set("Hx-Redirect", "/home")
+	ctx.W.Header().Set("Hx-Redirect", ctx.R.Header.Get("Hx-Current-Url"))
 	if _, err := ctx.W.Write(nil); err != nil {
 		return err
 	}

@@ -1,3 +1,4 @@
+// Package routes provides the routes for the application, as well as a single New function returning a custom router with all of routes and middlewares registered.
 package routes
 
 import (
@@ -7,8 +8,8 @@ import (
 	"yapp/handler"
 )
 
-func New(ctx *handler.Context) *handler.CustomMux {
-	r := handler.NewCustomMux(ctx) //nolint:varnamelen
+func New(ctx *handler.Context) *handler.CustomRouter {
+	r := handler.NewCustomRouter(ctx) //nolint:varnamelen
 
 	r.Use(handler.RequestLogger)
 	r.Use(handler.ResponseLogger)

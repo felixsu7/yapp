@@ -1,3 +1,4 @@
+// Package ui provides UI components and layouts using Gomponents.
 package ui
 
 import (

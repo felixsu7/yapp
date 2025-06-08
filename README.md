@@ -3,7 +3,7 @@
 yapp is a clone of an unspecific social media, that's it.
 
 - Built with HTMX and Alpine.js on the frontend.
-- Ent as the ORM.
+- Bob as the "ORM".
 - Gomponents as the templating engine.
 - The standard net/http (albeit i built custom handlers on the top of it) as the "web framework".
 

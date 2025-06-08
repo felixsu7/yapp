@@ -43,16 +43,18 @@ func ViewPost(ctx *handler.Context) error {
 		PostedWhen:        p.Creation,
 	}
 
-	user, err := ctx.User()
-	if err != nil {
-		return err
-	}
-	props.Navbar = ui.NavbarProps{
-		LoggedIn:    true,
-		Username:    user.Username,
-		DisplayName: user.DisplayName.V,
-	}
+	if ctx.LoggedIn() {
+		user, err := ctx.User()
+		if err != nil {
+			return err
+		}
+		props.Navbar = ui.NavbarProps{
+			LoggedIn:    true,
+			Username:    user.Username,
+			DisplayName: user.DisplayName.V,
+		}
 
+	}
 	c := ui.PostPage(props)
 	if err := c.Render(ctx.W); err != nil {
 		return err
@@ -62,6 +64,9 @@ func ViewPost(ctx *handler.Context) error {
 }
 
 func ViewMakePost(ctx *handler.Context) error {
+	if !ctx.LoggedIn() {
+		return handler.ErrNotLoggedIn
+	}
 	c := ui.MakePostPage()
 
 	return c.Render(ctx.W)

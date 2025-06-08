@@ -1,3 +1,4 @@
+// Package store provides a store which provides methods to interface with the database and the configuration.
 package store
 
 import (
