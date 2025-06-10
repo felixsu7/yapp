@@ -2,17 +2,23 @@ package tests
 
 import (
 	"math"
+	"net/http"
 	"strconv"
 	"testing"
 
 	_ "github.com/mattn/go-sqlite3"
 )
 
+type simpleURLTest struct {
+	name string
+	page string
+}
+
 // TestCleanSlate tests against a new application, database has been migrated yet no data, and client has no cookies or any data.
 func TestCleanSlate(t *testing.T) {
-	t.Parallel()
 	router := helperNewRouter(t)
-	helperPageComparer := helperPageComparerMaker(helperSnapMaker("clean_slate"), router)
+	snapshotHTML := helperSnapshotMaker(helperSnapConfig("clean_slate"))
+	get := helperRequesterMaker(t, router, http.MethodGet, nil)
 
 	maxPostID := strconv.FormatInt(int64(math.MaxInt32)+1, 10)
 
@@ -44,8 +50,10 @@ func TestCleanSlate(t *testing.T) {
 		{"valid but nonexistent post", "/post/123"},
 	}
 
-	//nolint:paralleltest
 	for _, test := range tests {
-		t.Run(test.name, helperPageComparer(test.page))
+		t.Run(test.name, func(t *testing.T) {
+			res, req := get(test.page, nil, nil)
+			snapshotHTML(t, res, req)
+		})
 	}
 }

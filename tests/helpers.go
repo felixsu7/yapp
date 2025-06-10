@@ -1,11 +1,13 @@
 package tests
 
 import (
-	"fmt"
-	"io"
+	"bytes"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
+	"slices"
 	"strconv"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -17,11 +19,50 @@ import (
 	"github.com/yosssi/gohtml"
 )
 
-var dbCounter = atomic.Int64{} //nolint:gochecknoglobals
+//nolint:gochecknoglobals
+var (
+	dbCounter       = atomic.Int64{}
+	testExpiresTime = time.UnixMilli(1562458592000) //nolint:mnd
 
-type simpleURLTest struct {
-	name string
-	page string
+	datetimeRegex = regexp.MustCompile(`[0-9]+-[0-9]+-[0-9]+ [0-9]+:[0-9]+:[0-9]+`) // Silly, but it works, at least for now.
+)
+
+func helperSnapshotMaker(snap *snaps.Config) func(t *testing.T, res *httptest.ResponseRecorder, req *http.Request) {
+	return func(t *testing.T, res *httptest.ResponseRecorder, req *http.Request) {
+		t.Helper()
+
+		requestString := req.Method + " " + req.URL.String()
+		formattedRes := helperCleanBody(res.Body.Bytes())
+
+		cleanedReqHeaders := helperCleanHeaders(req.Header)
+		cleanedResHeaders := helperCleanHeaders(res.Header())
+
+		snap.MatchSnapshot(t, requestString, cleanedReqHeaders, res.Result().Status, cleanedResHeaders, string(formattedRes))
+	}
+}
+
+func helperRequesterMaker(t *testing.T, handler http.Handler, method string, cookies []*http.Cookie) func(url string, headers http.Header, body []byte) (*httptest.ResponseRecorder, *http.Request) {
+	t.Helper()
+
+	return func(url string, headers http.Header, body []byte) (*httptest.ResponseRecorder, *http.Request) {
+		t.Helper()
+
+		bodyReader := bytes.NewBuffer(body)
+
+		res := httptest.NewRecorder()
+		req := httptest.NewRequest(method, "http://example.com"+url, bodyReader)
+
+		for key := range headers {
+			req.Header.Add(key, headers.Get(key))
+		}
+		for _, cookie := range cookies {
+			req.AddCookie(cookie)
+		}
+
+		handler.ServeHTTP(res, req)
+
+		return res, req
+	}
 }
 
 func helperNewRouter(t *testing.T) http.Handler {
@@ -41,55 +82,66 @@ func helperNewRouter(t *testing.T) http.Handler {
 	return router
 }
 
-func helperSnapperMaker(snap *snaps.Config) func(t *testing.T, res *httptest.ResponseRecorder, req *http.Request) {
-	return func(t *testing.T, res *httptest.ResponseRecorder, req *http.Request) {
-		t.Helper()
-
-		requestString := fmt.Sprintf("%s %s", req.Method, req.URL.String())
-		formatted := gohtml.FormatBytes(res.Body.Bytes())
-
-		snap.MatchSnapshot(t, requestString, res.Result().Status, res.Header(), string(formatted))
+func helperCleanHeaders(headers http.Header) http.Header {
+	cloned := make(http.Header)
+	for key, value := range headers {
+		clonedValue := slices.Clone(value)
+		cloned[key] = clonedValue
 	}
-}
 
-func helperRequesterMaker(t *testing.T, handler http.Handler, method string) func(string, io.Reader) (*httptest.ResponseRecorder, *http.Request) {
-	t.Helper()
-
-	return func(url string, body io.Reader) (*httptest.ResponseRecorder, *http.Request) {
-		t.Helper()
-		res := httptest.NewRecorder()
-		req := httptest.NewRequest(method, "http://example.com"+url, body)
-		handler.ServeHTTP(res, req)
-
-		return res, req
-	}
-}
-
-func helperPageComparerMaker(snapper *snaps.Config, router http.Handler) func(string) func(*testing.T) {
-	snapshotHTML := helperSnapperMaker(snapper)
-
-	return func(url string) func(t *testing.T) {
-		return func(t *testing.T) {
-			t.Helper()
-			if router == nil {
-				router = helperNewRouter(t)
+	for idx, value := range cloned.Values("Set-Cookie") {
+		if value != "" {
+			setCookie, err := http.ParseSetCookie(value)
+			if err != nil {
+				panic(err)
 			}
-			res := httptest.NewRecorder()
-			req := httptest.NewRequest(http.MethodGet, "http://example.com"+url, nil)
-
-			router.ServeHTTP(res, req)
-
-			snapshotHTML(t, res, req)
+			cloned["Set-Cookie"][idx] = helperCleanCookie(setCookie).String()
 		}
 	}
+
+	if value := cloned.Get("Cookie"); value != "" {
+		cookies, err := http.ParseCookie(value)
+		if err != nil {
+			panic(err)
+		}
+
+		cleanedCookies := make([]string, len(cookies))
+
+		for idx, cookie := range cookies {
+			cleanedCookies[idx] = helperCleanCookie(cookie).String()
+		}
+
+		cloned.Set("Cookie", strings.Join(cleanedCookies, "; "))
+	}
+
+	return cloned
 }
 
-func helperSnapMaker(name string) *snaps.Config {
-	return snaps.WithConfig(snaps.Filename(name), snaps.Ext(".html"), snaps.Dir("./testdata"))
+func helperCleanBody(body []byte) []byte {
+	body = datetimeRegex.ReplaceAll(body, []byte("TEST-DA-TE TI:ME:00"))
+	body = gohtml.FormatBytes(body)
+
+	return body
+}
+
+func helperCleanCookie(cookie *http.Cookie) *http.Cookie {
+	if cookie.Name == "session_token" && cookie.Value != "" {
+		cookie.Value = "random_token"
+	}
+
+	if !cookie.Expires.Equal(time.UnixMilli(0)) {
+		cookie.Expires = testExpiresTime
+	}
+
+	return cookie
+}
+
+func helperSnapConfig(name string) *snaps.Config {
+	return snaps.WithConfig(snaps.Filename(name), snaps.Ext(".html"), snaps.Dir("./data"))
 }
 
 func helperConfig() *store.Config {
-	dbCounter.Add(1)
+	newCounter := dbCounter.Add(1)
 	//nolint:mnd
 	return &store.Config{
 		Server: struct {
@@ -102,7 +154,7 @@ func helperConfig() *store.Config {
 			Source string "env-required:\"true\" env:\"YAPP_DBSOURCE\""
 		}{
 			Driver: "sqlite3",
-			Source: "file:test" + strconv.FormatInt(dbCounter.Load(), 10) + ".db?mode=memory&cache=shared&_fk=1",
+			Source: "file:test" + strconv.FormatInt(newCounter, 10) + ".db?mode=memory&cache=shared&_fk=1",
 		},
 		Logger: struct {
 			Level string "env-default:\"info\""

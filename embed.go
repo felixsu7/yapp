@@ -3,7 +3,7 @@ package yapp
 import (
 	"embed"
 
-	"github.com/rubenv/sql-migrate"
+	migrate "github.com/rubenv/sql-migrate"
 )
 
 //go:embed migrations/*

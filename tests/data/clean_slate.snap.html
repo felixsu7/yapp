@@ -1,6 +1,8 @@
 
 [TestCleanSlate/index - 1]
 GET http://example.com
+http.Header{
+}
 301 Moved Permanently
 http.Header{
     "Content-Type": {"text/html; charset=utf-8"},
@@ -14,6 +16,8 @@ http.Header{
 
 [TestCleanSlate/index_with_trailing_slash - 1]
 GET http://example.com/
+http.Header{
+}
 301 Moved Permanently
 http.Header{
     "Content-Type": {"text/html; charset=utf-8"},
@@ -27,6 +31,8 @@ http.Header{
 
 [TestCleanSlate/nonexistent_page - 1]
 GET http://example.com/Q7O6CWASVVZS7BVI4YW6GDOK6K
+http.Header{
+}
 500 Internal Server Error
 http.Header{
 }
@@ -93,6 +99,8 @@ http.Header{
 
 [TestCleanSlate/favicon - 1]
 GET http://example.com/favicon.ico
+http.Header{
+}
 301 Moved Permanently
 http.Header{
     "Content-Type": {"text/html; charset=utf-8"},
@@ -106,6 +114,8 @@ http.Header{
 
 [TestCleanSlate/public_dir_with_no_file - 1]
 GET http://example.com/public
+http.Header{
+}
 301 Moved Permanently
 http.Header{
     "Content-Type": {"text/html; charset=utf-8"},
@@ -119,6 +129,8 @@ http.Header{
 
 [TestCleanSlate/public_dir_with_trailing_slash - 1]
 GET http://example.com/public/
+http.Header{
+}
 404 Not Found
 http.Header{
     "Content-Type":           {"text/plain; charset=utf-8"},
@@ -129,6 +141,8 @@ http.Header{
 
 [TestCleanSlate/public_dir_with_nonexistent_file - 1]
 GET http://example.com/public/Q7O6CWASVVZS7
+http.Header{
+}
 404 Not Found
 http.Header{
     "Content-Type":           {"text/plain; charset=utf-8"},
@@ -139,6 +153,8 @@ http.Header{
 
 [TestCleanSlate/public_dir_with_test.txt - 1]
 GET http://example.com/public/test.txt
+http.Header{
+}
 200 OK
 http.Header{
     "Accept-Ranges":  {"bytes"},
@@ -150,6 +166,8 @@ Hello there!
 
 [TestCleanSlate/home - 1]
 GET http://example.com/home
+http.Header{
+}
 200 OK
 http.Header{
     "Content-Type": {"text/html; charset=utf-8"},
@@ -246,6 +264,8 @@ http.Header{
 
 [TestCleanSlate/register - 1]
 GET http://example.com/register
+http.Header{
+}
 200 OK
 http.Header{
     "Content-Type": {"text/html; charset=utf-8"},
@@ -401,6 +421,8 @@ http.Header{
 
 [TestCleanSlate/login - 1]
 GET http://example.com/login
+http.Header{
+}
 200 OK
 http.Header{
     "Content-Type": {"text/html; charset=utf-8"},
@@ -527,6 +549,8 @@ http.Header{
 
 [TestCleanSlate/makepost - 1]
 GET http://example.com/makepost
+http.Header{
+}
 500 Internal Server Error
 http.Header{
 }
@@ -593,6 +617,8 @@ http.Header{
 
 [TestCleanSlate/postlist - 1]
 GET http://example.com/postlist
+http.Header{
+}
 200 OK
 http.Header{
     "Content-Type": {"text/html; charset=utf-8"},
@@ -627,6 +653,8 @@ http.Header{
 
 [TestCleanSlate/posts_with_no_id - 1]
 GET http://example.com/post
+http.Header{
+}
 500 Internal Server Error
 http.Header{
 }
@@ -693,6 +721,8 @@ http.Header{
 
 [TestCleanSlate/posts_with_trailing_slash - 1]
 GET http://example.com/post/
+http.Header{
+}
 500 Internal Server Error
 http.Header{
 }
@@ -759,6 +789,8 @@ http.Header{
 
 [TestCleanSlate/malformed_post_id - 1]
 GET http://example.com/post/abc123
+http.Header{
+}
 500 Internal Server Error
 http.Header{
 }
@@ -825,6 +857,8 @@ http.Header{
 
 [TestCleanSlate/post_id_greater_than_max_int32 - 1]
 GET http://example.com/post/2147483648
+http.Header{
+}
 500 Internal Server Error
 http.Header{
 }
@@ -891,6 +925,8 @@ http.Header{
 
 [TestCleanSlate/negative_post_id - 1]
 GET http://example.com/post/-123
+http.Header{
+}
 500 Internal Server Error
 http.Header{
 }
@@ -957,6 +993,8 @@ http.Header{
 
 [TestCleanSlate/zero_post_id - 1]
 GET http://example.com/post/0
+http.Header{
+}
 500 Internal Server Error
 http.Header{
 }
@@ -1023,6 +1061,8 @@ http.Header{
 
 [TestCleanSlate/valid_but_nonexistent_post - 1]
 GET http://example.com/post/123
+http.Header{
+}
 500 Internal Server Error
 http.Header{
 }
