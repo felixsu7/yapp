@@ -3,8 +3,7 @@ package routes
 
 import (
 	"net/http"
-	"os"
-	"path/filepath"
+	"yapp"
 	"yapp/handler"
 )
 
@@ -17,14 +16,8 @@ func New(ctx *handler.Context) *handler.CustomRouter {
 	// Catch-all 404 handler
 	r.Handle("/", func(ctx *handler.Context) error {
 		if ctx.R.URL.Path != "/" {
-			return handler.ErrNotFound
+			http.NotFound(ctx.W, ctx.R)
 		}
-
-		return nil
-	})
-
-	r.Handle("/favicon.ico", func(ctx *handler.Context) error {
-		http.Redirect(ctx.W, ctx.R, "/public/favicon.ico", http.StatusMovedPermanently)
 
 		return nil
 	})
@@ -35,16 +28,17 @@ func New(ctx *handler.Context) *handler.CustomRouter {
 		return nil
 	})
 
-	workDir, err := os.Getwd()
-	if err != nil {
-		panic(err)
-	}
-	filesDir := filepath.Join(workDir, ctx.Store.Config.Server.PublicDir)
-	fileServer, err := FileServer(filesDir)
-	if err != nil {
-		panic(err)
-	}
-	r.Handle("GET /public/", fileServer)
+	r.Handle("/favicon.ico", func(ctx *handler.Context) error {
+		http.Redirect(ctx.W, ctx.R, "/public/favicon.ico", http.StatusMovedPermanently)
+
+		return nil
+	})
+
+	r.Handle("GET /public/", func(ctx *handler.Context) error {
+		http.ServeFileFS(ctx.W, ctx.R, yapp.PublicFiles(), ctx.R.URL.Path)
+
+		return nil
+	})
 
 	r.Use(handler.SessionLoader)
 

@@ -31,6 +31,7 @@ func TestCleanSlate(t *testing.T) {
 
 	tests := []simpleURLTest{
 		{"index", ""},
+		{"index with trailing slash", "/"},
 		{"nonexistent page", "/Q7O6CWASVVZS7BVI4YW6GDOK6K"},
 		{"favicon", "/favicon.ico"},
 

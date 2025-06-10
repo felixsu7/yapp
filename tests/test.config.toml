@@ -2,7 +2,6 @@
 Address = ":8080"
 ReadHeaderTimeout = "5s"
 GracefulShutdown = "25s"
-PublicDir = "../public/"
 
 [Database]
 Driver = "sqlite3"
