@@ -5,12 +5,18 @@ import (
 	"context"
 	"database/sql"
 	"log/slog"
+	"sync"
 	"yapp"
 
 	"github.com/rubenv/sql-migrate"
 	"github.com/stephenafamo/bob"
 	"github.com/stephenafamo/scan"
 )
+
+// TEMPOARY!!!
+// Instead of rewiring the things just to make New concurrent-safe for tests, we have this silly hack.
+// There is no way for New to get called more than once, let alone concurrently, so this effectively does not affect anything.
+var globalLock = &sync.Mutex{} //nolint:gochecknoglobals
 
 // Store holds persistent structs across requests as well as some wrapper functions around database operations that are not associated with any request.
 type Store struct {
@@ -24,11 +30,14 @@ func New(config *Config) (*Store, error) {
 		return nil, err
 	}
 
-	n, err := migrate.Exec(database.DB, config.Database.Driver, yapp.Migrations(), migrate.Up)
+	globalLock.Lock()
+	times, err := migrate.Exec(database.DB, config.Database.Driver, yapp.Migrations(), migrate.Up)
+	globalLock.Unlock()
+
 	if err != nil {
 		return nil, err
 	}
-	slog.Info("Applied migrations!", slog.Int("migrations", n))
+	slog.Info("Applied migrations!", slog.Int("migrations", times))
 	if err := database.Ping(); err != nil {
 		return nil, err
 	}
