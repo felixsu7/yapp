@@ -5,6 +5,10 @@ data/
 
 *.toml
 !example.config.toml
+!tests/test.config.toml
+
+*.out
+cover.html
 
 *.log
 *.log.json

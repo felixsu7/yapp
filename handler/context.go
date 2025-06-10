@@ -24,7 +24,7 @@ var (
 // Implements the context.Context interface by forwarding the calls to the inner http.Request.Context().
 // If W and R is nil, the context is not in the scope of a request.
 type Context struct {
-	S *store.Store
+	Store *store.Store
 
 	W http.ResponseWriter
 	R *http.Request
@@ -37,7 +37,7 @@ type Context struct {
 // NewContext returns a new Context with only persistent structs, use Context.Populate() for request-scoped contexts.
 func NewContext(s *store.Store) *Context {
 	return &Context{
-		S: s,
+		Store: s,
 	}
 }
 
@@ -46,7 +46,7 @@ func (ctx *Context) Populate(w http.ResponseWriter, r *http.Request) *Context {
 	return &Context{
 		W:         w,
 		R:         r,
-		S:         ctx.S,
+		Store:     ctx.Store,
 		RequestID: uuid.Must(uuid.NewV7()),
 	}
 }
@@ -89,7 +89,7 @@ func (ctx *Context) LoggedIn() bool {
 		return false
 	}
 	if ctx.session.ExpiresAt.Before(time.Now()) { // Expired
-		err := ctx.S.RevokeSession(ctx, ctx.session, false)
+		err := ctx.Store.RevokeSession(ctx, ctx.session, false)
 		if err != nil {
 			slog.ErrorContext(ctx, err.Error())
 		}
@@ -106,7 +106,7 @@ func (ctx *Context) Session() *models.Session {
 		return nil
 	}
 	if ctx.session.ExpiresAt.Before(time.Now()) {
-		err := ctx.S.RevokeSession(ctx, ctx.session, false)
+		err := ctx.Store.RevokeSession(ctx, ctx.session, false)
 		if err != nil {
 			slog.ErrorContext(ctx, err.Error())
 		}
@@ -129,7 +129,7 @@ func (ctx *Context) LoadSession() (*models.Session, error) {
 		return nil, ErrNotLoggedIn
 	}
 
-	session, err := ctx.S.SessionByToken(ctx, sessionToken)
+	session, err := ctx.Store.SessionByToken(ctx, sessionToken)
 	if err != nil {
 		if errors.Is(err, store.ErrSessionNotExist) || errors.Is(err, store.ErrSessionExpired) {
 			return nil, errors.Join(ErrShouldReauth, err)
@@ -170,7 +170,7 @@ func (ctx *Context) User() (*models.User, error) {
 		return nil, ErrSessionNotLoaded
 	}
 
-	user, err := ctx.S.UserBySession(ctx, ctx.session.Token)
+	user, err := ctx.Store.UserBySession(ctx, ctx.session.Token)
 	if err != nil {
 		return nil, err
 	}

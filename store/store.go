@@ -4,7 +4,10 @@ package store
 import (
 	"context"
 	"database/sql"
+	"log/slog"
+	"yapp"
 
+	"github.com/rubenv/sql-migrate"
 	"github.com/stephenafamo/bob"
 	"github.com/stephenafamo/scan"
 )
@@ -21,6 +24,11 @@ func New(config *Config) (*Store, error) {
 		return nil, err
 	}
 
+	n, err := migrate.Exec(database.DB, config.Database.Driver, yapp.Migrations(), migrate.Up)
+	if err != nil {
+		return nil, err
+	}
+	slog.Info("Applied migrations!", slog.Int("migrations", n))
 	if err := database.Ping(); err != nil {
 		return nil, err
 	}

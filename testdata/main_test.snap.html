@@ -1,0 +1,548 @@
+
+[TestCleanSlate/index - 1]
+GET http://example.com
+301 Moved Permanently
+http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
+    "Location":     {"/"},
+}
+<a href="/">
+  Moved Permanently
+</a>
+. 
+---
+
+[TestCleanSlate/nonexistent_page - 1]
+GET http://example.com/Q7O6CWASVVZS7BVI4YW6GDOK6K
+500 Internal Server Error
+http.Header{
+    "Content-Type":           {"text/plain; charset=utf-8"},
+    "X-Content-Type-Options": {"nosniff"},
+}
+not found 
+---
+
+[TestCleanSlate/public_dir_with_no_file - 1]
+GET http://example.com/public
+301 Moved Permanently
+http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
+    "Location":     {"/public/"},
+}
+<a href="/public/">
+  Moved Permanently
+</a>
+. 
+---
+
+[TestCleanSlate/public_dir_with_trailing_slash - 1]
+GET http://example.com/public/
+500 Internal Server Error
+http.Header{
+    "Content-Type":           {"text/plain; charset=utf-8"},
+    "X-Content-Type-Options": {"nosniff"},
+}
+file not found 
+---
+
+[TestCleanSlate/public_dir_with_nonexistent_file - 1]
+GET http://example.com/public/Q7O6CWASVVZS7
+500 Internal Server Error
+http.Header{
+    "Content-Type":           {"text/plain; charset=utf-8"},
+    "X-Content-Type-Options": {"nosniff"},
+}
+file not found 
+---
+
+[TestCleanSlate/public_dir_with_test.txt - 1]
+GET http://example.com/public/test.txt
+200 OK
+http.Header{
+    "Accept-Ranges":  {"bytes"},
+    "Content-Length": {"13"},
+    "Content-Type":   {"text/plain; charset=utf-8"},
+    "Last-Modified":  {"Tue, 10 Jun 2025 05:30:16 GMT"},
+}
+Hello there! 
+---
+
+[TestCleanSlate/home - 1]
+GET http://example.com/home
+200 OK
+http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Home
+    </title>
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start"></div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+      <div class="hero-body">
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-half">
+              <div>
+                <div class="box">
+                  <h1 class="title">
+                    You are not logged in!
+                  </h1>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestCleanSlate/register - 1]
+GET http://example.com/register
+200 OK
+http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Register
+    </title>
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start"></div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+      <div class="hero-body">
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-half">
+              <div>
+                <div class="box">
+                  <h1 class="title mb-5">
+                    Register
+                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/login">
+                      Already have an account?
+                    </a>
+                  </h1>
+                  <form method="POST" action="/register">
+                    <label class="label" for="username">
+                      Username
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="username">
+                      </div>
+                    </div>
+                    <label class="label" for="email">
+                      Email Address
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="email" name="email">
+                      </div>
+                    </div>
+                    <label class="label" for="password">
+                      Password
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="password" name="password">
+                      </div>
+                    </div>
+                    <label class="label" for="display_name">
+                      Display Name
+                      <span class="has-text-dark">
+                        (Optional)
+                      </span>
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="display_name">
+                      </div>
+                    </div>
+                    <hr>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-medium is-white" type="submit" value="Register">
+                      </div>
+                    </div>
+                    <p>
+                      <sub>
+                        By registering, you agree to Yapp&#39;s non-existent
+                        <a>
+                          Terms of Service
+                        </a>
+                        and
+                        <a>
+                          Privacy Policy
+                        </a>
+                        .
+                      </sub>
+                    </p>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestCleanSlate/login - 1]
+GET http://example.com/login
+200 OK
+http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Login
+    </title>
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start"></div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+      <div class="hero-body">
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-half">
+              <div>
+                <div class="box">
+                  <h1 class="title mb-5">
+                    Login
+                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/register">
+                      Don&#39;t have an account?
+                    </a>
+                  </h1>
+                  <form method="POST" action="/login">
+                    <label class="label" for="username">
+                      Username
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="username">
+                      </div>
+                    </div>
+                    <label class="label" for="password">
+                      Password
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="password" name="password">
+                      </div>
+                    </div>
+                    <hr>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-medium is-white" type="submit" value="Login">
+                      </div>
+                    </div>
+                  </form>
+                  <a class="button mt-5 is-warning is-small is-fullwidth" disabled>
+                    Forgot Password?
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestCleanSlate/makepost - 1]
+GET http://example.com/makepost
+500 Internal Server Error
+http.Header{
+    "Content-Type":           {"text/plain; charset=utf-8"},
+    "X-Content-Type-Options": {"nosniff"},
+}
+not logged in 
+---
+
+[TestCleanSlate/postlist - 1]
+GET http://example.com/postlist
+200 OK
+http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <h2>
+      List of All Posts
+    </h2>
+    <a href="/makepost" role="button">
+      New Post
+    </a>
+    <br>
+  </body>
+</html>
+---
+
+[TestCleanSlate/posts_with_no_id - 1]
+GET http://example.com/post
+500 Internal Server Error
+http.Header{
+    "Content-Type":           {"text/plain; charset=utf-8"},
+    "X-Content-Type-Options": {"nosniff"},
+}
+not found 
+---
+
+[TestCleanSlate/posts_with_trailing_slash - 1]
+GET http://example.com/post/
+500 Internal Server Error
+http.Header{
+    "Content-Type":           {"text/plain; charset=utf-8"},
+    "X-Content-Type-Options": {"nosniff"},
+}
+not found 
+---
+
+[TestCleanSlate/malformed_post_id - 1]
+GET http://example.com/post/abc123
+500 Internal Server Error
+http.Header{
+    "Content-Type":           {"text/plain; charset=utf-8"},
+    "X-Content-Type-Options": {"nosniff"},
+}
+malformed post id 
+---
+
+[TestCleanSlate/post_id_greater_than_max_int32 - 1]
+GET http://example.com/post/2147483648
+500 Internal Server Error
+http.Header{
+    "Content-Type":           {"text/plain; charset=utf-8"},
+    "X-Content-Type-Options": {"nosniff"},
+}
+malformed post id 
+---
+
+[TestCleanSlate/negative_post_id - 1]
+GET http://example.com/post/-123
+500 Internal Server Error
+http.Header{
+    "Content-Type":           {"text/plain; charset=utf-8"},
+    "X-Content-Type-Options": {"nosniff"},
+}
+post not found 
+---
+
+[TestCleanSlate/zero_post_id - 1]
+GET http://example.com/post/0
+500 Internal Server Error
+http.Header{
+    "Content-Type":           {"text/plain; charset=utf-8"},
+    "X-Content-Type-Options": {"nosniff"},
+}
+post not found 
+---
+
+[TestCleanSlate/valid_but_nonexistent_post - 1]
+GET http://example.com/post/123
+500 Internal Server Error
+http.Header{
+    "Content-Type":           {"text/plain; charset=utf-8"},
+    "X-Content-Type-Options": {"nosniff"},
+}
+post not found 
+---
+
+[TestCleanSlate/favicon - 1]
+GET http://example.com/favicon.ico
+404 Not Found
+http.Header{
+}
+
+---

@@ -14,6 +14,7 @@ type Config struct {
 		Address           string        `env-default:":8080" env:"YAPP_ADDRESS"`
 		ReadHeaderTimeout time.Duration `env-default:"5s"`
 		GracefulShutdown  time.Duration `env-default:"25s"`
+		PublicDir         string        `env-default:"public/"`
 	}
 	Database struct {
 		Driver string `env-required:"true" env:"YAPP_DBDRIVER"`

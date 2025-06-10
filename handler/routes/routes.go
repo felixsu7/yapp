@@ -2,6 +2,7 @@
 package routes
 
 import (
+	"log/slog"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -24,7 +25,10 @@ func New(ctx *handler.Context) *handler.CustomRouter {
 	})
 
 	r.Handle("/favicon.ico", func(ctx *handler.Context) error {
-		ctx.W.WriteHeader(http.StatusNoContent)
+		ctx.W.WriteHeader(http.StatusNotFound)
+		if _, err := ctx.W.Write(nil); err != nil {
+			slog.Error("unexpected error", slog.Any("error", err))
+		}
 
 		return nil
 	})
@@ -39,7 +43,7 @@ func New(ctx *handler.Context) *handler.CustomRouter {
 	if err != nil {
 		panic(err)
 	}
-	filesDir := filepath.Join(workDir, "public")
+	filesDir := filepath.Join(workDir, ctx.Store.Config.Server.PublicDir)
 	fileServer, err := FileServer(filesDir)
 	if err != nil {
 		panic(err)

@@ -33,7 +33,7 @@ func RegisterPage(ctx *handler.Context) error {
 func Logout(ctx *handler.Context) error {
 	if ctx.LoggedIn() {
 		session := ctx.Session()
-		err := ctx.S.RevokeSession(ctx, session, true)
+		err := ctx.Store.RevokeSession(ctx, session, true)
 		ctx.DeleteCookie(handler.SessionTokenCookie)
 		if err != nil {
 			return err
@@ -52,12 +52,12 @@ func LoginSubmit(ctx *handler.Context) error {
 	username := ctx.R.FormValue("username")
 	password := ctx.R.FormValue("password")
 
-	user, err := ctx.S.LoginUser(ctx, username, []byte(password))
+	user, err := ctx.Store.LoginUser(ctx, username, []byte(password))
 	if err != nil {
 		return err
 	}
 
-	session, err := ctx.S.EnsureSession(ctx, user)
+	session, err := ctx.Store.EnsureSession(ctx, user)
 	if err != nil {
 		return err
 	}
@@ -78,12 +78,12 @@ func RegisterSubmit(ctx *handler.Context) error {
 	password := ctx.R.FormValue("password")
 	displayName := ctx.R.FormValue("display_name")
 
-	user, err := ctx.S.RegisterUser(ctx, username, email, displayName, []byte(password))
+	user, err := ctx.Store.RegisterUser(ctx, username, email, displayName, []byte(password))
 	if err != nil {
 		return err
 	}
 
-	session, err := ctx.S.EnsureSession(ctx, user)
+	session, err := ctx.Store.EnsureSession(ctx, user)
 	if err != nil {
 		return err
 	}

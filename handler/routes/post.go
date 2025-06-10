@@ -22,7 +22,7 @@ func ViewPost(ctx *handler.Context) error {
 		return ErrMalformedPostID
 	}
 
-	p, err := models.FindPost(ctx, ctx.S, int32(id))
+	p, err := models.FindPost(ctx, ctx.Store, int32(id))
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return ErrPostNotFound
@@ -31,7 +31,7 @@ func ViewPost(ctx *handler.Context) error {
 		return err
 	}
 
-	author, err := models.FindUser(ctx, ctx.S, p.Author)
+	author, err := models.FindUser(ctx, ctx.Store, p.Author)
 	if err != nil {
 		return err
 	}
@@ -73,7 +73,7 @@ func ViewMakePost(ctx *handler.Context) error {
 }
 
 func ViewPostList(ctx *handler.Context) error {
-	posts, err := models.Posts.Query().All(ctx, ctx.S)
+	posts, err := models.Posts.Query().All(ctx, ctx.Store)
 	if err != nil {
 		return err
 	}
@@ -81,7 +81,7 @@ func ViewPostList(ctx *handler.Context) error {
 	arguments := make([]ui.PostArgument, len(posts))
 
 	for i, p := range posts {
-		author, err := models.FindUser(ctx, ctx.S, p.Author)
+		author, err := models.FindUser(ctx, ctx.Store, p.Author)
 		if err != nil {
 			return err
 		}
@@ -119,7 +119,7 @@ func PostPost(ctx *handler.Context) error {
 		Creation:   &now,
 		Author:     &author.ID,
 		Visibility: &visibility,
-	}).One(ctx, ctx.S)
+	}).One(ctx, ctx.Store)
 	if err != nil {
 		return err
 	}
