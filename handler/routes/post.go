@@ -22,7 +22,7 @@ func ViewPost(ctx *handler.Context) error {
 		return ErrMalformedPostID
 	}
 
-	p, err := models.FindPost(ctx, ctx.Store, int32(id))
+	post, err := models.FindPost(ctx, ctx.Store, int32(id))
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return ErrPostNotFound
@@ -31,16 +31,16 @@ func ViewPost(ctx *handler.Context) error {
 		return err
 	}
 
-	author, err := models.FindUser(ctx, ctx.Store, p.Author)
+	author, err := models.FindUser(ctx, ctx.Store, post.Author)
 	if err != nil {
 		return err
 	}
 
 	props := ui.PostProps{
-		Content:           string(p.Content),
+		Content:           string(post.Content),
 		AuthorDisplayName: author.DisplayName.V,
 		AuthorUsername:    author.Username,
-		PostedWhen:        p.Creation,
+		PostedWhen:        post.Creation,
 	}
 
 	if ctx.LoggedIn() {
@@ -80,8 +80,8 @@ func ViewPostList(ctx *handler.Context) error {
 
 	arguments := make([]ui.PostArgument, len(posts))
 
-	for i, p := range posts {
-		author, err := models.FindUser(ctx, ctx.Store, p.Author)
+	for idx, post := range posts {
+		author, err := models.FindUser(ctx, ctx.Store, post.Author)
 		if err != nil {
 			return err
 		}
@@ -91,10 +91,10 @@ func ViewPostList(ctx *handler.Context) error {
 			authorName = author.Username
 		}
 
-		arguments[i] = ui.PostArgument{
+		arguments[idx] = ui.PostArgument{
 			AuthorName: authorName,
-			Content:    string(p.Content),
-			Link:       "/post/" + strconv.FormatInt(int64(p.ID), 10),
+			Content:    string(post.Content),
+			Link:       "/post/" + strconv.FormatInt(int64(post.ID), 10),
 		}
 	}
 
@@ -114,7 +114,7 @@ func PostPost(ctx *handler.Context) error {
 	now := time.Now()
 	var visibility int32
 
-	p, err := models.Posts.Insert(&models.PostSetter{
+	post, err := models.Posts.Insert(&models.PostSetter{
 		Content:    &content,
 		Creation:   &now,
 		Author:     &author.ID,
@@ -124,7 +124,7 @@ func PostPost(ctx *handler.Context) error {
 		return err
 	}
 
-	postID := strconv.FormatInt(int64(p.ID), 10)
+	postID := strconv.FormatInt(int64(post.ID), 10)
 
 	http.Redirect(ctx.W, ctx.R, "/post/"+postID, http.StatusMovedPermanently)
 

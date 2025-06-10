@@ -77,19 +77,19 @@ func PostList(posts []PostArgument) Node {
 			linkButton(Href("/makepost"), Text("New Post")),
 			Br(),
 
-			Map(posts, func(p PostArgument) Node {
+			Map(posts, func(post PostArgument) Node {
 				return Div(
 					Hr(),
 
 					BlockQuote(
-						Div(Raw(lineBreaker(p.Content))),
+						Div(Raw(lineBreaker(post.Content))),
 
 						Footer(
-							Cite(Text(p.AuthorName)),
+							Cite(Text(post.AuthorName)),
 						),
 					),
 					linkButton(
-						Href(p.Link),
+						Href(post.Link),
 						Text("Go to Post"),
 					),
 				)

@@ -2,13 +2,28 @@
 package routes
 
 import (
+	"log/slog"
 	"net/http"
 	"yapp"
 	"yapp/handler"
+	"yapp/handler/ui"
 )
 
 func New(ctx *handler.Context) *handler.CustomRouter {
 	r := handler.NewCustomRouter(ctx) //nolint:varnamelen
+
+	r.UseErrorHandler(func(ctx *handler.Context, err error) {
+		header := "An Error Occurred"
+		description := err.Error()
+		code := http.StatusInternalServerError
+
+		page := ui.ErrorPage(header, description)
+
+		ctx.W.WriteHeader(code)
+		if rerr := page.Render(ctx.W); rerr != nil {
+			slog.Error("unexpected error", slog.Any("rendering_error", rerr), slog.Any("handler_error", err))
+		}
+	})
 
 	r.Use(handler.RequestLogger)
 	r.Use(handler.ResponseLogger)
@@ -16,7 +31,7 @@ func New(ctx *handler.Context) *handler.CustomRouter {
 	// Catch-all 404 handler
 	r.Handle("/", func(ctx *handler.Context) error {
 		if ctx.R.URL.Path != "/" {
-			http.NotFound(ctx.W, ctx.R)
+			return handler.ErrNotFound
 		}
 
 		return nil

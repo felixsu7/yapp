@@ -19,6 +19,7 @@ cover: test
 	go run ./cmd/fileserve/ -file ./.tmp/cover.html
 
 serve-cover:
+	go tool cover -html=./.tmp/cover.out -o ./.tmp/cover.html
 	go run ./cmd/fileserve/ -file ./.tmp/cover.html
 
 generate:

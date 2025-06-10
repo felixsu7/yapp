@@ -69,6 +69,10 @@ func (r *CustomRouter) Group(pattern string, groupFunc func(*CustomRouter)) {
 	r.wrapping.Handle(pattern, inner)
 }
 
+func (r *CustomRouter) UseErrorHandler(handler func(*Context, error)) {
+	r.errorHandler = handler
+}
+
 func (cr *CustomRouter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	cr.wrapping.ServeHTTP(w, r)
 }
