@@ -71,15 +71,15 @@ func helperPageComparerMaker(t *testing.T, snapper *snaps.Config, router http.Ha
 			if router == nil {
 				router = helperNewRouter(t)
 			}
-			w := httptest.NewRecorder()
-			r := httptest.NewRequest(http.MethodGet, "http://example.com"+url, nil)
-			requestString := fmt.Sprintf("%s %s", r.Method, r.URL.String())
+			res := httptest.NewRecorder()
+			req := httptest.NewRequest(http.MethodGet, "http://example.com"+url, nil)
+			requestString := fmt.Sprintf("%s %s", req.Method, req.URL.String())
 
-			router.ServeHTTP(w, r)
+			router.ServeHTTP(res, req)
 
-			formatted := gohtml.FormatBytes(w.Body.Bytes())
+			formatted := gohtml.FormatBytes(res.Body.Bytes())
 
-			snapper.MatchSnapshot(t, requestString, w.Result().Status, w.Header(), string(formatted))
+			snapper.MatchSnapshot(t, requestString, res.Result().Status, res.Header(), string(formatted))
 		}
 	}
 }

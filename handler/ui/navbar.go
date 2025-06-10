@@ -18,6 +18,7 @@ func navbar(props NavbarProps) Node {
 func yappBrand() Node {
 	return A(Class("navbar-item"),
 		Href("/home"),
+		Img(Class("image"), Src("/public/icon.svg")),
 		Strong(
 			Class("is-size-4 is-family-code has-text-info"),
 			Text("Yapp"),

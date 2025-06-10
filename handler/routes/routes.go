@@ -2,7 +2,6 @@
 package routes
 
 import (
-	"log/slog"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -25,10 +24,7 @@ func New(ctx *handler.Context) *handler.CustomRouter {
 	})
 
 	r.Handle("/favicon.ico", func(ctx *handler.Context) error {
-		ctx.W.WriteHeader(http.StatusNotFound)
-		if _, err := ctx.W.Write(nil); err != nil {
-			slog.Error("unexpected error", slog.Any("error", err))
-		}
+		http.Redirect(ctx.W, ctx.R, "/public/favicon.ico", http.StatusMovedPermanently)
 
 		return nil
 	})

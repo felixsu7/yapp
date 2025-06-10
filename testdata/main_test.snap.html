@@ -79,6 +79,10 @@ http.Header{
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
     <link rel="stylesheet" href="/public/bulma.min.css">
     <link rel="stylesheet" href="/public/yapp.css">
     <script src="/public/htmx.min.js"></script>
@@ -94,6 +98,7 @@ http.Header{
         <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
           <div class="navbar-brand">
             <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
               <strong class="is-size-4 is-family-code has-text-info">
                 Yapp
               </strong>
@@ -170,6 +175,10 @@ http.Header{
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
     <link rel="stylesheet" href="/public/bulma.min.css">
     <link rel="stylesheet" href="/public/yapp.css">
     <script src="/public/htmx.min.js"></script>
@@ -185,6 +194,7 @@ http.Header{
         <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
           <div class="navbar-brand">
             <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
               <strong class="is-size-4 is-family-code has-text-info">
                 Yapp
               </strong>
@@ -320,6 +330,10 @@ http.Header{
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
     <link rel="stylesheet" href="/public/bulma.min.css">
     <link rel="stylesheet" href="/public/yapp.css">
     <script src="/public/htmx.min.js"></script>
@@ -335,6 +349,7 @@ http.Header{
         <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
           <div class="navbar-brand">
             <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
               <strong class="is-size-4 is-family-code has-text-info">
                 Yapp
               </strong>
@@ -451,6 +466,10 @@ http.Header{
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
     <link rel="stylesheet" href="/public/bulma.min.css">
     <link rel="stylesheet" href="/public/yapp.css">
     <script src="/public/htmx.min.js"></script>
@@ -541,8 +560,13 @@ post not found
 
 [TestCleanSlate/favicon - 1]
 GET http://example.com/favicon.ico
-404 Not Found
+301 Moved Permanently
 http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
+    "Location":     {"/public/favicon.ico"},
 }
-
+<a href="/public/favicon.ico">
+  Moved Permanently
+</a>
+. 
 ---
