@@ -67,7 +67,16 @@ func ViewMakePost(ctx *handler.Context) error {
 	if !ctx.LoggedIn() {
 		return handler.ErrNotLoggedIn
 	}
-	c := ui.MakePostPage()
+	user, err := ctx.User()
+	if err != nil {
+		return err
+	}
+	props := ui.NavbarProps{
+		LoggedIn:    true,
+		Username:    user.Username,
+		DisplayName: user.DisplayName.V,
+	}
+	c := ui.MakePostPage(props)
 
 	return c.Render(ctx.W)
 }
@@ -78,7 +87,22 @@ func ViewPostList(ctx *handler.Context) error {
 		return err
 	}
 
-	arguments := make([]ui.PostArgument, len(posts))
+	arguments := make([]ui.PostProps, len(posts))
+
+	user, err := ctx.User()
+	if err != nil && !errors.Is(err, handler.ErrSessionNotLoaded) {
+		return err
+	}
+
+	navbarProps := ui.NavbarProps{}
+
+	if user != nil {
+		navbarProps = ui.NavbarProps{
+			LoggedIn:    true,
+			Username:    user.Username,
+			DisplayName: user.DisplayName.V,
+		}
+	}
 
 	for idx, post := range posts {
 		author, err := models.FindUser(ctx, ctx.Store, post.Author)
@@ -86,19 +110,16 @@ func ViewPostList(ctx *handler.Context) error {
 			return err
 		}
 
-		authorName := author.DisplayName.V
-		if authorName == "" {
-			authorName = author.Username
-		}
-
-		arguments[idx] = ui.PostArgument{
-			AuthorName: authorName,
-			Content:    string(post.Content),
-			Link:       "/post/" + strconv.FormatInt(int64(post.ID), 10),
+		arguments[idx] = ui.PostProps{
+			AuthorUsername:    author.Username,
+			AuthorDisplayName: author.DisplayName.V,
+			Content:           string(post.Content),
+			PostedWhen:        post.Creation,
+			Link:              "/post/" + strconv.FormatInt(int64(post.ID), 10),
 		}
 	}
 
-	c := ui.PostList(arguments)
+	c := ui.PostList(navbarProps, arguments)
 
 	return c.Render(ctx.W)
 }

@@ -25,7 +25,7 @@ func heroBody(body Node) Node {
 	return Div(Class("hero-body"),
 		Div(Class("container"),
 			Div(Class("columns is-centered"),
-				Div(Class("column is-half"),
+				Div(Class("column is-four-fifths"),
 					Div(body),
 				),
 			),

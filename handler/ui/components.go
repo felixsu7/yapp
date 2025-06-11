@@ -26,10 +26,6 @@ func lineBreaker(body string) string {
 	return strings.ReplaceAll(escaped, string('\n'), "<br>")
 }
 
-func linkButton(children ...Node) Node {
-	return A(append(children, Role("button"))...)
-}
-
 func button(classes, href, text string) Node {
 	return A(Class("button "+classes), Text(text), Href(href))
 }

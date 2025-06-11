@@ -59,7 +59,15 @@ http.Header{
             </a>
           </div>
           <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
-            <div class="navbar-start"></div>
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
             <div class="navbar-end">
               <div class="navbar-item">
                 <div class="buttons">
@@ -78,7 +86,7 @@ http.Header{
       <div class="hero-body">
         <div class="container">
           <div class="columns is-centered">
-            <div class="column is-half">
+            <div class="column is-four-fifths">
               <div>
                 <div class="box">
                   <h1 class="title">
@@ -147,22 +155,97 @@ http.Header{
     <script src="/public/yapp.js"></script>
   </head>
   <body class="has-navbar-fixed-top">
-    <h2>
-      New Post
-    </h2>
-    <hr>
-    <article>
-      <form action="/post" method="POST">
-        <blockquote>
-          <div>
-            <textarea name="content"></textarea>
+    <title>
+      Yapp: New Post
+    </title>
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
           </div>
-        </blockquote>
-        <div>
-          <input type="submit" value="Post">
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/makepost">
+                    New Post
+                  </a>
+                  <a hx-post="/logout" class="button is-danger">
+                    Logout
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+      <div class="hero-body">
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <div class="is-pulled-right is-relative"></div>
+                  <h4 class="title is-4">
+                    Test User
+                  </h4>
+                  <h6 class="subtitle is-6">
+                    @test
+                  </h6>
+                  <hr>
+                  <form action="/post" method="POST">
+                    <div>
+                      <textarea class="textarea" rows="7" placeholder="Hello, world!" name="content"></textarea>
+                    </div>
+                    <br>
+                    <div>
+                      <input class="input is-white" type="submit" value="Post">
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </form>
-    </article>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
+      </div>
+    </section>
   </body>
 </html>
 ---
@@ -226,7 +309,15 @@ http.Header{
             </a>
           </div>
           <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
-            <div class="navbar-start"></div>
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
             <div class="navbar-end">
               <div class="navbar-item">
                 <div class="buttons">
@@ -245,12 +336,14 @@ http.Header{
       <div class="hero-body">
         <div class="container">
           <div class="columns is-centered">
-            <div class="column is-half">
+            <div class="column is-four-fifths">
               <div>
                 <div class="box">
-                  <cite class="is-pulled-right is-relative is-overlay">
-                    0s ago.
-                  </cite>
+                  <div class="is-pulled-right is-relative">
+                    <cite class="mr-1">
+                      0s ago.
+                    </cite>
+                  </div>
                   <h4 class="title is-4">
                     Test User
                   </h4>
@@ -345,7 +438,15 @@ http.Header{
             </a>
           </div>
           <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
-            <div class="navbar-start"></div>
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
             <div class="navbar-end">
               <div class="navbar-item">
                 <div class="buttons">
@@ -364,12 +465,14 @@ http.Header{
       <div class="hero-body">
         <div class="container">
           <div class="columns is-centered">
-            <div class="column is-half">
+            <div class="column is-four-fifths">
               <div>
                 <div class="box">
-                  <cite class="is-pulled-right is-relative is-overlay">
-                    0s ago.
-                  </cite>
+                  <div class="is-pulled-right is-relative">
+                    <cite class="mr-1">
+                      0s ago.
+                    </cite>
+                  </div>
                   <h4 class="title is-4">
                     Test User
                   </h4>

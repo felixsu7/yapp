@@ -39,7 +39,11 @@ func navbarBurger() Node {
 }
 
 func navbarMenu() Node {
-	return Group{}
+	return Group{
+		navbarItem(Div(Class("buttons"),
+			button("is-info", "/postlist", "Post List"),
+		)),
+	}
 }
 
 func navbarEnd(props NavbarProps) Node {
