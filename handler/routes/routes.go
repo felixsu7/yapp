@@ -66,7 +66,7 @@ func New(ctx *handler.Context) *handler.CustomRouter {
 	r.Handle("POST /logout", Logout)
 
 	r.Handle("GET /post/{id}", ViewPost)
-	r.Handle("GET /makepost", ViewMakePost)
+	r.Handle("GET /newpost", ViewNewPost)
 	r.Handle("GET /postlist", ViewPostList)
 	r.Handle("POST /post", PostPost)
 

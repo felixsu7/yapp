@@ -7,7 +7,7 @@ import (
 	. "maragu.dev/gomponents/html"
 )
 
-func baseLayout(body Node) Node {
+func baseLayout(titleText string, body Node) Node {
 	_, eruda := os.LookupEnv("ERUDA")
 
 	return Doctype(HTML(Lang("en"),
@@ -31,6 +31,7 @@ func baseLayout(body Node) Node {
 			script("yapp.js", false),
 		),
 		Body(Class("has-navbar-fixed-top"),
+			title(titleText),
 			body,
 		),
 	))

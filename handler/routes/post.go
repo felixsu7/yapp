@@ -3,6 +3,7 @@ package routes
 import (
 	"database/sql"
 	"errors"
+	"math"
 	"net/http"
 	"strconv"
 	"time"
@@ -17,12 +18,15 @@ var (
 )
 
 func ViewPost(ctx *handler.Context) error {
-	id, err := strconv.ParseInt(ctx.R.PathValue("id"), 10, 32)
+	postID, err := strconv.ParseInt(ctx.R.PathValue("id"), 10, 64)
 	if err != nil {
 		return ErrMalformedPostID
 	}
+	if postID < 1 || postID > math.MaxInt32 {
+		return ErrMalformedPostID
+	}
 
-	post, err := models.FindPost(ctx, ctx.Store, int32(id))
+	post, err := models.Posts.Query(models.SelectWhere.Posts.ID.EQ(int32(postID)), models.Preload.Post.AuthorUser()).One(ctx, ctx.Store)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return ErrPostNotFound
@@ -31,31 +35,16 @@ func ViewPost(ctx *handler.Context) error {
 		return err
 	}
 
-	author, err := models.FindUser(ctx, ctx.Store, post.Author)
+	author := post.R.AuthorUser
+
+	postProps := ui.FromPost(author, post)
+	user, err := ctx.User()
 	if err != nil {
 		return err
 	}
+	currentUserProps := ui.FromUser(user)
 
-	props := ui.PostProps{
-		Content:           string(post.Content),
-		AuthorDisplayName: author.DisplayName.V,
-		AuthorUsername:    author.Username,
-		PostedWhen:        post.Creation,
-	}
-
-	if ctx.LoggedIn() {
-		user, err := ctx.User()
-		if err != nil {
-			return err
-		}
-		props.Navbar = ui.NavbarProps{
-			LoggedIn:    true,
-			Username:    user.Username,
-			DisplayName: user.DisplayName.V,
-		}
-
-	}
-	c := ui.PostPage(props)
+	c := ui.PostPage(currentUserProps, postProps)
 	if err := c.Render(ctx.W); err != nil {
 		return err
 	}
@@ -63,26 +52,24 @@ func ViewPost(ctx *handler.Context) error {
 	return nil
 }
 
-func ViewMakePost(ctx *handler.Context) error {
+func ViewNewPost(ctx *handler.Context) error {
 	if !ctx.LoggedIn() {
 		return handler.ErrNotLoggedIn
 	}
+
 	user, err := ctx.User()
 	if err != nil {
 		return err
 	}
-	props := ui.NavbarProps{
-		LoggedIn:    true,
-		Username:    user.Username,
-		DisplayName: user.DisplayName.V,
-	}
-	c := ui.MakePostPage(props)
+
+	props := ui.FromUser(user)
+	c := ui.NewPostPage(props)
 
 	return c.Render(ctx.W)
 }
 
 func ViewPostList(ctx *handler.Context) error {
-	posts, err := models.Posts.Query().All(ctx, ctx.Store)
+	posts, err := models.Posts.Query(models.Preload.Post.AuthorUser()).All(ctx, ctx.Store)
 	if err != nil {
 		return err
 	}
@@ -94,29 +81,10 @@ func ViewPostList(ctx *handler.Context) error {
 		return err
 	}
 
-	navbarProps := ui.NavbarProps{}
-
-	if user != nil {
-		navbarProps = ui.NavbarProps{
-			LoggedIn:    true,
-			Username:    user.Username,
-			DisplayName: user.DisplayName.V,
-		}
-	}
-
+	navbarProps := ui.FromUser(user)
 	for idx, post := range posts {
-		author, err := models.FindUser(ctx, ctx.Store, post.Author)
-		if err != nil {
-			return err
-		}
-
-		arguments[idx] = ui.PostProps{
-			AuthorUsername:    author.Username,
-			AuthorDisplayName: author.DisplayName.V,
-			Content:           string(post.Content),
-			PostedWhen:        post.Creation,
-			Link:              "/post/" + strconv.FormatInt(int64(post.ID), 10),
-		}
+		author := post.R.AuthorUser
+		arguments[idx] = ui.FromPost(author, post)
 	}
 
 	c := ui.PostList(navbarProps, arguments)

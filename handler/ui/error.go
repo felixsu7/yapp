@@ -6,15 +6,12 @@ import (
 )
 
 func ErrorPage(header, description string) Node {
-	return baseLayout(Group{
-		title("Yapp: Error!"),
-		Section(Class("hero is-fullheight-with-navbar"),
-			heroBody(Div(Class("box"),
-				H1(Class("title is-1"), Text(header)),
-				Hr(),
-				H3(Class("subtitle is-3"), Text(description)),
-			)),
-			footer(),
+	return baseLayout("Yapp: Error!", Section(Class("hero"),
+		Div(Class("hero-body"),
+			H1(Class("title is-1"), Text(header)),
+			Hr(),
+			H3(Class("subtitle is-3"), Text(description)),
 		),
-	})
+		footer(),
+	))
 }

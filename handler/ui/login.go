@@ -6,10 +6,6 @@ import (
 )
 
 func LoginPage() Node {
-	return baseLayout(Group{title("Yapp: Login"), loginPageBody()})
-}
-
-func loginPageBody() Node {
 	registerLink := A(
 		Class("button is-pulled-right is-light is-outlined is-link is-responsive"),
 		Href("/register"),
@@ -19,15 +15,15 @@ func loginPageBody() Node {
 
 	// Bulma's is-fullheight[-with-navbar] does not work well in mobile browsers.
 	// See: https://github.com/jgthms/bulma/issues/2659
-	return Section(Class("hero is-fullheight-with-navbar"),
-		navbar(NavbarProps{}),
+	return baseLayout("Yapp: Login", Section(Class("hero is-fullheight-with-navbar"),
+		navbar(SessionProps{}),
 		heroBody(Div(Class("box"),
 			header,
 			loginForm(),
 			forgotPasswordLink(),
 		)),
 		footer(),
-	)
+	))
 }
 
 func loginForm() Node {

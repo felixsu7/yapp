@@ -20,7 +20,7 @@ func TestCleanSlate(t *testing.T) {
 	snapshotHTML := helperSnapshotMaker(helperSnapConfig("clean_slate"))
 	get := helperRequesterMaker(t, router, http.MethodGet, nil)
 
-	maxPostID := strconv.FormatInt(int64(math.MaxInt32)+1, 10)
+	maxPostID := strconv.FormatInt(int64(math.MaxUint32)+1, 10)
 
 	tests := []simpleURLTest{
 		{"index", ""},
@@ -37,14 +37,14 @@ func TestCleanSlate(t *testing.T) {
 		{"register", "/register"},
 		{"login", "/login"},
 
-		{"makepost", "/makepost"},
+		{"newpost", "/newpost"},
 		{"postlist", "/postlist"},
 
 		{"posts with no id", "/post"},
 		{"posts with trailing slash", "/post/"},
 		{"malformed post id", "/post/abc123"},
 
-		{"post id greater than max int32", "/post/" + maxPostID},
+		{"post id greater than max uint32", "/post/" + maxPostID},
 		{"negative post id", "/post/-123"},
 		{"zero post id", "/post/0"},
 		{"valid but nonexistent post", "/post/123"},

@@ -5,14 +5,8 @@ import (
 	. "maragu.dev/gomponents/html"
 )
 
-type NavbarProps struct {
-	LoggedIn    bool
-	Username    string
-	DisplayName string
-}
-
-func navbar(props NavbarProps) Node {
-	return heroHead(Group{yappBrand(), navbarBurger()}, navbarMenu(), navbarEnd(props))
+func navbar(session SessionProps) Node {
+	return heroHead(Group{yappBrand(), navbarBurger()}, navbarMenu(), navbarEnd(session))
 }
 
 func yappBrand() Node {
@@ -46,14 +40,14 @@ func navbarMenu() Node {
 	}
 }
 
-func navbarEnd(props NavbarProps) Node {
+func navbarEnd(session SessionProps) Node {
 	return navbarItem(
 		Div(Class("buttons"),
-			If(!props.LoggedIn, Group{
+			If(!session.LoggedIn, Group{
 				button("is-primary", "/login", "Login"),
 				button("is-light", "/register", "Register"),
 			}),
-			If(props.LoggedIn, Group{button("is-info", "/makepost", "New Post"), logoutButton()}),
+			If(session.LoggedIn, Group{button("is-info", "/newpost", "New Post"), logoutButton()}),
 		))
 }
 

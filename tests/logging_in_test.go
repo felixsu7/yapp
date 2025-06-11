@@ -25,10 +25,10 @@ func TestLoggingIn(t *testing.T) {
 		authedPost := helperRequestAndSnapshotMaker(helperRequesterMaker(t, router, http.MethodPost, cookies), snapshotHTML)
 
 		authedGet(t, "/home", nil, nil)
-		authedGet(t, "/makepost", nil, nil)
-		authedPost(t, "/post", nil, []byte(helperMakePostForm("Test").Encode()))
+		authedGet(t, "/newpost", nil, nil)
+		authedPost(t, "/post", nil, []byte(helperNewPostForm("Test").Encode()))
 		authedGet(t, "/post/1", nil, nil)
-		authedPost(t, "/post", nil, []byte(helperMakePostForm("Hello, world!!!!").Encode()))
+		authedPost(t, "/post", nil, []byte(helperNewPostForm("Hello, world!!!!").Encode()))
 		authedGet(t, "/post/2", nil, nil)
 	})
 }
@@ -43,7 +43,7 @@ func helperRequestAndSnapshotMaker(requester func(string, http.Header, []byte) (
 	}
 }
 
-func helperMakePostForm(content string) url.Values {
+func helperNewPostForm(content string) url.Values {
 	formData := make(url.Values)
 	formData.Set("content", content)
 

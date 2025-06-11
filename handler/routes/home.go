@@ -7,7 +7,7 @@ import (
 
 func HomePage(ctx *handler.Context) error {
 	if !ctx.LoggedIn() {
-		return ui.HomePage(ui.HomePageProps{}).Render(ctx.W)
+		return ui.HomePage(ui.SessionProps{}).Render(ctx.W)
 	}
 
 	user, err := ctx.User()
@@ -15,13 +15,7 @@ func HomePage(ctx *handler.Context) error {
 		return err
 	}
 
-	props := ui.HomePageProps{
-		LoggedIn:        true,
-		Username:        user.Username,
-		EmailAddress:    user.Email,
-		RegisteredSince: user.CreatedAt,
-		DisplayName:     user.DisplayName.V,
-	}
+	props := ui.FromUser(user)
 
 	page := ui.HomePage(props)
 
