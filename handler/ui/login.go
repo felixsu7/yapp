@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"yapp/handler"
+
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )
@@ -8,7 +10,7 @@ import (
 func LoginPage() Node {
 	registerLink := A(
 		Class("button is-pulled-right is-light is-outlined is-link is-responsive"),
-		Href("/register"),
+		Href(handler.RouteRegister),
 		Text("Don't have an account?"),
 	)
 	header := H1(Class("title mb-5"), Text("Login"), registerLink)
@@ -27,7 +29,7 @@ func LoginPage() Node {
 }
 
 func loginForm() Node {
-	return Form(Method("POST"), Action("/login"),
+	return Form(Method("POST"), Action(handler.RouteLogin),
 		formField("text", "username", Text("Username")),
 		formField("password", "password", Text("Password")),
 		Hr(),

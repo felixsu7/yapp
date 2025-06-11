@@ -12,7 +12,7 @@ lintsql:
 
 test:
 	mkdir -p .tmp
-	go test -cover -coverprofile .tmp/cover.out -covermode atomic -coverpkg ./... ./tests -v -shuffle on
+	go test -coverprofile .tmp/cover.out -covermode atomic -coverpkg ./.,./handler/...,./store/...,./tests/... ./tests -v -shuffle on
 
 cover: test
 	go tool cover -html=./.tmp/cover.out -o ./.tmp/cover.html

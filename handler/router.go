@@ -45,6 +45,14 @@ func (cr *CustomRouter) Handle(pattern string, handlerFunc CustomHandlerFunc) {
 	cr.wrapping.HandleFunc(pattern, httpHandlerFunc)
 }
 
+func (cr *CustomRouter) Get(pattern string, handlerFunc CustomHandlerFunc) {
+	cr.Handle("GET "+pattern, handlerFunc)
+}
+
+func (cr *CustomRouter) Post(pattern string, handlerFunc CustomHandlerFunc) {
+	cr.Handle("POST "+pattern, handlerFunc)
+}
+
 // Use applies middlewares to handlers registered after this call, handlers registered before will not be affected.
 func (r *CustomRouter) Use(middlewares ...Middleware) {
 	r.currentMiddlewares = append(r.currentMiddlewares, middlewares...)

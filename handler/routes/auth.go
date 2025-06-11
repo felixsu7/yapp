@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"errors"
 	"net/http"
 	"yapp/handler"
 	"yapp/handler/ui"
@@ -14,9 +15,11 @@ func (e FieldNotFilledError) Error() string {
 	return "field not filled in: " + e.Name
 }
 
+var ErrAlreadyLoggedIn = errors.New("already logged in")
+
 func LoginPage(ctx *handler.Context) error {
 	if ctx.LoggedIn() {
-		http.Redirect(ctx.W, ctx.R, "/home", http.StatusSeeOther)
+		return ErrAlreadyLoggedIn
 	}
 
 	return ui.LoginPage().Render(ctx.W)
@@ -24,22 +27,23 @@ func LoginPage(ctx *handler.Context) error {
 
 func RegisterPage(ctx *handler.Context) error {
 	if ctx.LoggedIn() {
-		http.Redirect(ctx.W, ctx.R, "/home", http.StatusSeeOther)
+		return ErrAlreadyLoggedIn
 	}
 
 	return ui.RegisterPage().Render(ctx.W)
 }
 
 func Logout(ctx *handler.Context) error {
-	if ctx.LoggedIn() {
-		session := ctx.Session()
-		err := ctx.Store.RevokeSession(ctx, session, true)
-		ctx.DeleteCookie(handler.SessionTokenCookie)
-		if err != nil {
-			return err
-		}
+	if !ctx.LoggedIn() {
+		return handler.ErrNotLoggedIn
 	}
 
+	session := ctx.Session()
+	err := ctx.Store.RevokeSession(ctx, session, true)
+	ctx.DeleteCookie(handler.SessionTokenCookie)
+	if err != nil {
+		return err
+	}
 	ctx.W.Header().Set("Hx-Redirect", ctx.R.Header.Get("Hx-Current-Url"))
 	if _, err := ctx.W.Write(nil); err != nil {
 		return err
@@ -49,6 +53,10 @@ func Logout(ctx *handler.Context) error {
 }
 
 func LoginSubmit(ctx *handler.Context) error {
+	if ctx.LoggedIn() {
+		return ErrAlreadyLoggedIn
+	}
+
 	username := ctx.R.FormValue("username")
 	password := ctx.R.FormValue("password")
 
@@ -73,6 +81,10 @@ func LoginSubmit(ctx *handler.Context) error {
 }
 
 func RegisterSubmit(ctx *handler.Context) error {
+	if ctx.LoggedIn() {
+		return ErrAlreadyLoggedIn
+	}
+
 	username := ctx.R.FormValue("username")
 	email := ctx.R.FormValue("email")
 	password := ctx.R.FormValue("password")

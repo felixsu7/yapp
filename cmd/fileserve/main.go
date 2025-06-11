@@ -11,7 +11,7 @@ import (
 //nolint:gochecknoglobals
 var (
 	addr = flag.String("addr", ":8282", "the address to listen on")
-	name = flag.String("file", "./tmp/cover.html", "the coverage file")
+	name = flag.String("file", "./.tmp/cover.html", "the coverage file")
 )
 
 func main() {

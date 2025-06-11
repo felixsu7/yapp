@@ -5,16 +5,19 @@ import (
 	"database/sql"
 	"errors"
 	"net/mail"
+	"regexp"
 	"time"
 	"yapp/models"
 
 	"golang.org/x/crypto/bcrypt"
 )
 
+var usernameValidator = regexp.MustCompile(`^[a-zA-Z0-9]+$`)
+
 var (
 	ErrEmailRequired    = errors.New("email required")
 	ErrEmailUsed        = errors.New("email is already used")
-	ErrInvalidEmail     = errors.New("invaild email")
+	ErrInvalidEmail     = errors.New("invalid email")
 	ErrPasswordTooLong  = errors.New("password is too long")
 	ErrPasswordTooShort = errors.New("password is too short")
 	ErrUserExist        = errors.New("user already does exist")
@@ -24,6 +27,7 @@ var (
 	ErrWrongPassword    = errors.New("wrong password")
 	ErrFieldNotFilled   = errors.New("field not filled")
 	ErrSessionInvalid   = errors.New("session invalid")
+	ErrInvalidUsername  = errors.New("invalid username")
 )
 
 /*
@@ -33,7 +37,7 @@ This does not create a new session for the new user.
 Returns ErrFieldNotFilled if username and/or plaintextPassword is empty; callers need to distinguish the missing values.
 Returns ErrUserExist if there is already an user associated with the provided username.
 Returns ErrEmailRequired if Config.Emails.RequiredOnRegistration is true and email is empty.
-Returns ErrInvalidEmail if email is not empty but is invaild.
+Returns ErrInvalidEmail if email is not empty but is invalid.
 Returns ErrEmailUsed if Config.Emails.AllowMultipleUsersOnOneEmail is false and there is already an user associated with the provided email.
 ErrUsernameTooShort, ErrUsernameTooLong, ErrPasswordTooShort, ErrPasswordTooLong, pretty self-explanatory.
 */
@@ -47,12 +51,8 @@ func (s *Store) RegisterUser(
 		return nil, ErrFieldNotFilled
 	}
 
-	existingUsername, err := models.Users.Query(models.SelectWhere.Users.Username.EQ(username)).Exists(ctx, s)
-	if err != nil {
-		return nil, err
-	}
-	if existingUsername {
-		return nil, ErrUserExist
+	if !usernameValidator.MatchString(username) {
+		return nil, ErrInvalidUsername
 	}
 
 	if email == "" && s.Config.Emails.RequiredOnRegistration {
@@ -62,16 +62,6 @@ func (s *Store) RegisterUser(
 	if email != "" {
 		if _, err := mail.ParseAddress(email); err != nil {
 			return nil, ErrInvalidEmail
-		}
-	}
-
-	if email != "" && !s.Config.Emails.AllowMultipleUsersOnOneEmail {
-		existingEmail, err := models.Users.Query(models.SelectWhere.Users.Email.EQ(email)).Exists(ctx, s)
-		if err != nil {
-			return nil, err
-		}
-		if existingEmail {
-			return nil, ErrEmailUsed
 		}
 	}
 
@@ -87,6 +77,24 @@ func (s *Store) RegisterUser(
 	}
 	if len(plaintextPassword) > s.Config.Passwords.MaxLength {
 		return nil, ErrPasswordTooLong
+	}
+
+	existingUsername, err := models.Users.Query(models.SelectWhere.Users.Username.EQ(username)).Exists(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	if existingUsername {
+		return nil, ErrUserExist
+	}
+
+	if email != "" && !s.Config.Emails.AllowMultipleUsersOnOneEmail {
+		existingEmail, err := models.Users.Query(models.SelectWhere.Users.Email.EQ(email)).Exists(ctx, s)
+		if err != nil {
+			return nil, err
+		}
+		if existingEmail {
+			return nil, ErrEmailUsed
+		}
 	}
 
 	passwordHash, err := bcrypt.GenerateFromPassword(plaintextPassword, bcrypt.DefaultCost)

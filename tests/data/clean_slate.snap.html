@@ -561,8 +561,8 @@ http.Header{
 </html>
 ---
 
-[TestCleanSlate/makepost - 1]
-GET http://example.com/makepost
+[TestCleanSlate/newpost - 1]
+GET http://example.com/newpost
 http.Header{
 }
 500 Internal Server Error
@@ -588,25 +588,15 @@ http.Header{
     <title>
       Yapp: Error!
     </title>
-    <section class="hero is-fullheight-with-navbar">
+    <section class="hero">
       <div class="hero-body">
-        <div class="container">
-          <div class="columns is-centered">
-            <div class="column is-four-fifths">
-              <div>
-                <div class="box">
-                  <h1 class="title is-1">
-                    An Error Occurred
-                  </h1>
-                  <hr>
-                  <h3 class="subtitle is-3">
-                    not logged in
-                  </h3>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          not logged in
+        </h3>
       </div>
       <div class="hero-foot">
         <footer class="footer">
@@ -897,8 +887,8 @@ http.Header{
 </html>
 ---
 
-[TestCleanSlate/post_id_greater_than_max_int32 - 1]
-GET http://example.com/post/2147483648
+[TestCleanSlate/post_id_greater_than_max_uint32 - 1]
+GET http://example.com/post/4294967296
 http.Header{
 }
 500 Internal Server Error
@@ -1106,122 +1096,6 @@ http.Header{
         <hr>
         <h3 class="subtitle is-3">
           post not found
-        </h3>
-      </div>
-      <div class="hero-foot">
-        <footer class="footer">
-          <div class="content has-text-centered">
-            <p>
-              <strong>
-                Yapp
-              </strong>
-              by
-              <a href="https://github.com/felixsu7">
-                felixsu7
-              </a>
-              .
-            </p>
-          </div>
-        </footer>
-      </div>
-    </section>
-  </body>
-</html>
----
-
-[TestCleanSlate/newpost - 1]
-GET http://example.com/newpost
-http.Header{
-}
-500 Internal Server Error
-http.Header{
-}
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light dark">
-    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
-    <link rel="manifest" href="/public/site.webmanifest.json">
-    <link rel="stylesheet" href="/public/bulma.min.css">
-    <link rel="stylesheet" href="/public/yapp.css">
-    <script src="/public/htmx.min.js"></script>
-    <script src="/public/alpine.min.js" defer></script>
-    <script src="/public/yapp.js"></script>
-  </head>
-  <body class="has-navbar-fixed-top">
-    <title>
-      Yapp: Error!
-    </title>
-    <section class="hero">
-      <div class="hero-body">
-        <h1 class="title is-1">
-          An Error Occurred
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          not logged in
-        </h3>
-      </div>
-      <div class="hero-foot">
-        <footer class="footer">
-          <div class="content has-text-centered">
-            <p>
-              <strong>
-                Yapp
-              </strong>
-              by
-              <a href="https://github.com/felixsu7">
-                felixsu7
-              </a>
-              .
-            </p>
-          </div>
-        </footer>
-      </div>
-    </section>
-  </body>
-</html>
----
-
-[TestCleanSlate/post_id_greater_than_max_uint32 - 1]
-GET http://example.com/post/4294967296
-http.Header{
-}
-500 Internal Server Error
-http.Header{
-}
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light dark">
-    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
-    <link rel="manifest" href="/public/site.webmanifest.json">
-    <link rel="stylesheet" href="/public/bulma.min.css">
-    <link rel="stylesheet" href="/public/yapp.css">
-    <script src="/public/htmx.min.js"></script>
-    <script src="/public/alpine.min.js" defer></script>
-    <script src="/public/yapp.js"></script>
-  </head>
-  <body class="has-navbar-fixed-top">
-    <title>
-      Yapp: Error!
-    </title>
-    <section class="hero">
-      <div class="hero-body">
-        <h1 class="title is-1">
-          An Error Occurred
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          malformed post id
         </h3>
       </div>
       <div class="hero-foot">

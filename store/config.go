@@ -7,7 +7,7 @@ import (
 	"github.com/ilyakaznacheev/cleanenv"
 )
 
-var ErrPasswordInvaildLength = errors.New("password lengths should be between 1 to 72")
+var ErrPasswordInvalidLength = errors.New("password lengths should be between 1 to 72")
 
 type Config struct {
 	Server struct {
@@ -56,7 +56,7 @@ func LoadConfig(name string) (*Config, error) {
 	}
 
 	if cfg.Passwords.MinLength < 1 || cfg.Passwords.MaxLength > 72 {
-		return nil, ErrPasswordInvaildLength
+		return nil, ErrPasswordInvalidLength
 	}
 
 	return cfg, nil

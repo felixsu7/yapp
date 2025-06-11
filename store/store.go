@@ -49,7 +49,7 @@ func (s *Store) Close() error {
 
 // Redirects calls to s.DB.QueryContext.
 //
-//nolint:ireturn
+
 func (s *Store) QueryContext(ctx context.Context, query string, args ...any) (scan.Rows, error) {
 	return s.DB.QueryContext(ctx, query, args...)
 }

@@ -1,6 +1,6 @@
 
-[TestLoggingIn/registering - 1]
-POST http://example.com/register
+[TestLoggingIn/logging_in_and_out - 1]
+POST http://example.com/login
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
@@ -12,7 +12,7 @@ http.Header{
 
 ---
 
-[TestLoggingIn/registering - 2]
+[TestLoggingIn/logging_in_and_out - 2]
 GET http://example.com/home
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
@@ -129,14 +129,13 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/registering - 3]
-GET http://example.com/newpost
+[TestLoggingIn/logging_in_and_out - 3]
+GET http://example.com/login
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
-200 OK
+500 Internal Server Error
 http.Header{
-    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -156,78 +155,17 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: New Post
+      Yapp: Error!
     </title>
-    <section class="hero is-fullheight-with-navbar">
-      <div class="hero-head">
-        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
-          <div class="navbar-brand">
-            <a class="navbar-item" href="/home">
-              <img class="image" src="/public/icon.svg">
-              <strong class="is-size-4 is-family-code has-text-info">
-                Yapp
-              </strong>
-            </a>
-            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-            </a>
-          </div>
-          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
-            <div class="navbar-start">
-              <div class="navbar-item">
-                <div class="buttons">
-                  <a class="button is-info" href="/postlist">
-                    Post List
-                  </a>
-                </div>
-              </div>
-            </div>
-            <div class="navbar-end">
-              <div class="navbar-item">
-                <div class="buttons">
-                  <a class="button is-info" href="/newpost">
-                    New Post
-                  </a>
-                  <a hx-post="/logout" class="button is-danger">
-                    Logout
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </nav>
-      </div>
+    <section class="hero">
       <div class="hero-body">
-        <div class="container">
-          <div class="columns is-centered">
-            <div class="column is-four-fifths">
-              <div>
-                <div class="box">
-                  <div class="is-pulled-right is-relative"></div>
-                  <h4 class="title is-4">
-                    Test User
-                  </h4>
-                  <h6 class="subtitle is-6">
-                    @test
-                  </h6>
-                  <hr>
-                  <form action="/post" method="POST">
-                    <div>
-                      <textarea class="textarea" rows="7" placeholder="Hello, world!" name="content"></textarea>
-                    </div>
-                    <br>
-                    <div>
-                      <input class="input is-white" type="submit" value="Post">
-                    </div>
-                  </form>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          already logged in
+        </h3>
       </div>
       <div class="hero-foot">
         <footer class="footer">
@@ -250,26 +188,13 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/registering - 4]
-POST http://example.com/post
+[TestLoggingIn/logging_in_and_out - 4]
+GET http://example.com/register
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
-301 Moved Permanently
+500 Internal Server Error
 http.Header{
-    "Location": {"/post/1"},
-}
-
----
-
-[TestLoggingIn/registering - 5]
-GET http://example.com/post/1
-http.Header{
-    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
-}
-200 OK
-http.Header{
-    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -289,74 +214,17 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Test User&#39;s Post
+      Yapp: Error!
     </title>
-    <section class="hero is-fullheight-with-navbar">
-      <div class="hero-head">
-        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
-          <div class="navbar-brand">
-            <a class="navbar-item" href="/home">
-              <img class="image" src="/public/icon.svg">
-              <strong class="is-size-4 is-family-code has-text-info">
-                Yapp
-              </strong>
-            </a>
-            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-            </a>
-          </div>
-          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
-            <div class="navbar-start">
-              <div class="navbar-item">
-                <div class="buttons">
-                  <a class="button is-info" href="/postlist">
-                    Post List
-                  </a>
-                </div>
-              </div>
-            </div>
-            <div class="navbar-end">
-              <div class="navbar-item">
-                <div class="buttons">
-                  <a class="button is-info" href="/newpost">
-                    New Post
-                  </a>
-                  <a hx-post="/logout" class="button is-danger">
-                    Logout
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </nav>
-      </div>
+    <section class="hero">
       <div class="hero-body">
-        <div class="container">
-          <div class="columns is-centered">
-            <div class="column is-four-fifths">
-              <div>
-                <div class="box">
-                  <div class="is-pulled-right is-relative">
-                    <cite class="mr-1">
-                      0s ago.
-                    </cite>
-                  </div>
-                  <h4 class="title is-4">
-                    Test User
-                  </h4>
-                  <h6 class="subtitle is-6">
-                    @test
-                  </h6>
-                  <hr>
-                  <div class="content"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          already logged in
+        </h3>
       </div>
       <div class="hero-foot">
         <footer class="footer">
@@ -379,26 +247,28 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/registering - 6]
-POST http://example.com/post
-http.Header{
-    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
-}
-301 Moved Permanently
-http.Header{
-    "Location": {"/post/2"},
-}
-
----
-
-[TestLoggingIn/registering - 7]
-GET http://example.com/post/2
+[TestLoggingIn/logging_in_and_out - 5]
+POST http://example.com/logout
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
 200 OK
 http.Header{
-    "Content-Type": {"text/html; charset=utf-8"},
+    "Content-Type": {"text/plain; charset=utf-8"},
+    "Hx-Redirect":  {""},
+    "Set-Cookie":   {"session_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax"},
+}
+
+---
+
+[TestLoggingIn/logging_in_and_out - 6]
+GET http://example.com/home
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+500 Internal Server Error
+http.Header{
+    "Set-Cookie": {"session_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax"},
 }
 <!doctype html>
 <html lang="en">
@@ -418,74 +288,140 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Test User&#39;s Post
+      Yapp: Error!
     </title>
-    <section class="hero is-fullheight-with-navbar">
-      <div class="hero-head">
-        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
-          <div class="navbar-brand">
-            <a class="navbar-item" href="/home">
-              <img class="image" src="/public/icon.svg">
-              <strong class="is-size-4 is-family-code has-text-info">
+    <section class="hero">
+      <div class="hero-body">
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          should reauth
+          session does not exist
+        </h3>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
                 Yapp
               </strong>
-            </a>
-            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-            </a>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
           </div>
-          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
-            <div class="navbar-start">
-              <div class="navbar-item">
-                <div class="buttons">
-                  <a class="button is-info" href="/postlist">
-                    Post List
-                  </a>
-                </div>
-              </div>
-            </div>
-            <div class="navbar-end">
-              <div class="navbar-item">
-                <div class="buttons">
-                  <a class="button is-info" href="/newpost">
-                    New Post
-                  </a>
-                  <a hx-post="/logout" class="button is-danger">
-                    Logout
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </nav>
+        </footer>
       </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestLoggingIn/logging_in_and_out - 7]
+GET http://example.com/login
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+500 Internal Server Error
+http.Header{
+    "Set-Cookie": {"session_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax"},
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Error!
+    </title>
+    <section class="hero">
       <div class="hero-body">
-        <div class="container">
-          <div class="columns is-centered">
-            <div class="column is-four-fifths">
-              <div>
-                <div class="box">
-                  <div class="is-pulled-right is-relative">
-                    <cite class="mr-1">
-                      0s ago.
-                    </cite>
-                  </div>
-                  <h4 class="title is-4">
-                    Test User
-                  </h4>
-                  <h6 class="subtitle is-6">
-                    @test
-                  </h6>
-                  <hr>
-                  <div class="content"></div>
-                </div>
-              </div>
-            </div>
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          should reauth
+          session does not exist
+        </h3>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
           </div>
-        </div>
+        </footer>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestLoggingIn/logging_in_and_out - 8]
+GET http://example.com/register
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+500 Internal Server Error
+http.Header{
+    "Set-Cookie": {"session_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax"},
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Error!
+    </title>
+    <section class="hero">
+      <div class="hero-body">
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          should reauth
+          session does not exist
+        </h3>
       </div>
       <div class="hero-foot">
         <footer class="footer">

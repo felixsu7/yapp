@@ -2,6 +2,7 @@ package ui
 
 import (
 	"time"
+	"yapp/handler"
 
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
@@ -20,7 +21,7 @@ func PostPage(session SessionProps, post PostProps) Node {
 }
 
 func NewPostPage(session SessionProps) Node {
-	body := Form(Action("/post"), Method("POST"),
+	body := Form(Action(handler.RoutePost), Method("POST"),
 		Div(Textarea(Class("textarea"), Rows("7"), Placeholder("Hello, world!"), Name("content"))),
 		Br(),
 		Div(Input(Class("input is-white"), Type("submit"), Value("Post"))),

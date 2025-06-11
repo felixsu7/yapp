@@ -2,6 +2,7 @@ package ui
 
 import (
 	"os"
+	"yapp/handler"
 
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
@@ -38,9 +39,9 @@ func baseLayout(titleText string, body Node) Node {
 }
 
 func stylesheet(src string) Node {
-	return Link(Rel("stylesheet"), Href("/public/"+src))
+	return Link(Rel("stylesheet"), Href(handler.RoutePublicDir+src))
 }
 
 func script(src string, deferred bool) Node {
-	return Script(Src("/public/"+src), If(deferred, Defer()))
+	return Script(Src(handler.RoutePublicDir+src), If(deferred, Defer()))
 }

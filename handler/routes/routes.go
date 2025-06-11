@@ -12,19 +12,7 @@ import (
 func New(ctx *handler.Context) *handler.CustomRouter {
 	r := handler.NewCustomRouter(ctx) //nolint:varnamelen
 
-	r.UseErrorHandler(func(ctx *handler.Context, err error) {
-		header := "An Error Occurred"
-		description := err.Error()
-		code := http.StatusInternalServerError
-
-		page := ui.ErrorPage(header, description)
-
-		ctx.W.WriteHeader(code)
-		if rerr := page.Render(ctx.W); rerr != nil {
-			slog.Error("unexpected error", slog.Any("rendering_error", rerr), slog.Any("handler_error", err))
-		}
-	})
-
+	r.UseErrorHandler(errorHandler)
 	r.Use(handler.RequestLogger)
 	r.Use(handler.ResponseLogger)
 
@@ -38,37 +26,52 @@ func New(ctx *handler.Context) *handler.CustomRouter {
 	})
 
 	r.Handle("GET /{$}", func(ctx *handler.Context) error {
-		http.Redirect(ctx.W, ctx.R, "/home", http.StatusMovedPermanently)
+		http.Redirect(ctx.W, ctx.R, handler.RouteIndex, http.StatusMovedPermanently)
 
 		return nil
 	})
 
-	r.Handle("/favicon.ico", func(ctx *handler.Context) error {
-		http.Redirect(ctx.W, ctx.R, "/public/favicon.ico", http.StatusMovedPermanently)
+	r.Handle(handler.RouteOldFavicon, func(ctx *handler.Context) error {
+		http.Redirect(ctx.W, ctx.R, handler.RouteNewFavicon, http.StatusMovedPermanently)
 
 		return nil
 	})
 
-	r.Handle("GET /public/", func(ctx *handler.Context) error {
-		http.ServeFileFS(ctx.W, ctx.R, yapp.PublicFiles(), ctx.R.URL.Path)
+	publicFS := yapp.PublicFiles()
+
+	r.Get(handler.RoutePublicDir, func(ctx *handler.Context) error {
+		http.ServeFileFS(ctx.W, ctx.R, publicFS, ctx.R.URL.Path)
 
 		return nil
 	})
 
 	r.Use(handler.SessionLoader)
 
-	r.Handle("GET /home", HomePage)
-	r.Handle("GET /register", RegisterPage)
-	r.Handle("GET /login", LoginPage)
+	r.Get(handler.RouteHome, HomePage)
+	r.Get(handler.RouteRegister, RegisterPage)
+	r.Get(handler.RouteLogin, LoginPage)
 
-	r.Handle("POST /register", RegisterSubmit)
-	r.Handle("POST /login", LoginSubmit)
-	r.Handle("POST /logout", Logout)
+	r.Post(handler.RouteRegister, RegisterSubmit)
+	r.Post(handler.RouteLogin, LoginSubmit)
+	r.Post(handler.RouteLogout, Logout)
 
-	r.Handle("GET /post/{id}", ViewPost)
-	r.Handle("GET /newpost", ViewNewPost)
-	r.Handle("GET /postlist", ViewPostList)
-	r.Handle("POST /post", PostPost)
+	r.Get(handler.RouteViewPost, ViewPost)
+	r.Get(handler.RouteNewPost, ViewNewPost)
+	r.Get(handler.RoutePostList, ViewPostList)
+	r.Post(handler.RoutePost, PostPost)
 
 	return r
+}
+
+func errorHandler(ctx *handler.Context, err error) {
+	header := "An Error Occurred"
+	description := err.Error()
+	code := http.StatusInternalServerError
+
+	page := ui.ErrorPage(header, description)
+
+	ctx.W.WriteHeader(code)
+	if rerr := page.Render(ctx.W); rerr != nil {
+		slog.Error("unexpected error", slog.Any("rendering_error", rerr), slog.Any("handler_error", err))
+	}
 }
