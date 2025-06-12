@@ -48,9 +48,7 @@ func (s *Store) Close() error {
 }
 
 // Redirects calls to s.DB.QueryContext.
-//
-
-func (s *Store) QueryContext(ctx context.Context, query string, args ...any) (scan.Rows, error) {
+func (s *Store) QueryContext(ctx context.Context, query string, args ...any) (scan.Rows, error) { //nolint:ireturn
 	return s.DB.QueryContext(ctx, query, args...)
 }
 

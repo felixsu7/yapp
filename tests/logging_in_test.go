@@ -2,83 +2,80 @@ package tests
 
 import (
 	"net/http"
-	"net/http/httptest"
 	"net/url"
 	"strings"
 	"testing"
 )
 
+var formHeaders = helperFormHeaders() //nolint:gochecknoglobals
+
 func TestLoggingIn(t *testing.T) {
 	router := helperNewRouter(t)
-	get := helperRequesterMaker(t, router, http.MethodGet, nil)
-	post := helperRequesterMaker(t, router, http.MethodPost, nil)
 
 	t.Run("registering with display name", func(t *testing.T) {
-		snapshotHTML := helperSnapshotMaker(helperSnapConfig("registering_with_display_name"))
+		snapshotHTML := helperSnapConfig("registering_with_display_name")
 
 		formData := helperRegisterForm("test", "test@example.com", "qwertyuiop123", "Test User")
 		formHeaders := helperFormHeaders()
 
-		postedW, postedR := post("/register", formHeaders, []byte(formData.Encode()))
-		snapshotHTML(t, postedW, postedR)
+		cookies := testRequest{
+			path:         "/register",
+			method:       http.MethodPost,
+			body:         formData,
+			cookies:      []*http.Cookie{},
+			extraHeaders: formHeaders,
+		}.do(t, snapshotHTML, router)
 
-		cookies := helperExtractCookies(postedW)
+		authedParent := testRequest{
+			cookies: cookies,
+		}
 
-		authedGet := helperRequestAndSnapshotMaker(helperRequesterMaker(t, router, http.MethodGet, cookies), snapshotHTML)
-		authedPost := helperRequestAndSnapshotMaker(helperRequesterMaker(t, router, http.MethodPost, cookies), snapshotHTML)
+		testRequest{path: "/home"}.merge(authedParent).do(t, snapshotHTML, router)
+		testRequest{path: "/newpost"}.merge(authedParent).do(t, snapshotHTML, router)
+		testRequest{path: "/post", method: http.MethodPost, extraHeaders: formHeaders, body: helperNewPostForm("Test")}.merge(authedParent).do(t, snapshotHTML, router)
+		testRequest{path: "/post/1"}.merge(authedParent).do(t, snapshotHTML, router)
 
-		authedGet(t, "/home", nil, nil)
-		authedGet(t, "/newpost", nil, nil)
-		authedPost(t, "/post", formHeaders, []byte(helperNewPostForm("Test").Encode()))
-		authedGet(t, "/post/1", nil, nil)
+		testRequest{path: "/post", method: http.MethodPost, extraHeaders: formHeaders, body: helperNewPostForm("Hello, world!!!!")}.merge(authedParent).do(t, snapshotHTML, router)
+		testRequest{path: "/post/2"}.merge(authedParent).do(t, snapshotHTML, router)
+		testRequest{path: "/postlist"}.merge(authedParent).do(t, snapshotHTML, router)
 
-		authedPost(t, "/post", formHeaders, []byte(helperNewPostForm("Hello, world!!!!").Encode()))
-		authedGet(t, "/post/2", nil, nil)
-		authedGet(t, "/postlist", nil, nil)
-
-		authedPost(t, "/post", formHeaders, []byte(helperNewPostForm("Hello!\nWorld!\nTest!").Encode()))
-		authedPost(t, "/post", formHeaders, []byte(helperNewPostForm("Test!\nWorld!\nHello!").Encode()))
-		authedGet(t, "/postlist", nil, nil)
-		res, req := get("/postlist", nil, nil)
-		snapshotHTML(t, res, req)
+		testRequest{path: "/post", method: http.MethodPost, extraHeaders: formHeaders, body: helperNewPostForm("Hello!\nWorld!\nTest!")}.merge(authedParent).do(t, snapshotHTML, router)
+		testRequest{path: "/post", method: http.MethodPost, extraHeaders: formHeaders, body: helperNewPostForm("Test!\nWorld!\nHello!")}.merge(authedParent).do(t, snapshotHTML, router)
+		testRequest{path: "/postlist"}.merge(authedParent).do(t, snapshotHTML, router)
+		testRequest{path: "/postlist"}.do(t, snapshotHTML, router)
 	})
 
 	t.Run("registering with no display name", func(t *testing.T) {
-		snapshotHTML := helperSnapshotMaker(helperSnapConfig("registering_with_no_display_name"))
+		snapshotHTML := helperSnapConfig("registering_with_no_display_name")
 
 		formData := helperRegisterForm("testalt", "testalt@example.net", "mnbvcxz098", "")
-		formHeaders := helperFormHeaders()
 
-		postedW, postedR := post("/register", formHeaders, []byte(formData.Encode()))
-		snapshotHTML(t, postedW, postedR)
+		cookies := testRequest{path: "/register", method: http.MethodPost, extraHeaders: formHeaders, body: formData}.do(t, snapshotHTML, router)
 
-		cookies := helperExtractCookies(postedW)
+		authedParent := testRequest{
+			cookies: cookies,
+		}
 
-		authedGet := helperRequestAndSnapshotMaker(helperRequesterMaker(t, router, http.MethodGet, cookies), snapshotHTML)
-		authedPost := helperRequestAndSnapshotMaker(helperRequesterMaker(t, router, http.MethodPost, cookies), snapshotHTML)
+		testRequest{path: "/post", method: http.MethodPost, extraHeaders: formHeaders, body: helperNewPostForm("QWERTY")}.merge(authedParent).do(t, snapshotHTML, router)
+		testRequest{path: "/post", method: http.MethodPost, extraHeaders: formHeaders, body: helperNewPostForm("ZXCVBNM")}.merge(authedParent).do(t, snapshotHTML, router)
+		testRequest{path: "/post", method: http.MethodPost, extraHeaders: formHeaders, body: helperNewPostForm("\nA\nB\nC\nD\n")}.merge(authedParent).do(t, snapshotHTML, router)
 
-		authedPost(t, "/post", formHeaders, []byte(helperNewPostForm("QWERTY").Encode()))
-		authedPost(t, "/post", formHeaders, []byte(helperNewPostForm("ZXCVBNM").Encode()))
-		authedPost(t, "/post", formHeaders, []byte(helperNewPostForm("\nA\nB\nC\nD\n").Encode()))
+		testRequest{path: "/post/5"}.merge(authedParent).do(t, snapshotHTML, router)
+		testRequest{path: "/post/6"}.merge(authedParent).do(t, snapshotHTML, router)
+		testRequest{path: "/post/7"}.merge(authedParent).do(t, snapshotHTML, router)
 
-		authedGet(t, "/post/5", nil, nil)
-		authedGet(t, "/post/6", nil, nil)
-		authedGet(t, "/post/7", nil, nil)
+		testRequest{path: "/post/8"}.merge(authedParent).do(t, snapshotHTML, router)
 
-		authedGet(t, "/post/8", nil, nil)
-
-		authedGet(t, "/postlist", nil, nil)
+		testRequest{path: "/postlist"}.merge(authedParent).do(t, snapshotHTML, router)
 	})
 
 	t.Run("invalid registers", func(t *testing.T) {
-		snapshotHTML := helperSnapshotMaker(helperSnapConfig("invalid_registers"))
+		snapshotHTML := helperSnapConfig("invalid_registers")
 
-		formHeaders := helperFormHeaders()
 		helper := func(username, email, password, displayName string) {
 			t.Helper()
 			formData := helperRegisterForm(username, email, password, displayName)
-			postedW, postedR := post("/register", formHeaders, []byte(formData.Encode()))
-			snapshotHTML(t, postedW, postedR)
+			testRequest{path: "/register", method: http.MethodPost, extraHeaders: formHeaders, body: formData}.do(t, snapshotHTML, router)
 		}
 
 		helper("", "", "", "")
@@ -96,55 +93,48 @@ func TestLoggingIn(t *testing.T) {
 	})
 
 	t.Run("logging in and out", func(t *testing.T) {
-		snapshotHTML := helperSnapshotMaker(helperSnapConfig("logging_in_and_out"))
-		formHeaders := helperFormHeaders()
+		snapshotHTML := helperSnapConfig("logging_in_and_out")
 
-		formData := make(url.Values)
-		formData.Set("username", "test")
-		formData.Set("password", "qwertyuiop123")
+		formData := helperLoginForm("test", "qwertyuiop123")
 
-		postedW, postedR := post("/login", formHeaders, []byte(formData.Encode()))
-		snapshotHTML(t, postedW, postedR)
+		cookies := testRequest{path: "/login", method: http.MethodPost, extraHeaders: formHeaders, body: formData}.do(t, snapshotHTML, router)
+		authedParent := testRequest{
+			cookies: cookies,
+		}
 
-		cookies := helperExtractCookies(postedW)
-
-		authedGet := helperRequestAndSnapshotMaker(helperRequesterMaker(t, router, http.MethodGet, cookies), snapshotHTML)
-		authedPost := helperRequestAndSnapshotMaker(helperRequesterMaker(t, router, http.MethodPost, cookies), snapshotHTML)
-		authedGet(t, "/home", nil, nil)
-		authedGet(t, "/login", nil, nil)
-		authedGet(t, "/register", nil, nil)
-		authedPost(t, "/logout", nil, nil)
-		authedGet(t, "/home", nil, nil)
-		authedGet(t, "/login", nil, nil)
-		authedGet(t, "/register", nil, nil)
+		testRequest{path: "/home"}.merge(authedParent).do(t, snapshotHTML, router)
+		testRequest{path: "/login"}.merge(authedParent).do(t, snapshotHTML, router)
+		testRequest{path: "/register"}.merge(authedParent).do(t, snapshotHTML, router)
+		testRequest{path: "/logout", method: http.MethodPost}.merge(authedParent).do(t, snapshotHTML, router)
+		testRequest{path: "/home"}.merge(authedParent).do(t, snapshotHTML, router)
+		testRequest{path: "/login"}.merge(authedParent).do(t, snapshotHTML, router)
+		testRequest{path: "/register"}.merge(authedParent).do(t, snapshotHTML, router)
 	})
 }
 
-func helperRequestAndSnapshotMaker(requester func(string, http.Header, []byte) (*httptest.ResponseRecorder, *http.Request), snapshot func(*testing.T, *httptest.ResponseRecorder, *http.Request)) func(t *testing.T, url string, headers http.Header, body []byte) (*httptest.ResponseRecorder, *http.Request) {
-	return func(t *testing.T, url string, headers http.Header, body []byte) (*httptest.ResponseRecorder, *http.Request) {
-		t.Helper()
-		res, req := requester(url, headers, body)
-		snapshot(t, res, req)
-
-		return res, req
-	}
-}
-
-func helperNewPostForm(content string) url.Values {
+func helperNewPostForm(content string) []byte {
 	formData := make(url.Values)
 	formData.Set("content", content)
 
-	return formData
+	return []byte(formData.Encode())
 }
 
-func helperRegisterForm(username, email, password, displayName string) url.Values {
+func helperLoginForm(username, password string) []byte {
+	formData := make(url.Values)
+	formData.Set("username", username)
+	formData.Set("password", password)
+
+	return []byte(formData.Encode())
+}
+
+func helperRegisterForm(username, email, password, displayName string) []byte {
 	formData := make(url.Values)
 	formData.Set("username", username)
 	formData.Set("email", email)
 	formData.Set("password", password)
 	formData.Set("display_name", displayName)
 
-	return formData
+	return []byte(formData.Encode())
 }
 
 func helperFormHeaders() http.Header {
@@ -152,18 +142,4 @@ func helperFormHeaders() http.Header {
 	postedHeaders.Set("Content-Type", "application/x-www-form-urlencoded")
 
 	return postedHeaders
-}
-
-func helperExtractCookies(w *httptest.ResponseRecorder) []*http.Cookie {
-	cookies := make([]*http.Cookie, len(w.Header().Values("Set-Cookie")))
-
-	for idx, value := range w.Header().Values("Set-Cookie") {
-		cookie, err := http.ParseSetCookie(value)
-		if err != nil {
-			panic(err)
-		}
-		cookies[idx] = cookie
-	}
-
-	return cookies
 }

@@ -1,9 +1,11 @@
 
-[TestLoggingIn/registering_with_display_name - 1]
+[TestLoggingIn/registering_with_display_name/#00 - 1]
 POST http://example.com/register
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
+display_name=Test+User&email=test%40example.com&password=qwertyuiop123&username=test
+=====
 301 Moved Permanently
 http.Header{
     "Location":   {"/home"},
@@ -12,11 +14,13 @@ http.Header{
 
 ---
 
-[TestLoggingIn/registering_with_display_name - 2]
+[TestLoggingIn/registering_with_display_name/#01 - 1]
 GET http://example.com/home
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
+<empty request body>
+=====
 200 OK
 http.Header{
     "Content-Type": {"text/html; charset=utf-8"},
@@ -129,11 +133,13 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/registering_with_display_name - 3]
+[TestLoggingIn/registering_with_display_name/#02 - 1]
 GET http://example.com/newpost
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
+<empty request body>
+=====
 200 OK
 http.Header{
     "Content-Type": {"text/html; charset=utf-8"},
@@ -250,12 +256,14 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/registering_with_display_name - 4]
+[TestLoggingIn/registering_with_display_name/#03 - 1]
 POST http://example.com/post
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
     "Cookie":       {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
+content=Test
+=====
 301 Moved Permanently
 http.Header{
     "Location": {"/post/1"},
@@ -263,11 +271,13 @@ http.Header{
 
 ---
 
-[TestLoggingIn/registering_with_display_name - 5]
+[TestLoggingIn/registering_with_display_name/#04 - 1]
 GET http://example.com/post/1
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
+<empty request body>
+=====
 200 OK
 http.Header{
     "Content-Type": {"text/html; charset=utf-8"},
@@ -382,12 +392,14 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/registering_with_display_name - 6]
+[TestLoggingIn/registering_with_display_name/#05 - 1]
 POST http://example.com/post
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
     "Cookie":       {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
+content=Hello%2C+world%21%21%21%21
+=====
 301 Moved Permanently
 http.Header{
     "Location": {"/post/2"},
@@ -395,11 +407,13 @@ http.Header{
 
 ---
 
-[TestLoggingIn/registering_with_display_name - 7]
+[TestLoggingIn/registering_with_display_name/#06 - 1]
 GET http://example.com/post/2
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
+<empty request body>
+=====
 200 OK
 http.Header{
     "Content-Type": {"text/html; charset=utf-8"},
@@ -514,11 +528,13 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/registering_with_display_name - 8]
+[TestLoggingIn/registering_with_display_name/#07 - 1]
 GET http://example.com/postlist
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
+<empty request body>
+=====
 200 OK
 http.Header{
     "Content-Type": {"text/html; charset=utf-8"},
@@ -654,12 +670,14 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/registering_with_display_name - 9]
+[TestLoggingIn/registering_with_display_name/#08 - 1]
 POST http://example.com/post
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
     "Cookie":       {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
+content=Hello%21%0AWorld%21%0ATest%21
+=====
 301 Moved Permanently
 http.Header{
     "Location": {"/post/3"},
@@ -667,12 +685,14 @@ http.Header{
 
 ---
 
-[TestLoggingIn/registering_with_display_name - 10]
+[TestLoggingIn/registering_with_display_name/#09 - 1]
 POST http://example.com/post
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
     "Cookie":       {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
+content=Test%21%0AWorld%21%0AHello%21
+=====
 301 Moved Permanently
 http.Header{
     "Location": {"/post/4"},
@@ -680,11 +700,13 @@ http.Header{
 
 ---
 
-[TestLoggingIn/registering_with_display_name - 11]
+[TestLoggingIn/registering_with_display_name/#10 - 1]
 GET http://example.com/postlist
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
+<empty request body>
+=====
 200 OK
 http.Header{
     "Content-Type": {"text/html; charset=utf-8"},
@@ -872,10 +894,12 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/registering_with_display_name - 12]
+[TestLoggingIn/registering_with_display_name/#11 - 1]
 GET http://example.com/postlist
 http.Header{
 }
+<empty request body>
+=====
 200 OK
 http.Header{
     "Content-Type": {"text/html; charset=utf-8"},

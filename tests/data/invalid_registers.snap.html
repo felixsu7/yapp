@@ -1,9 +1,11 @@
 
-[TestLoggingIn/invalid_registers - 1]
+[TestLoggingIn/invalid_registers/#00 - 1]
 POST http://example.com/register
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
+display_name=&email=&password=&username=
+=====
 500 Internal Server Error
 http.Header{
 }
@@ -42,11 +44,13 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/invalid_registers - 2]
+[TestLoggingIn/invalid_registers/#01 - 1]
 POST http://example.com/register
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
+display_name=&email=a%40a&password=qwertyiop&username=test
+=====
 500 Internal Server Error
 http.Header{
 }
@@ -85,11 +89,13 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/invalid_registers - 3]
+[TestLoggingIn/invalid_registers/#02 - 1]
 POST http://example.com/register
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
+display_name=&email=test%40example.com&password=poiuytrewq&username=test123
+=====
 500 Internal Server Error
 http.Header{
 }
@@ -128,11 +134,13 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/invalid_registers - 4]
+[TestLoggingIn/invalid_registers/#03 - 1]
 POST http://example.com/register
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
+display_name=&email=invalid_email&password=1234567890&username=test0
+=====
 500 Internal Server Error
 http.Header{
 }
@@ -171,11 +179,13 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/invalid_registers - 5]
+[TestLoggingIn/invalid_registers/#04 - 1]
 POST http://example.com/register
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
+display_name=&email=a%40z&password=idkanymore&username=username+with+spaces
+=====
 500 Internal Server Error
 http.Header{
 }
@@ -214,11 +224,13 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/invalid_registers - 6]
+[TestLoggingIn/invalid_registers/#05 - 1]
 POST http://example.com/register
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
+display_name=&email=&password=password&username=test098
+=====
 500 Internal Server Error
 http.Header{
 }
@@ -257,11 +269,13 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/invalid_registers - 7]
+[TestLoggingIn/invalid_registers/#06 - 1]
 POST http://example.com/register
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
+display_name=&email=a%40h&password=asdfghjkl&username=%5Buser%24name%5D
+=====
 500 Internal Server Error
 http.Header{
 }
@@ -300,11 +314,13 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/invalid_registers - 8]
+[TestLoggingIn/invalid_registers/#07 - 1]
 POST http://example.com/register
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
+display_name=&email=a%40l&password=qwertyiop&username=abc
+=====
 500 Internal Server Error
 http.Header{
 }
@@ -343,11 +359,13 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/invalid_registers - 9]
+[TestLoggingIn/invalid_registers/#08 - 1]
 POST http://example.com/register
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
+display_name=&email=a%40b&password=1234567890&username=qwertyuiopasdfghjklzxcvbnm
+=====
 500 Internal Server Error
 http.Header{
 }
@@ -386,11 +404,13 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/invalid_registers - 10]
+[TestLoggingIn/invalid_registers/#09 - 1]
 POST http://example.com/register
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
+display_name=&email=a%40b&password=1234&username=tester
+=====
 500 Internal Server Error
 http.Header{
 }
@@ -429,11 +449,13 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/invalid_registers - 11]
+[TestLoggingIn/invalid_registers/#10 - 1]
 POST http://example.com/register
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
+display_name=&email=a%40b&password=123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234&username=test123
+=====
 500 Internal Server Error
 http.Header{
 }

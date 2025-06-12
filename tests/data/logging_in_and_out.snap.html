@@ -1,9 +1,11 @@
 
-[TestLoggingIn/logging_in_and_out - 1]
+[TestLoggingIn/logging_in_and_out/#00 - 1]
 POST http://example.com/login
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
+password=qwertyuiop123&username=test
+=====
 301 Moved Permanently
 http.Header{
     "Location":   {"/home"},
@@ -12,11 +14,13 @@ http.Header{
 
 ---
 
-[TestLoggingIn/logging_in_and_out - 2]
+[TestLoggingIn/logging_in_and_out/#01 - 1]
 GET http://example.com/home
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
+<empty request body>
+=====
 200 OK
 http.Header{
     "Content-Type": {"text/html; charset=utf-8"},
@@ -129,11 +133,13 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/logging_in_and_out - 3]
+[TestLoggingIn/logging_in_and_out/#02 - 1]
 GET http://example.com/login
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
+<empty request body>
+=====
 500 Internal Server Error
 http.Header{
 }
@@ -172,11 +178,13 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/logging_in_and_out - 4]
+[TestLoggingIn/logging_in_and_out/#03 - 1]
 GET http://example.com/register
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
+<empty request body>
+=====
 500 Internal Server Error
 http.Header{
 }
@@ -215,11 +223,13 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/logging_in_and_out - 5]
+[TestLoggingIn/logging_in_and_out/#04 - 1]
 POST http://example.com/logout
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
+<empty request body>
+=====
 200 OK
 http.Header{
     "Content-Type": {"text/plain; charset=utf-8"},
@@ -229,11 +239,13 @@ http.Header{
 
 ---
 
-[TestLoggingIn/logging_in_and_out - 6]
+[TestLoggingIn/logging_in_and_out/#05 - 1]
 GET http://example.com/home
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
+<empty request body>
+=====
 500 Internal Server Error
 http.Header{
     "Set-Cookie": {"session_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax"},
@@ -274,11 +286,13 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/logging_in_and_out - 7]
+[TestLoggingIn/logging_in_and_out/#06 - 1]
 GET http://example.com/login
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
+<empty request body>
+=====
 500 Internal Server Error
 http.Header{
     "Set-Cookie": {"session_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax"},
@@ -319,11 +333,13 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/logging_in_and_out - 8]
+[TestLoggingIn/logging_in_and_out/#07 - 1]
 GET http://example.com/register
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
+<empty request body>
+=====
 500 Internal Server Error
 http.Header{
     "Set-Cookie": {"session_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax"},
