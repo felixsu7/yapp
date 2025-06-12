@@ -5,6 +5,7 @@ package factory
 
 import (
 	"context"
+	"database/sql"
 	"testing"
 	"time"
 
@@ -36,18 +37,32 @@ func (mods PostModSlice) Apply(ctx context.Context, n *PostTemplate) {
 type PostTemplate struct {
 	ID         func() int32
 	Content    func() []byte
-	Creation   func() time.Time
-	Author     func() int32
-	Visibility func() int32
+	PostedAt   func() time.Time
+	AuthorID   func() int32
+	BoardID    func() int32
+	ReplyingTo func() sql.Null[int32]
 
 	r postR
 	f *Factory
 }
 
 type postR struct {
-	AuthorUser *postRAuthorUserR
+	ReplyingTo         *postRReplyingToR
+	ReverseReplyingTos []*postRReverseReplyingTosR
+	Board              *postRBoardR
+	AuthorUser         *postRAuthorUserR
 }
 
+type postRReplyingToR struct {
+	o *PostTemplate
+}
+type postRReverseReplyingTosR struct {
+	number int
+	o      *PostTemplate
+}
+type postRBoardR struct {
+	o *BoardTemplate
+}
 type postRAuthorUserR struct {
 	o *UserTemplate
 }
@@ -62,10 +77,37 @@ func (o *PostTemplate) Apply(ctx context.Context, mods ...PostMod) {
 // setModelRels creates and sets the relationships on *models.Post
 // according to the relationships in the template. Nothing is inserted into the db
 func (t PostTemplate) setModelRels(o *models.Post) {
+	if t.r.ReplyingTo != nil {
+		rel := t.r.ReplyingTo.o.Build()
+		rel.R.ReplyingTo = o
+		o.ReplyingTo = sql.Null[int32]{V: rel.ID, Valid: true} // h2
+		o.R.ReplyingTo = rel
+	}
+
+	if t.r.ReverseReplyingTos != nil {
+		rel := models.PostSlice{}
+		for _, r := range t.r.ReverseReplyingTos {
+			related := r.o.BuildMany(r.number)
+			for _, rel := range related {
+				rel.ReplyingTo = sql.Null[int32]{V: o.ID, Valid: true} // h2
+				rel.R.ReverseReplyingTos = append(rel.R.ReverseReplyingTos, o)
+			}
+			rel = append(rel, related...)
+		}
+		o.R.ReverseReplyingTos = rel
+	}
+
+	if t.r.Board != nil {
+		rel := t.r.Board.o.Build()
+		rel.R.Posts = append(rel.R.Posts, o)
+		o.BoardID = rel.ID // h2
+		o.R.Board = rel
+	}
+
 	if t.r.AuthorUser != nil {
 		rel := t.r.AuthorUser.o.Build()
 		rel.R.AuthorPosts = append(rel.R.AuthorPosts, o)
-		o.Author = rel.ID // h2
+		o.AuthorID = rel.ID // h2
 		o.R.AuthorUser = rel
 	}
 }
@@ -83,17 +125,21 @@ func (o PostTemplate) BuildSetter() *models.PostSetter {
 		val := o.Content()
 		m.Content = &val
 	}
-	if o.Creation != nil {
-		val := o.Creation()
-		m.Creation = &val
+	if o.PostedAt != nil {
+		val := o.PostedAt()
+		m.PostedAt = &val
 	}
-	if o.Author != nil {
-		val := o.Author()
-		m.Author = &val
+	if o.AuthorID != nil {
+		val := o.AuthorID()
+		m.AuthorID = &val
 	}
-	if o.Visibility != nil {
-		val := o.Visibility()
-		m.Visibility = &val
+	if o.BoardID != nil {
+		val := o.BoardID()
+		m.BoardID = &val
+	}
+	if o.ReplyingTo != nil {
+		val := o.ReplyingTo()
+		m.ReplyingTo = &val
 	}
 
 	return m
@@ -123,14 +169,17 @@ func (o PostTemplate) Build() *models.Post {
 	if o.Content != nil {
 		m.Content = o.Content()
 	}
-	if o.Creation != nil {
-		m.Creation = o.Creation()
+	if o.PostedAt != nil {
+		m.PostedAt = o.PostedAt()
 	}
-	if o.Author != nil {
-		m.Author = o.Author()
+	if o.AuthorID != nil {
+		m.AuthorID = o.AuthorID()
 	}
-	if o.Visibility != nil {
-		m.Visibility = o.Visibility()
+	if o.BoardID != nil {
+		m.BoardID = o.BoardID()
+	}
+	if o.ReplyingTo != nil {
+		m.ReplyingTo = o.ReplyingTo()
 	}
 
 	o.setModelRels(m)
@@ -156,13 +205,17 @@ func ensureCreatablePost(m *models.PostSetter) {
 		val := random___byte(nil)
 		m.Content = &val
 	}
-	if m.Creation == nil {
+	if m.PostedAt == nil {
 		val := random_time_Time(nil)
-		m.Creation = &val
+		m.PostedAt = &val
 	}
-	if m.Author == nil {
+	if m.AuthorID == nil {
 		val := random_int32(nil)
-		m.Author = &val
+		m.AuthorID = &val
+	}
+	if m.BoardID == nil {
+		val := random_int32(nil)
+		m.BoardID = &val
 	}
 }
 
@@ -171,6 +224,38 @@ func ensureCreatablePost(m *models.PostSetter) {
 // any required relationship should have already exist on the model
 func (o *PostTemplate) insertOptRels(ctx context.Context, exec bob.Executor, m *models.Post) (context.Context, error) {
 	var err error
+
+	isReplyingToDone, _ := postRelReplyingToCtx.Value(ctx)
+	if !isReplyingToDone && o.r.ReplyingTo != nil {
+		ctx = postRelReplyingToCtx.WithValue(ctx, true)
+		var rel0 *models.Post
+		ctx, rel0, err = o.r.ReplyingTo.o.create(ctx, exec)
+		if err != nil {
+			return ctx, err
+		}
+		err = m.AttachReplyingTo(ctx, exec, rel0)
+		if err != nil {
+			return ctx, err
+		}
+
+	}
+
+	isReverseReplyingTosDone, _ := postRelReverseReplyingTosCtx.Value(ctx)
+	if !isReverseReplyingTosDone && o.r.ReverseReplyingTos != nil {
+		ctx = postRelReverseReplyingTosCtx.WithValue(ctx, true)
+		for _, r := range o.r.ReverseReplyingTos {
+			var rel1 models.PostSlice
+			ctx, rel1, err = r.o.createMany(ctx, exec, r.number)
+			if err != nil {
+				return ctx, err
+			}
+
+			err = m.AttachReverseReplyingTos(ctx, exec, rel1...)
+			if err != nil {
+				return ctx, err
+			}
+		}
+	}
 
 	return ctx, err
 }
@@ -214,19 +299,33 @@ func (o *PostTemplate) create(ctx context.Context, exec bob.Executor) (context.C
 	opt := o.BuildSetter()
 	ensureCreatablePost(opt)
 
-	if o.r.AuthorUser == nil {
-		PostMods.WithNewAuthorUser().Apply(ctx, o)
+	if o.r.Board == nil {
+		PostMods.WithNewBoard().Apply(ctx, o)
 	}
 
-	rel0, ok := userCtx.Value(ctx)
+	rel2, ok := boardCtx.Value(ctx)
 	if !ok {
-		ctx, rel0, err = o.r.AuthorUser.o.create(ctx, exec)
+		ctx, rel2, err = o.r.Board.o.create(ctx, exec)
 		if err != nil {
 			return ctx, nil, err
 		}
 	}
 
-	opt.Author = &rel0.ID
+	opt.BoardID = &rel2.ID
+
+	if o.r.AuthorUser == nil {
+		PostMods.WithNewAuthorUser().Apply(ctx, o)
+	}
+
+	rel3, ok := userCtx.Value(ctx)
+	if !ok {
+		ctx, rel3, err = o.r.AuthorUser.o.create(ctx, exec)
+		if err != nil {
+			return ctx, nil, err
+		}
+	}
+
+	opt.AuthorID = &rel3.ID
 
 	m, err := models.Posts.Insert(opt).One(ctx, exec)
 	if err != nil {
@@ -234,7 +333,8 @@ func (o *PostTemplate) create(ctx context.Context, exec bob.Executor) (context.C
 	}
 	ctx = postCtx.WithValue(ctx, m)
 
-	m.R.AuthorUser = rel0
+	m.R.Board = rel2
+	m.R.AuthorUser = rel3
 
 	ctx, err = o.insertOptRels(ctx, exec, m)
 	return ctx, m, err
@@ -297,9 +397,10 @@ func (m postMods) RandomizeAllColumns(f *faker.Faker) PostMod {
 	return PostModSlice{
 		PostMods.RandomID(f),
 		PostMods.RandomContent(f),
-		PostMods.RandomCreation(f),
-		PostMods.RandomAuthor(f),
-		PostMods.RandomVisibility(f),
+		PostMods.RandomPostedAt(f),
+		PostMods.RandomAuthorID(f),
+		PostMods.RandomBoardID(f),
+		PostMods.RandomReplyingTo(f),
 	}
 }
 
@@ -366,94 +467,147 @@ func (m postMods) RandomContent(f *faker.Faker) PostMod {
 }
 
 // Set the model columns to this value
-func (m postMods) Creation(val time.Time) PostMod {
+func (m postMods) PostedAt(val time.Time) PostMod {
 	return PostModFunc(func(_ context.Context, o *PostTemplate) {
-		o.Creation = func() time.Time { return val }
+		o.PostedAt = func() time.Time { return val }
 	})
 }
 
 // Set the Column from the function
-func (m postMods) CreationFunc(f func() time.Time) PostMod {
+func (m postMods) PostedAtFunc(f func() time.Time) PostMod {
 	return PostModFunc(func(_ context.Context, o *PostTemplate) {
-		o.Creation = f
+		o.PostedAt = f
 	})
 }
 
 // Clear any values for the column
-func (m postMods) UnsetCreation() PostMod {
+func (m postMods) UnsetPostedAt() PostMod {
 	return PostModFunc(func(_ context.Context, o *PostTemplate) {
-		o.Creation = nil
+		o.PostedAt = nil
 	})
 }
 
 // Generates a random value for the column using the given faker
 // if faker is nil, a default faker is used
-func (m postMods) RandomCreation(f *faker.Faker) PostMod {
+func (m postMods) RandomPostedAt(f *faker.Faker) PostMod {
 	return PostModFunc(func(_ context.Context, o *PostTemplate) {
-		o.Creation = func() time.Time {
+		o.PostedAt = func() time.Time {
 			return random_time_Time(f)
 		}
 	})
 }
 
 // Set the model columns to this value
-func (m postMods) Author(val int32) PostMod {
+func (m postMods) AuthorID(val int32) PostMod {
 	return PostModFunc(func(_ context.Context, o *PostTemplate) {
-		o.Author = func() int32 { return val }
+		o.AuthorID = func() int32 { return val }
 	})
 }
 
 // Set the Column from the function
-func (m postMods) AuthorFunc(f func() int32) PostMod {
+func (m postMods) AuthorIDFunc(f func() int32) PostMod {
 	return PostModFunc(func(_ context.Context, o *PostTemplate) {
-		o.Author = f
+		o.AuthorID = f
 	})
 }
 
 // Clear any values for the column
-func (m postMods) UnsetAuthor() PostMod {
+func (m postMods) UnsetAuthorID() PostMod {
 	return PostModFunc(func(_ context.Context, o *PostTemplate) {
-		o.Author = nil
+		o.AuthorID = nil
 	})
 }
 
 // Generates a random value for the column using the given faker
 // if faker is nil, a default faker is used
-func (m postMods) RandomAuthor(f *faker.Faker) PostMod {
+func (m postMods) RandomAuthorID(f *faker.Faker) PostMod {
 	return PostModFunc(func(_ context.Context, o *PostTemplate) {
-		o.Author = func() int32 {
+		o.AuthorID = func() int32 {
 			return random_int32(f)
 		}
 	})
 }
 
 // Set the model columns to this value
-func (m postMods) Visibility(val int32) PostMod {
+func (m postMods) BoardID(val int32) PostMod {
 	return PostModFunc(func(_ context.Context, o *PostTemplate) {
-		o.Visibility = func() int32 { return val }
+		o.BoardID = func() int32 { return val }
 	})
 }
 
 // Set the Column from the function
-func (m postMods) VisibilityFunc(f func() int32) PostMod {
+func (m postMods) BoardIDFunc(f func() int32) PostMod {
 	return PostModFunc(func(_ context.Context, o *PostTemplate) {
-		o.Visibility = f
+		o.BoardID = f
 	})
 }
 
 // Clear any values for the column
-func (m postMods) UnsetVisibility() PostMod {
+func (m postMods) UnsetBoardID() PostMod {
 	return PostModFunc(func(_ context.Context, o *PostTemplate) {
-		o.Visibility = nil
+		o.BoardID = nil
 	})
 }
 
 // Generates a random value for the column using the given faker
 // if faker is nil, a default faker is used
-func (m postMods) RandomVisibility(f *faker.Faker) PostMod {
+func (m postMods) RandomBoardID(f *faker.Faker) PostMod {
 	return PostModFunc(func(_ context.Context, o *PostTemplate) {
-		o.Visibility = func() int32 {
+		o.BoardID = func() int32 {
 			return random_int32(f)
+		}
+	})
+}
+
+// Set the model columns to this value
+func (m postMods) ReplyingTo(val sql.Null[int32]) PostMod {
+	return PostModFunc(func(_ context.Context, o *PostTemplate) {
+		o.ReplyingTo = func() sql.Null[int32] { return val }
+	})
+}
+
+// Set the Column from the function
+func (m postMods) ReplyingToFunc(f func() sql.Null[int32]) PostMod {
+	return PostModFunc(func(_ context.Context, o *PostTemplate) {
+		o.ReplyingTo = f
+	})
+}
+
+// Clear any values for the column
+func (m postMods) UnsetReplyingTo() PostMod {
+	return PostModFunc(func(_ context.Context, o *PostTemplate) {
+		o.ReplyingTo = nil
+	})
+}
+
+// Generates a random value for the column using the given faker
+// if faker is nil, a default faker is used
+// The generated value is sometimes null
+func (m postMods) RandomReplyingTo(f *faker.Faker) PostMod {
+	return PostModFunc(func(_ context.Context, o *PostTemplate) {
+		o.ReplyingTo = func() sql.Null[int32] {
+			if f == nil {
+				f = &defaultFaker
+			}
+
+			val := random_int32(f)
+			return sql.Null[int32]{V: val, Valid: f.Bool()}
+		}
+	})
+}
+
+// Generates a random value for the column using the given faker
+// if faker is nil, a default faker is used
+// The generated value is never null
+func (m postMods) RandomReplyingToNotNull(f *faker.Faker) PostMod {
+	return PostModFunc(func(_ context.Context, o *PostTemplate) {
+		o.ReplyingTo = func() sql.Null[int32] {
+			if f == nil {
+				f = &defaultFaker
+			}
+
+			val := random_int32(f)
+			return sql.Null[int32]{V: val, Valid: true}
 		}
 	})
 }
@@ -466,9 +620,63 @@ func (m postMods) WithParentsCascading() PostMod {
 		ctx = postWithParentsCascadingCtx.WithValue(ctx, true)
 		{
 
+			related := o.f.NewPost(ctx, PostMods.WithParentsCascading())
+			m.WithReplyingTo(related).Apply(ctx, o)
+		}
+		{
+
+			related := o.f.NewBoard(ctx, BoardMods.WithParentsCascading())
+			m.WithBoard(related).Apply(ctx, o)
+		}
+		{
+
 			related := o.f.NewUser(ctx, UserMods.WithParentsCascading())
 			m.WithAuthorUser(related).Apply(ctx, o)
 		}
+	})
+}
+
+func (m postMods) WithReplyingTo(rel *PostTemplate) PostMod {
+	return PostModFunc(func(ctx context.Context, o *PostTemplate) {
+		o.r.ReplyingTo = &postRReplyingToR{
+			o: rel,
+		}
+	})
+}
+
+func (m postMods) WithNewReplyingTo(mods ...PostMod) PostMod {
+	return PostModFunc(func(ctx context.Context, o *PostTemplate) {
+		related := o.f.NewPost(ctx, mods...)
+
+		m.WithReplyingTo(related).Apply(ctx, o)
+	})
+}
+
+func (m postMods) WithoutReplyingTo() PostMod {
+	return PostModFunc(func(ctx context.Context, o *PostTemplate) {
+		o.r.ReplyingTo = nil
+	})
+}
+
+func (m postMods) WithBoard(rel *BoardTemplate) PostMod {
+	return PostModFunc(func(ctx context.Context, o *PostTemplate) {
+		o.r.Board = &postRBoardR{
+			o: rel,
+		}
+	})
+}
+
+func (m postMods) WithNewBoard(mods ...BoardMod) PostMod {
+	return PostModFunc(func(ctx context.Context, o *PostTemplate) {
+		related := o.f.NewBoard(ctx, mods...)
+
+		m.WithBoard(related).Apply(ctx, o)
+	})
+}
+
+func (m postMods) WithoutBoard() PostMod {
+	return PostModFunc(func(ctx context.Context, o *PostTemplate) {
+		o.r.Board = nil
 	})
 }
 
@@ -491,5 +699,43 @@ func (m postMods) WithNewAuthorUser(mods ...UserMod) PostMod {
 func (m postMods) WithoutAuthorUser() PostMod {
 	return PostModFunc(func(ctx context.Context, o *PostTemplate) {
 		o.r.AuthorUser = nil
+	})
+}
+
+func (m postMods) WithReverseReplyingTos(number int, related *PostTemplate) PostMod {
+	return PostModFunc(func(ctx context.Context, o *PostTemplate) {
+		o.r.ReverseReplyingTos = []*postRReverseReplyingTosR{{
+			number: number,
+			o:      related,
+		}}
+	})
+}
+
+func (m postMods) WithNewReverseReplyingTos(number int, mods ...PostMod) PostMod {
+	return PostModFunc(func(ctx context.Context, o *PostTemplate) {
+		related := o.f.NewPost(ctx, mods...)
+		m.WithReverseReplyingTos(number, related).Apply(ctx, o)
+	})
+}
+
+func (m postMods) AddReverseReplyingTos(number int, related *PostTemplate) PostMod {
+	return PostModFunc(func(ctx context.Context, o *PostTemplate) {
+		o.r.ReverseReplyingTos = append(o.r.ReverseReplyingTos, &postRReverseReplyingTosR{
+			number: number,
+			o:      related,
+		})
+	})
+}
+
+func (m postMods) AddNewReverseReplyingTos(number int, mods ...PostMod) PostMod {
+	return PostModFunc(func(ctx context.Context, o *PostTemplate) {
+		related := o.f.NewPost(ctx, mods...)
+		m.AddReverseReplyingTos(number, related).Apply(ctx, o)
+	})
+}
+
+func (m postMods) WithoutReverseReplyingTos() PostMod {
+	return PostModFunc(func(ctx context.Context, o *PostTemplate) {
+		o.r.ReverseReplyingTos = nil
 	})
 }

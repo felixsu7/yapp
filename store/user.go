@@ -105,7 +105,7 @@ func (s *Store) RegisterUser(
 	now := time.Now()
 	user, err := models.Users.Insert(&models.UserSetter{
 		Username:     &username,
-		Email:        &email,
+		Email:        &sql.Null[string]{V: email, Valid: true},
 		PasswordHash: &passwordHash,
 		DisplayName:  &sql.Null[string]{V: displayName, Valid: true},
 		CreatedAt:    &now,

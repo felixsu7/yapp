@@ -6,7 +6,8 @@ package factory
 import "context"
 
 type Factory struct {
-	baseGorpMigrationMods GorpMigrationModSlice
+	baseBoardCategoryMods BoardCategoryModSlice
+	baseBoardMods         BoardModSlice
 	basePostMods          PostModSlice
 	baseSessionMods       SessionModSlice
 	baseUserMods          UserModSlice
@@ -16,14 +17,26 @@ func New() *Factory {
 	return &Factory{}
 }
 
-func (f *Factory) NewGorpMigration(ctx context.Context, mods ...GorpMigrationMod) *GorpMigrationTemplate {
-	o := &GorpMigrationTemplate{f: f}
+func (f *Factory) NewBoardCategory(ctx context.Context, mods ...BoardCategoryMod) *BoardCategoryTemplate {
+	o := &BoardCategoryTemplate{f: f}
 
 	if f != nil {
-		f.baseGorpMigrationMods.Apply(ctx, o)
+		f.baseBoardCategoryMods.Apply(ctx, o)
 	}
 
-	GorpMigrationModSlice(mods).Apply(ctx, o)
+	BoardCategoryModSlice(mods).Apply(ctx, o)
+
+	return o
+}
+
+func (f *Factory) NewBoard(ctx context.Context, mods ...BoardMod) *BoardTemplate {
+	o := &BoardTemplate{f: f}
+
+	if f != nil {
+		f.baseBoardMods.Apply(ctx, o)
+	}
+
+	BoardModSlice(mods).Apply(ctx, o)
 
 	return o
 }
@@ -64,12 +77,20 @@ func (f *Factory) NewUser(ctx context.Context, mods ...UserMod) *UserTemplate {
 	return o
 }
 
-func (f *Factory) ClearBaseGorpMigrationMods() {
-	f.baseGorpMigrationMods = nil
+func (f *Factory) ClearBaseBoardCategoryMods() {
+	f.baseBoardCategoryMods = nil
 }
 
-func (f *Factory) AddBaseGorpMigrationMod(mods ...GorpMigrationMod) {
-	f.baseGorpMigrationMods = append(f.baseGorpMigrationMods, mods...)
+func (f *Factory) AddBaseBoardCategoryMod(mods ...BoardCategoryMod) {
+	f.baseBoardCategoryMods = append(f.baseBoardCategoryMods, mods...)
+}
+
+func (f *Factory) ClearBaseBoardMods() {
+	f.baseBoardMods = nil
+}
+
+func (f *Factory) AddBaseBoardMod(mods ...BoardMod) {
+	f.baseBoardMods = append(f.baseBoardMods, mods...)
 }
 
 func (f *Factory) ClearBasePostMods() {

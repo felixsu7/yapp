@@ -12,8 +12,11 @@ import (
 // Set the testDB to enable tests that use the database
 var testDB bob.Transactor
 
-// Make sure the type GorpMigration runs hooks after queries
-var _ bob.HookableType = &models.GorpMigration{}
+// Make sure the type BoardCategory runs hooks after queries
+var _ bob.HookableType = &models.BoardCategory{}
+
+// Make sure the type Board runs hooks after queries
+var _ bob.HookableType = &models.Board{}
 
 // Make sure the type Post runs hooks after queries
 var _ bob.HookableType = &models.Post{}

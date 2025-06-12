@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func TestCreateGorpMigration(t *testing.T) {
+func TestCreateBoardCategory(t *testing.T) {
 	if testDB == nil {
 		t.Skip("skipping test, no DSN provided")
 	}
@@ -27,8 +27,32 @@ func TestCreateGorpMigration(t *testing.T) {
 		}
 	}()
 
-	if _, err := New().NewGorpMigration(ctx).Create(ctx, tx); err != nil {
-		t.Fatalf("Error creating GorpMigration: %v", err)
+	if _, err := New().NewBoardCategory(ctx).Create(ctx, tx); err != nil {
+		t.Fatalf("Error creating BoardCategory: %v", err)
+	}
+}
+
+func TestCreateBoard(t *testing.T) {
+	if testDB == nil {
+		t.Skip("skipping test, no DSN provided")
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+
+	tx, err := testDB.Begin(ctx)
+	if err != nil {
+		t.Fatalf("Error starting transaction: %v", err)
+	}
+
+	defer func() {
+		if err := tx.Rollback(ctx); err != nil {
+			t.Fatalf("Error rolling back transaction: %v", err)
+		}
+	}()
+
+	if _, err := New().NewBoard(ctx).Create(ctx, tx); err != nil {
+		t.Fatalf("Error creating Board: %v", err)
 	}
 }
 

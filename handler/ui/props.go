@@ -20,7 +20,7 @@ func FromPost(author *models.User, post *models.Post) PostProps {
 		AuthorUsername:    author.Username,
 		AuthorDisplayName: author.DisplayName.V,
 		Content:           string(post.Content),
-		PostedWhen:        post.Creation,
+		PostedWhen:        post.PostedAt,
 		Link:              getLink(post.ID),
 	}
 }
@@ -54,7 +54,7 @@ func FromUser(user *models.User) SessionProps {
 		LoggedIn:        true,
 		Username:        user.Username,
 		DisplayName:     user.DisplayName.V,
-		EmailAddress:    user.Email,
+		EmailAddress:    user.Email.V,
 		RegisteredSince: user.CreatedAt,
 	}
 }

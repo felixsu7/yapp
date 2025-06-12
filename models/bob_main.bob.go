@@ -20,33 +20,44 @@ import (
 )
 
 var TableNames = struct {
-	GorpMigrations string
-	Posts          string
-	Sessions       string
-	Users          string
+	BoardCategories string
+	Boards          string
+	Posts           string
+	Sessions        string
+	Users           string
 }{
-	GorpMigrations: "gorp_migrations",
-	Posts:          "posts",
-	Sessions:       "sessions",
-	Users:          "users",
+	BoardCategories: "board_categories",
+	Boards:          "boards",
+	Posts:           "posts",
+	Sessions:        "sessions",
+	Users:           "users",
 }
 
 var ColumnNames = struct {
-	GorpMigrations gorpMigrationColumnNames
-	Posts          postColumnNames
-	Sessions       sessionColumnNames
-	Users          userColumnNames
+	BoardCategories boardCategoryColumnNames
+	Boards          boardColumnNames
+	Posts           postColumnNames
+	Sessions        sessionColumnNames
+	Users           userColumnNames
 }{
-	GorpMigrations: gorpMigrationColumnNames{
-		ID:        "id",
-		AppliedAt: "applied_at",
+	BoardCategories: boardCategoryColumnNames{
+		ID:          "id",
+		Name:        "name",
+		Description: "description",
+	},
+	Boards: boardColumnNames{
+		ID:          "id",
+		Name:        "name",
+		Description: "description",
+		CategoryID:  "category_id",
 	},
 	Posts: postColumnNames{
 		ID:         "id",
 		Content:    "content",
-		Creation:   "creation",
-		Author:     "author",
-		Visibility: "visibility",
+		PostedAt:   "posted_at",
+		AuthorID:   "author_id",
+		BoardID:    "board_id",
+		ReplyingTo: "replying_to",
 	},
 	Sessions: sessionColumnNames{
 		Token:       "token",
@@ -60,12 +71,12 @@ var ColumnNames = struct {
 		Username:       "username",
 		Email:          "email",
 		PasswordHash:   "password_hash",
-		Permissions:    "permissions",
+		CurrentSession: "current_session",
 		Bio:            "bio",
 		DisplayName:    "display_name",
 		CreatedAt:      "created_at",
 		LastSeen:       "last_seen",
-		CurrentSession: "current_session",
+		Signature:      "signature",
 	},
 }
 
@@ -77,37 +88,44 @@ var (
 )
 
 func Where[Q sqlite.Filterable]() struct {
-	GorpMigrations gorpMigrationWhere[Q]
-	Posts          postWhere[Q]
-	Sessions       sessionWhere[Q]
-	Users          userWhere[Q]
+	BoardCategories boardCategoryWhere[Q]
+	Boards          boardWhere[Q]
+	Posts           postWhere[Q]
+	Sessions        sessionWhere[Q]
+	Users           userWhere[Q]
 } {
 	return struct {
-		GorpMigrations gorpMigrationWhere[Q]
-		Posts          postWhere[Q]
-		Sessions       sessionWhere[Q]
-		Users          userWhere[Q]
+		BoardCategories boardCategoryWhere[Q]
+		Boards          boardWhere[Q]
+		Posts           postWhere[Q]
+		Sessions        sessionWhere[Q]
+		Users           userWhere[Q]
 	}{
-		GorpMigrations: buildGorpMigrationWhere[Q](GorpMigrationColumns),
-		Posts:          buildPostWhere[Q](PostColumns),
-		Sessions:       buildSessionWhere[Q](SessionColumns),
-		Users:          buildUserWhere[Q](UserColumns),
+		BoardCategories: buildBoardCategoryWhere[Q](BoardCategoryColumns),
+		Boards:          buildBoardWhere[Q](BoardColumns),
+		Posts:           buildPostWhere[Q](PostColumns),
+		Sessions:        buildSessionWhere[Q](SessionColumns),
+		Users:           buildUserWhere[Q](UserColumns),
 	}
 }
 
 var Preload = getPreloaders()
 
 type preloaders struct {
-	Post    postPreloader
-	Session sessionPreloader
-	User    userPreloader
+	BoardCategory boardCategoryPreloader
+	Board         boardPreloader
+	Post          postPreloader
+	Session       sessionPreloader
+	User          userPreloader
 }
 
 func getPreloaders() preloaders {
 	return preloaders{
-		Post:    buildPostPreloader(),
-		Session: buildSessionPreloader(),
-		User:    buildUserPreloader(),
+		BoardCategory: buildBoardCategoryPreloader(),
+		Board:         buildBoardPreloader(),
+		Post:          buildPostPreloader(),
+		Session:       buildSessionPreloader(),
+		User:          buildUserPreloader(),
 	}
 }
 
@@ -118,16 +136,20 @@ var (
 )
 
 type thenLoaders[Q orm.Loadable] struct {
-	Post    postThenLoader[Q]
-	Session sessionThenLoader[Q]
-	User    userThenLoader[Q]
+	BoardCategory boardCategoryThenLoader[Q]
+	Board         boardThenLoader[Q]
+	Post          postThenLoader[Q]
+	Session       sessionThenLoader[Q]
+	User          userThenLoader[Q]
 }
 
 func getThenLoaders[Q orm.Loadable]() thenLoaders[Q] {
 	return thenLoaders[Q]{
-		Post:    buildPostThenLoader[Q](),
-		Session: buildSessionThenLoader[Q](),
-		User:    buildUserThenLoader[Q](),
+		BoardCategory: buildBoardCategoryThenLoader[Q](),
+		Board:         buildBoardThenLoader[Q](),
+		Post:          buildPostThenLoader[Q](),
+		Session:       buildSessionThenLoader[Q](),
+		User:          buildUserThenLoader[Q](),
 	}
 }
 
@@ -171,9 +193,11 @@ func (j joinSet[Q]) AliasedAs(alias string) joinSet[Q] {
 }
 
 type joins[Q dialect.Joinable] struct {
-	Posts    joinSet[postJoins[Q]]
-	Sessions joinSet[sessionJoins[Q]]
-	Users    joinSet[userJoins[Q]]
+	BoardCategories joinSet[boardCategoryJoins[Q]]
+	Boards          joinSet[boardJoins[Q]]
+	Posts           joinSet[postJoins[Q]]
+	Sessions        joinSet[sessionJoins[Q]]
+	Users           joinSet[userJoins[Q]]
 }
 
 func buildJoinSet[Q interface{ aliasedAs(string) Q }, C any, F func(C, string) Q](c C, f F) joinSet[Q] {
@@ -186,9 +210,11 @@ func buildJoinSet[Q interface{ aliasedAs(string) Q }, C any, F func(C, string) Q
 
 func getJoins[Q dialect.Joinable]() joins[Q] {
 	return joins[Q]{
-		Posts:    buildJoinSet[postJoins[Q]](PostColumns, buildPostJoins),
-		Sessions: buildJoinSet[sessionJoins[Q]](SessionColumns, buildSessionJoins),
-		Users:    buildJoinSet[userJoins[Q]](UserColumns, buildUserJoins),
+		BoardCategories: buildJoinSet[boardCategoryJoins[Q]](BoardCategoryColumns, buildBoardCategoryJoins),
+		Boards:          buildJoinSet[boardJoins[Q]](BoardColumns, buildBoardJoins),
+		Posts:           buildJoinSet[postJoins[Q]](PostColumns, buildPostJoins),
+		Sessions:        buildJoinSet[sessionJoins[Q]](SessionColumns, buildSessionJoins),
+		Users:           buildJoinSet[userJoins[Q]](UserColumns, buildUserJoins),
 	}
 }
 

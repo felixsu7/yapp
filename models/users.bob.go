@@ -25,14 +25,14 @@ import (
 type User struct {
 	ID             int32            `db:"id,pk" `
 	Username       string           `db:"username" `
-	Email          string           `db:"email" `
+	Email          sql.Null[string] `db:"email" `
 	PasswordHash   []byte           `db:"password_hash" `
-	Permissions    int32            `db:"permissions" `
+	CurrentSession sql.Null[string] `db:"current_session" `
 	Bio            sql.Null[string] `db:"bio" `
 	DisplayName    sql.Null[string] `db:"display_name" `
 	CreatedAt      time.Time        `db:"created_at" `
 	LastSeen       time.Time        `db:"last_seen" `
-	CurrentSession sql.Null[string] `db:"current_session" `
+	Signature      []byte           `db:"signature" `
 
 	R userR `db:"-" `
 }
@@ -49,7 +49,7 @@ type UsersQuery = *sqlite.ViewQuery[*User, UserSlice]
 
 // userR is where relationships are stored.
 type userR struct {
-	AuthorPosts   PostSlice    // fk_posts_0
+	AuthorPosts   PostSlice    // fk_posts_2
 	OwnerSessions SessionSlice // fk_sessions_0
 }
 
@@ -58,12 +58,12 @@ type userColumnNames struct {
 	Username       string
 	Email          string
 	PasswordHash   string
-	Permissions    string
+	CurrentSession string
 	Bio            string
 	DisplayName    string
 	CreatedAt      string
 	LastSeen       string
-	CurrentSession string
+	Signature      string
 }
 
 var UserColumns = buildUserColumns("users")
@@ -74,12 +74,12 @@ type userColumns struct {
 	Username       sqlite.Expression
 	Email          sqlite.Expression
 	PasswordHash   sqlite.Expression
-	Permissions    sqlite.Expression
+	CurrentSession sqlite.Expression
 	Bio            sqlite.Expression
 	DisplayName    sqlite.Expression
 	CreatedAt      sqlite.Expression
 	LastSeen       sqlite.Expression
-	CurrentSession sqlite.Expression
+	Signature      sqlite.Expression
 }
 
 func (c userColumns) Alias() string {
@@ -97,26 +97,26 @@ func buildUserColumns(alias string) userColumns {
 		Username:       sqlite.Quote(alias, "username"),
 		Email:          sqlite.Quote(alias, "email"),
 		PasswordHash:   sqlite.Quote(alias, "password_hash"),
-		Permissions:    sqlite.Quote(alias, "permissions"),
+		CurrentSession: sqlite.Quote(alias, "current_session"),
 		Bio:            sqlite.Quote(alias, "bio"),
 		DisplayName:    sqlite.Quote(alias, "display_name"),
 		CreatedAt:      sqlite.Quote(alias, "created_at"),
 		LastSeen:       sqlite.Quote(alias, "last_seen"),
-		CurrentSession: sqlite.Quote(alias, "current_session"),
+		Signature:      sqlite.Quote(alias, "signature"),
 	}
 }
 
 type userWhere[Q sqlite.Filterable] struct {
 	ID             sqlite.WhereMod[Q, int32]
 	Username       sqlite.WhereMod[Q, string]
-	Email          sqlite.WhereMod[Q, string]
+	Email          sqlite.WhereNullMod[Q, string]
 	PasswordHash   sqlite.WhereMod[Q, []byte]
-	Permissions    sqlite.WhereMod[Q, int32]
+	CurrentSession sqlite.WhereNullMod[Q, string]
 	Bio            sqlite.WhereNullMod[Q, string]
 	DisplayName    sqlite.WhereNullMod[Q, string]
 	CreatedAt      sqlite.WhereMod[Q, time.Time]
 	LastSeen       sqlite.WhereMod[Q, time.Time]
-	CurrentSession sqlite.WhereNullMod[Q, string]
+	Signature      sqlite.WhereMod[Q, []byte]
 }
 
 func (userWhere[Q]) AliasedAs(alias string) userWhere[Q] {
@@ -127,14 +127,14 @@ func buildUserWhere[Q sqlite.Filterable](cols userColumns) userWhere[Q] {
 	return userWhere[Q]{
 		ID:             sqlite.Where[Q, int32](cols.ID),
 		Username:       sqlite.Where[Q, string](cols.Username),
-		Email:          sqlite.Where[Q, string](cols.Email),
+		Email:          sqlite.WhereNull[Q, string](cols.Email),
 		PasswordHash:   sqlite.Where[Q, []byte](cols.PasswordHash),
-		Permissions:    sqlite.Where[Q, int32](cols.Permissions),
+		CurrentSession: sqlite.WhereNull[Q, string](cols.CurrentSession),
 		Bio:            sqlite.WhereNull[Q, string](cols.Bio),
 		DisplayName:    sqlite.WhereNull[Q, string](cols.DisplayName),
 		CreatedAt:      sqlite.Where[Q, time.Time](cols.CreatedAt),
 		LastSeen:       sqlite.Where[Q, time.Time](cols.LastSeen),
-		CurrentSession: sqlite.WhereNull[Q, string](cols.CurrentSession),
+		Signature:      sqlite.Where[Q, []byte](cols.Signature),
 	}
 }
 
@@ -144,13 +144,6 @@ var UserErrors = &userErrors{
 		table:   "users",
 		columns: []string{"id"},
 		s:       "pk_main_users",
-	},
-
-	ErrUniqueSqliteAutoindexUsers2: &UniqueConstraintError{
-		schema:  "",
-		table:   "users",
-		columns: []string{"current_session"},
-		s:       "sqlite_autoindex_users_2",
 	},
 
 	ErrUniqueSqliteAutoindexUsers1: &UniqueConstraintError{
@@ -164,8 +157,6 @@ var UserErrors = &userErrors{
 type userErrors struct {
 	ErrUniquePkMainUsers *UniqueConstraintError
 
-	ErrUniqueSqliteAutoindexUsers2 *UniqueConstraintError
-
 	ErrUniqueSqliteAutoindexUsers1 *UniqueConstraintError
 }
 
@@ -175,14 +166,14 @@ type userErrors struct {
 type UserSetter struct {
 	ID             *int32            `db:"id,pk" `
 	Username       *string           `db:"username" `
-	Email          *string           `db:"email" `
+	Email          *sql.Null[string] `db:"email" `
 	PasswordHash   *[]byte           `db:"password_hash" `
-	Permissions    *int32            `db:"permissions" `
+	CurrentSession *sql.Null[string] `db:"current_session" `
 	Bio            *sql.Null[string] `db:"bio" `
 	DisplayName    *sql.Null[string] `db:"display_name" `
 	CreatedAt      *time.Time        `db:"created_at" `
 	LastSeen       *time.Time        `db:"last_seen" `
-	CurrentSession *sql.Null[string] `db:"current_session" `
+	Signature      *[]byte           `db:"signature" `
 }
 
 func (s UserSetter) SetColumns() []string {
@@ -203,8 +194,8 @@ func (s UserSetter) SetColumns() []string {
 		vals = append(vals, "password_hash")
 	}
 
-	if s.Permissions != nil {
-		vals = append(vals, "permissions")
+	if s.CurrentSession != nil {
+		vals = append(vals, "current_session")
 	}
 
 	if s.Bio != nil {
@@ -223,8 +214,8 @@ func (s UserSetter) SetColumns() []string {
 		vals = append(vals, "last_seen")
 	}
 
-	if s.CurrentSession != nil {
-		vals = append(vals, "current_session")
+	if s.Signature != nil {
+		vals = append(vals, "signature")
 	}
 
 	return vals
@@ -243,8 +234,8 @@ func (s UserSetter) Overwrite(t *User) {
 	if s.PasswordHash != nil {
 		t.PasswordHash = *s.PasswordHash
 	}
-	if s.Permissions != nil {
-		t.Permissions = *s.Permissions
+	if s.CurrentSession != nil {
+		t.CurrentSession = *s.CurrentSession
 	}
 	if s.Bio != nil {
 		t.Bio = *s.Bio
@@ -258,8 +249,8 @@ func (s UserSetter) Overwrite(t *User) {
 	if s.LastSeen != nil {
 		t.LastSeen = *s.LastSeen
 	}
-	if s.CurrentSession != nil {
-		t.CurrentSession = *s.CurrentSession
+	if s.Signature != nil {
+		t.Signature = *s.Signature
 	}
 }
 
@@ -294,8 +285,8 @@ func (s *UserSetter) Apply(q *dialect.InsertQuery) {
 			vals = append(vals, sqlite.Arg(s.PasswordHash))
 		}
 
-		if s.Permissions != nil {
-			vals = append(vals, sqlite.Arg(s.Permissions))
+		if s.CurrentSession != nil {
+			vals = append(vals, sqlite.Arg(s.CurrentSession))
 		}
 
 		if s.Bio != nil {
@@ -314,8 +305,8 @@ func (s *UserSetter) Apply(q *dialect.InsertQuery) {
 			vals = append(vals, sqlite.Arg(s.LastSeen))
 		}
 
-		if s.CurrentSession != nil {
-			vals = append(vals, sqlite.Arg(s.CurrentSession))
+		if s.Signature != nil {
+			vals = append(vals, sqlite.Arg(s.Signature))
 		}
 
 		if len(vals) == 0 {
@@ -361,10 +352,10 @@ func (s UserSetter) Expressions(prefix ...string) []bob.Expression {
 		}})
 	}
 
-	if s.Permissions != nil {
+	if s.CurrentSession != nil {
 		exprs = append(exprs, expr.Join{Sep: " = ", Exprs: []bob.Expression{
-			sqlite.Quote(append(prefix, "permissions")...),
-			sqlite.Arg(s.Permissions),
+			sqlite.Quote(append(prefix, "current_session")...),
+			sqlite.Arg(s.CurrentSession),
 		}})
 	}
 
@@ -396,10 +387,10 @@ func (s UserSetter) Expressions(prefix ...string) []bob.Expression {
 		}})
 	}
 
-	if s.CurrentSession != nil {
+	if s.Signature != nil {
 		exprs = append(exprs, expr.Join{Sep: " = ", Exprs: []bob.Expression{
-			sqlite.Quote(append(prefix, "current_session")...),
-			sqlite.Arg(s.CurrentSession),
+			sqlite.Quote(append(prefix, "signature")...),
+			sqlite.Arg(s.Signature),
 		}})
 	}
 
@@ -649,7 +640,7 @@ func buildUserJoins[Q dialect.Joinable](cols userColumns, typ string) userJoins[
 
 				{
 					mods = append(mods, dialect.Join[Q](typ, Posts.Name().As(to.Alias())).On(
-						to.Author.EQ(cols.ID),
+						to.AuthorID.EQ(cols.ID),
 					))
 				}
 
@@ -676,7 +667,7 @@ func buildUserJoins[Q dialect.Joinable](cols userColumns, typ string) userJoins[
 // AuthorPosts starts a query for related objects on posts
 func (o *User) AuthorPosts(mods ...bob.Mod[*dialect.SelectQuery]) PostsQuery {
 	return Posts.Query(append(mods,
-		sm.Where(PostColumns.Author.EQ(sqlite.Arg(o.ID))),
+		sm.Where(PostColumns.AuthorID.EQ(sqlite.Arg(o.ID))),
 	)...)
 }
 
@@ -688,7 +679,7 @@ func (os UserSlice) AuthorPosts(mods ...bob.Mod[*dialect.SelectQuery]) PostsQuer
 	PKArgExpr := sqlite.Group(PKArgSlice...)
 
 	return Posts.Query(append(mods,
-		sm.Where(sqlite.Group(PostColumns.Author).OP("IN", PKArgExpr)),
+		sm.Where(sqlite.Group(PostColumns.AuthorID).OP("IN", PKArgExpr)),
 	)...)
 }
 
@@ -824,7 +815,7 @@ func (os UserSlice) LoadAuthorPosts(ctx context.Context, exec bob.Executor, mods
 
 	for _, o := range os {
 		for _, rel := range posts {
-			if o.ID != rel.Author {
+			if o.ID != rel.AuthorID {
 				continue
 			}
 
@@ -891,7 +882,7 @@ func (os UserSlice) LoadOwnerSessions(ctx context.Context, exec bob.Executor, mo
 
 func insertUserAuthorPosts0(ctx context.Context, exec bob.Executor, posts1 []*PostSetter, user0 *User) (PostSlice, error) {
 	for i := range posts1 {
-		posts1[i].Author = &user0.ID
+		posts1[i].AuthorID = &user0.ID
 	}
 
 	ret, err := Posts.Insert(bob.ToMods(posts1...)).All(ctx, exec)
@@ -904,7 +895,7 @@ func insertUserAuthorPosts0(ctx context.Context, exec bob.Executor, posts1 []*Po
 
 func attachUserAuthorPosts0(ctx context.Context, exec bob.Executor, count int, posts1 PostSlice, user0 *User) (PostSlice, error) {
 	setter := &PostSetter{
-		Author: &user0.ID,
+		AuthorID: &user0.ID,
 	}
 
 	err := posts1.UpdateAll(ctx, exec, *setter)

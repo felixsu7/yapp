@@ -12,6 +12,5 @@ func ErrorPage(header, description string) Node {
 			Hr(),
 			H3(Class("subtitle is-3"), Text(description)),
 		),
-		footer(),
 	))
 }

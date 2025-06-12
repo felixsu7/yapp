@@ -8,7 +8,7 @@ lint:
 	golangci-lint run --fix
 
 lintsql:
-	sqlfluff fix --dialect sqlite migrations/
+	sqlfluff lint --dialect sqlite migrations/
 
 test:
 	mkdir -p .tmp
@@ -24,4 +24,4 @@ serve-cover:
 
 generate:
 	go tool sql-migrate up
-	SQLITE_DSN=test.db go tool bobgen-sqlite
+	go tool bobgen-sqlite

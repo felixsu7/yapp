@@ -5,6 +5,7 @@ package models
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"io"
 	"time"
@@ -22,11 +23,12 @@ import (
 
 // Post is an object representing the database table.
 type Post struct {
-	ID         int32     `db:"id,pk" `
-	Content    []byte    `db:"content" `
-	Creation   time.Time `db:"creation" `
-	Author     int32     `db:"author" `
-	Visibility int32     `db:"visibility" `
+	ID         int32           `db:"id,pk" `
+	Content    []byte          `db:"content" `
+	PostedAt   time.Time       `db:"posted_at" `
+	AuthorID   int32           `db:"author_id" `
+	BoardID    int32           `db:"board_id" `
+	ReplyingTo sql.Null[int32] `db:"replying_to" `
 
 	R postR `db:"-" `
 }
@@ -43,15 +45,19 @@ type PostsQuery = *sqlite.ViewQuery[*Post, PostSlice]
 
 // postR is where relationships are stored.
 type postR struct {
-	AuthorUser *User // fk_posts_0
+	ReplyingTo         *Post     // fk_posts_0
+	ReverseReplyingTos PostSlice // fk_posts_0__self_join_reverse
+	Board              *Board    // fk_posts_1
+	AuthorUser         *User     // fk_posts_2
 }
 
 type postColumnNames struct {
 	ID         string
 	Content    string
-	Creation   string
-	Author     string
-	Visibility string
+	PostedAt   string
+	AuthorID   string
+	BoardID    string
+	ReplyingTo string
 }
 
 var PostColumns = buildPostColumns("posts")
@@ -60,9 +66,10 @@ type postColumns struct {
 	tableAlias string
 	ID         sqlite.Expression
 	Content    sqlite.Expression
-	Creation   sqlite.Expression
-	Author     sqlite.Expression
-	Visibility sqlite.Expression
+	PostedAt   sqlite.Expression
+	AuthorID   sqlite.Expression
+	BoardID    sqlite.Expression
+	ReplyingTo sqlite.Expression
 }
 
 func (c postColumns) Alias() string {
@@ -78,18 +85,20 @@ func buildPostColumns(alias string) postColumns {
 		tableAlias: alias,
 		ID:         sqlite.Quote(alias, "id"),
 		Content:    sqlite.Quote(alias, "content"),
-		Creation:   sqlite.Quote(alias, "creation"),
-		Author:     sqlite.Quote(alias, "author"),
-		Visibility: sqlite.Quote(alias, "visibility"),
+		PostedAt:   sqlite.Quote(alias, "posted_at"),
+		AuthorID:   sqlite.Quote(alias, "author_id"),
+		BoardID:    sqlite.Quote(alias, "board_id"),
+		ReplyingTo: sqlite.Quote(alias, "replying_to"),
 	}
 }
 
 type postWhere[Q sqlite.Filterable] struct {
 	ID         sqlite.WhereMod[Q, int32]
 	Content    sqlite.WhereMod[Q, []byte]
-	Creation   sqlite.WhereMod[Q, time.Time]
-	Author     sqlite.WhereMod[Q, int32]
-	Visibility sqlite.WhereMod[Q, int32]
+	PostedAt   sqlite.WhereMod[Q, time.Time]
+	AuthorID   sqlite.WhereMod[Q, int32]
+	BoardID    sqlite.WhereMod[Q, int32]
+	ReplyingTo sqlite.WhereNullMod[Q, int32]
 }
 
 func (postWhere[Q]) AliasedAs(alias string) postWhere[Q] {
@@ -100,9 +109,10 @@ func buildPostWhere[Q sqlite.Filterable](cols postColumns) postWhere[Q] {
 	return postWhere[Q]{
 		ID:         sqlite.Where[Q, int32](cols.ID),
 		Content:    sqlite.Where[Q, []byte](cols.Content),
-		Creation:   sqlite.Where[Q, time.Time](cols.Creation),
-		Author:     sqlite.Where[Q, int32](cols.Author),
-		Visibility: sqlite.Where[Q, int32](cols.Visibility),
+		PostedAt:   sqlite.Where[Q, time.Time](cols.PostedAt),
+		AuthorID:   sqlite.Where[Q, int32](cols.AuthorID),
+		BoardID:    sqlite.Where[Q, int32](cols.BoardID),
+		ReplyingTo: sqlite.WhereNull[Q, int32](cols.ReplyingTo),
 	}
 }
 
@@ -123,15 +133,16 @@ type postErrors struct {
 // All values are optional, and do not have to be set
 // Generated columns are not included
 type PostSetter struct {
-	ID         *int32     `db:"id,pk" `
-	Content    *[]byte    `db:"content" `
-	Creation   *time.Time `db:"creation" `
-	Author     *int32     `db:"author" `
-	Visibility *int32     `db:"visibility" `
+	ID         *int32           `db:"id,pk" `
+	Content    *[]byte          `db:"content" `
+	PostedAt   *time.Time       `db:"posted_at" `
+	AuthorID   *int32           `db:"author_id" `
+	BoardID    *int32           `db:"board_id" `
+	ReplyingTo *sql.Null[int32] `db:"replying_to" `
 }
 
 func (s PostSetter) SetColumns() []string {
-	vals := make([]string, 0, 5)
+	vals := make([]string, 0, 6)
 	if s.ID != nil {
 		vals = append(vals, "id")
 	}
@@ -140,16 +151,20 @@ func (s PostSetter) SetColumns() []string {
 		vals = append(vals, "content")
 	}
 
-	if s.Creation != nil {
-		vals = append(vals, "creation")
+	if s.PostedAt != nil {
+		vals = append(vals, "posted_at")
 	}
 
-	if s.Author != nil {
-		vals = append(vals, "author")
+	if s.AuthorID != nil {
+		vals = append(vals, "author_id")
 	}
 
-	if s.Visibility != nil {
-		vals = append(vals, "visibility")
+	if s.BoardID != nil {
+		vals = append(vals, "board_id")
+	}
+
+	if s.ReplyingTo != nil {
+		vals = append(vals, "replying_to")
 	}
 
 	return vals
@@ -162,14 +177,17 @@ func (s PostSetter) Overwrite(t *Post) {
 	if s.Content != nil {
 		t.Content = *s.Content
 	}
-	if s.Creation != nil {
-		t.Creation = *s.Creation
+	if s.PostedAt != nil {
+		t.PostedAt = *s.PostedAt
 	}
-	if s.Author != nil {
-		t.Author = *s.Author
+	if s.AuthorID != nil {
+		t.AuthorID = *s.AuthorID
 	}
-	if s.Visibility != nil {
-		t.Visibility = *s.Visibility
+	if s.BoardID != nil {
+		t.BoardID = *s.BoardID
+	}
+	if s.ReplyingTo != nil {
+		t.ReplyingTo = *s.ReplyingTo
 	}
 }
 
@@ -187,7 +205,7 @@ func (s *PostSetter) Apply(q *dialect.InsertQuery) {
 	}
 
 	q.AppendValues(bob.ExpressionFunc(func(ctx context.Context, w io.Writer, d bob.Dialect, start int) ([]any, error) {
-		vals := make([]bob.Expression, 0, 5)
+		vals := make([]bob.Expression, 0, 6)
 		if s.ID != nil {
 			vals = append(vals, sqlite.Arg(s.ID))
 		}
@@ -196,16 +214,20 @@ func (s *PostSetter) Apply(q *dialect.InsertQuery) {
 			vals = append(vals, sqlite.Arg(s.Content))
 		}
 
-		if s.Creation != nil {
-			vals = append(vals, sqlite.Arg(s.Creation))
+		if s.PostedAt != nil {
+			vals = append(vals, sqlite.Arg(s.PostedAt))
 		}
 
-		if s.Author != nil {
-			vals = append(vals, sqlite.Arg(s.Author))
+		if s.AuthorID != nil {
+			vals = append(vals, sqlite.Arg(s.AuthorID))
 		}
 
-		if s.Visibility != nil {
-			vals = append(vals, sqlite.Arg(s.Visibility))
+		if s.BoardID != nil {
+			vals = append(vals, sqlite.Arg(s.BoardID))
+		}
+
+		if s.ReplyingTo != nil {
+			vals = append(vals, sqlite.Arg(s.ReplyingTo))
 		}
 
 		if len(vals) == 0 {
@@ -221,7 +243,7 @@ func (s PostSetter) UpdateMod() bob.Mod[*dialect.UpdateQuery] {
 }
 
 func (s PostSetter) Expressions(prefix ...string) []bob.Expression {
-	exprs := make([]bob.Expression, 0, 5)
+	exprs := make([]bob.Expression, 0, 6)
 
 	if s.ID != nil {
 		exprs = append(exprs, expr.Join{Sep: " = ", Exprs: []bob.Expression{
@@ -237,24 +259,31 @@ func (s PostSetter) Expressions(prefix ...string) []bob.Expression {
 		}})
 	}
 
-	if s.Creation != nil {
+	if s.PostedAt != nil {
 		exprs = append(exprs, expr.Join{Sep: " = ", Exprs: []bob.Expression{
-			sqlite.Quote(append(prefix, "creation")...),
-			sqlite.Arg(s.Creation),
+			sqlite.Quote(append(prefix, "posted_at")...),
+			sqlite.Arg(s.PostedAt),
 		}})
 	}
 
-	if s.Author != nil {
+	if s.AuthorID != nil {
 		exprs = append(exprs, expr.Join{Sep: " = ", Exprs: []bob.Expression{
-			sqlite.Quote(append(prefix, "author")...),
-			sqlite.Arg(s.Author),
+			sqlite.Quote(append(prefix, "author_id")...),
+			sqlite.Arg(s.AuthorID),
 		}})
 	}
 
-	if s.Visibility != nil {
+	if s.BoardID != nil {
 		exprs = append(exprs, expr.Join{Sep: " = ", Exprs: []bob.Expression{
-			sqlite.Quote(append(prefix, "visibility")...),
-			sqlite.Arg(s.Visibility),
+			sqlite.Quote(append(prefix, "board_id")...),
+			sqlite.Arg(s.BoardID),
+		}})
+	}
+
+	if s.ReplyingTo != nil {
+		exprs = append(exprs, expr.Join{Sep: " = ", Exprs: []bob.Expression{
+			sqlite.Quote(append(prefix, "replying_to")...),
+			sqlite.Arg(s.ReplyingTo),
 		}})
 	}
 
@@ -485,8 +514,11 @@ func (o PostSlice) ReloadAll(ctx context.Context, exec bob.Executor) error {
 }
 
 type postJoins[Q dialect.Joinable] struct {
-	typ        string
-	AuthorUser modAs[Q, userColumns]
+	typ                string
+	ReplyingTo         modAs[Q, postColumns]
+	ReverseReplyingTos modAs[Q, postColumns]
+	Board              modAs[Q, boardColumns]
+	AuthorUser         modAs[Q, userColumns]
 }
 
 func (j postJoins[Q]) aliasedAs(alias string) postJoins[Q] {
@@ -496,6 +528,48 @@ func (j postJoins[Q]) aliasedAs(alias string) postJoins[Q] {
 func buildPostJoins[Q dialect.Joinable](cols postColumns, typ string) postJoins[Q] {
 	return postJoins[Q]{
 		typ: typ,
+		ReplyingTo: modAs[Q, postColumns]{
+			c: PostColumns,
+			f: func(to postColumns) bob.Mod[Q] {
+				mods := make(mods.QueryMods[Q], 0, 1)
+
+				{
+					mods = append(mods, dialect.Join[Q](typ, Posts.Name().As(to.Alias())).On(
+						to.ID.EQ(cols.ReplyingTo),
+					))
+				}
+
+				return mods
+			},
+		},
+		ReverseReplyingTos: modAs[Q, postColumns]{
+			c: PostColumns,
+			f: func(to postColumns) bob.Mod[Q] {
+				mods := make(mods.QueryMods[Q], 0, 1)
+
+				{
+					mods = append(mods, dialect.Join[Q](typ, Posts.Name().As(to.Alias())).On(
+						to.ReplyingTo.EQ(cols.ID),
+					))
+				}
+
+				return mods
+			},
+		},
+		Board: modAs[Q, boardColumns]{
+			c: BoardColumns,
+			f: func(to boardColumns) bob.Mod[Q] {
+				mods := make(mods.QueryMods[Q], 0, 1)
+
+				{
+					mods = append(mods, dialect.Join[Q](typ, Boards.Name().As(to.Alias())).On(
+						to.ID.EQ(cols.BoardID),
+					))
+				}
+
+				return mods
+			},
+		},
 		AuthorUser: modAs[Q, userColumns]{
 			c: UserColumns,
 			f: func(to userColumns) bob.Mod[Q] {
@@ -503,7 +577,7 @@ func buildPostJoins[Q dialect.Joinable](cols postColumns, typ string) postJoins[
 
 				{
 					mods = append(mods, dialect.Join[Q](typ, Users.Name().As(to.Alias())).On(
-						to.ID.EQ(cols.Author),
+						to.ID.EQ(cols.AuthorID),
 					))
 				}
 
@@ -513,17 +587,74 @@ func buildPostJoins[Q dialect.Joinable](cols postColumns, typ string) postJoins[
 	}
 }
 
+// ReplyingTo starts a query for related objects on posts
+func (o *Post) RelatedReplyingTo(mods ...bob.Mod[*dialect.SelectQuery]) PostsQuery {
+	return Posts.Query(append(mods,
+		sm.Where(PostColumns.ID.EQ(sqlite.Arg(o.ReplyingTo))),
+	)...)
+}
+
+func (os PostSlice) RelatedReplyingTo(mods ...bob.Mod[*dialect.SelectQuery]) PostsQuery {
+	PKArgSlice := make([]bob.Expression, len(os))
+	for i, o := range os {
+		PKArgSlice[i] = sqlite.ArgGroup(o.ReplyingTo)
+	}
+	PKArgExpr := sqlite.Group(PKArgSlice...)
+
+	return Posts.Query(append(mods,
+		sm.Where(sqlite.Group(PostColumns.ID).OP("IN", PKArgExpr)),
+	)...)
+}
+
+// ReverseReplyingTos starts a query for related objects on posts
+func (o *Post) ReverseReplyingTos(mods ...bob.Mod[*dialect.SelectQuery]) PostsQuery {
+	return Posts.Query(append(mods,
+		sm.Where(PostColumns.ReplyingTo.EQ(sqlite.Arg(o.ID))),
+	)...)
+}
+
+func (os PostSlice) ReverseReplyingTos(mods ...bob.Mod[*dialect.SelectQuery]) PostsQuery {
+	PKArgSlice := make([]bob.Expression, len(os))
+	for i, o := range os {
+		PKArgSlice[i] = sqlite.ArgGroup(o.ID)
+	}
+	PKArgExpr := sqlite.Group(PKArgSlice...)
+
+	return Posts.Query(append(mods,
+		sm.Where(sqlite.Group(PostColumns.ReplyingTo).OP("IN", PKArgExpr)),
+	)...)
+}
+
+// Board starts a query for related objects on boards
+func (o *Post) Board(mods ...bob.Mod[*dialect.SelectQuery]) BoardsQuery {
+	return Boards.Query(append(mods,
+		sm.Where(BoardColumns.ID.EQ(sqlite.Arg(o.BoardID))),
+	)...)
+}
+
+func (os PostSlice) Board(mods ...bob.Mod[*dialect.SelectQuery]) BoardsQuery {
+	PKArgSlice := make([]bob.Expression, len(os))
+	for i, o := range os {
+		PKArgSlice[i] = sqlite.ArgGroup(o.BoardID)
+	}
+	PKArgExpr := sqlite.Group(PKArgSlice...)
+
+	return Boards.Query(append(mods,
+		sm.Where(sqlite.Group(BoardColumns.ID).OP("IN", PKArgExpr)),
+	)...)
+}
+
 // AuthorUser starts a query for related objects on users
 func (o *Post) AuthorUser(mods ...bob.Mod[*dialect.SelectQuery]) UsersQuery {
 	return Users.Query(append(mods,
-		sm.Where(UserColumns.ID.EQ(sqlite.Arg(o.Author))),
+		sm.Where(UserColumns.ID.EQ(sqlite.Arg(o.AuthorID))),
 	)...)
 }
 
 func (os PostSlice) AuthorUser(mods ...bob.Mod[*dialect.SelectQuery]) UsersQuery {
 	PKArgSlice := make([]bob.Expression, len(os))
 	for i, o := range os {
-		PKArgSlice[i] = sqlite.ArgGroup(o.Author)
+		PKArgSlice[i] = sqlite.ArgGroup(o.AuthorID)
 	}
 	PKArgExpr := sqlite.Group(PKArgSlice...)
 
@@ -538,6 +669,44 @@ func (o *Post) Preload(name string, retrieved any) error {
 	}
 
 	switch name {
+	case "ReplyingTo":
+		rel, ok := retrieved.(*Post)
+		if !ok {
+			return fmt.Errorf("post cannot load %T as %q", retrieved, name)
+		}
+
+		o.R.ReplyingTo = rel
+
+		if rel != nil {
+			rel.R.ReplyingTo = o
+		}
+		return nil
+	case "ReverseReplyingTos":
+		rels, ok := retrieved.(PostSlice)
+		if !ok {
+			return fmt.Errorf("post cannot load %T as %q", retrieved, name)
+		}
+
+		o.R.ReverseReplyingTos = rels
+
+		for _, rel := range rels {
+			if rel != nil {
+				rel.R.ReverseReplyingTos = PostSlice{o}
+			}
+		}
+		return nil
+	case "Board":
+		rel, ok := retrieved.(*Board)
+		if !ok {
+			return fmt.Errorf("post cannot load %T as %q", retrieved, name)
+		}
+
+		o.R.Board = rel
+
+		if rel != nil {
+			rel.R.Posts = PostSlice{o}
+		}
+		return nil
 	case "AuthorUser":
 		rel, ok := retrieved.(*User)
 		if !ok {
@@ -556,11 +725,47 @@ func (o *Post) Preload(name string, retrieved any) error {
 }
 
 type postPreloader struct {
+	ReplyingTo func(...sqlite.PreloadOption) sqlite.Preloader
+	Board      func(...sqlite.PreloadOption) sqlite.Preloader
 	AuthorUser func(...sqlite.PreloadOption) sqlite.Preloader
 }
 
 func buildPostPreloader() postPreloader {
 	return postPreloader{
+		ReplyingTo: func(opts ...sqlite.PreloadOption) sqlite.Preloader {
+			return sqlite.Preload[*Post, PostSlice](orm.Relationship{
+				Name: "ReplyingTo",
+				Sides: []orm.RelSide{
+					{
+						From: TableNames.Posts,
+						To:   TableNames.Posts,
+						FromColumns: []string{
+							ColumnNames.Posts.ReplyingTo,
+						},
+						ToColumns: []string{
+							ColumnNames.Posts.ID,
+						},
+					},
+				},
+			}, Posts.Columns().Names(), opts...)
+		},
+		Board: func(opts ...sqlite.PreloadOption) sqlite.Preloader {
+			return sqlite.Preload[*Board, BoardSlice](orm.Relationship{
+				Name: "Board",
+				Sides: []orm.RelSide{
+					{
+						From: TableNames.Posts,
+						To:   TableNames.Boards,
+						FromColumns: []string{
+							ColumnNames.Posts.BoardID,
+						},
+						ToColumns: []string{
+							ColumnNames.Boards.ID,
+						},
+					},
+				},
+			}, Boards.Columns().Names(), opts...)
+		},
 		AuthorUser: func(opts ...sqlite.PreloadOption) sqlite.Preloader {
 			return sqlite.Preload[*User, UserSlice](orm.Relationship{
 				Name: "AuthorUser",
@@ -569,7 +774,7 @@ func buildPostPreloader() postPreloader {
 						From: TableNames.Posts,
 						To:   TableNames.Users,
 						FromColumns: []string{
-							ColumnNames.Posts.Author,
+							ColumnNames.Posts.AuthorID,
 						},
 						ToColumns: []string{
 							ColumnNames.Users.ID,
@@ -582,15 +787,45 @@ func buildPostPreloader() postPreloader {
 }
 
 type postThenLoader[Q orm.Loadable] struct {
-	AuthorUser func(...bob.Mod[*dialect.SelectQuery]) orm.Loader[Q]
+	ReplyingTo         func(...bob.Mod[*dialect.SelectQuery]) orm.Loader[Q]
+	ReverseReplyingTos func(...bob.Mod[*dialect.SelectQuery]) orm.Loader[Q]
+	Board              func(...bob.Mod[*dialect.SelectQuery]) orm.Loader[Q]
+	AuthorUser         func(...bob.Mod[*dialect.SelectQuery]) orm.Loader[Q]
 }
 
 func buildPostThenLoader[Q orm.Loadable]() postThenLoader[Q] {
+	type ReplyingToLoadInterface interface {
+		LoadReplyingTo(context.Context, bob.Executor, ...bob.Mod[*dialect.SelectQuery]) error
+	}
+	type ReverseReplyingTosLoadInterface interface {
+		LoadReverseReplyingTos(context.Context, bob.Executor, ...bob.Mod[*dialect.SelectQuery]) error
+	}
+	type BoardLoadInterface interface {
+		LoadBoard(context.Context, bob.Executor, ...bob.Mod[*dialect.SelectQuery]) error
+	}
 	type AuthorUserLoadInterface interface {
 		LoadAuthorUser(context.Context, bob.Executor, ...bob.Mod[*dialect.SelectQuery]) error
 	}
 
 	return postThenLoader[Q]{
+		ReplyingTo: thenLoadBuilder[Q](
+			"ReplyingTo",
+			func(ctx context.Context, exec bob.Executor, retrieved ReplyingToLoadInterface, mods ...bob.Mod[*dialect.SelectQuery]) error {
+				return retrieved.LoadReplyingTo(ctx, exec, mods...)
+			},
+		),
+		ReverseReplyingTos: thenLoadBuilder[Q](
+			"ReverseReplyingTos",
+			func(ctx context.Context, exec bob.Executor, retrieved ReverseReplyingTosLoadInterface, mods ...bob.Mod[*dialect.SelectQuery]) error {
+				return retrieved.LoadReverseReplyingTos(ctx, exec, mods...)
+			},
+		),
+		Board: thenLoadBuilder[Q](
+			"Board",
+			func(ctx context.Context, exec bob.Executor, retrieved BoardLoadInterface, mods ...bob.Mod[*dialect.SelectQuery]) error {
+				return retrieved.LoadBoard(ctx, exec, mods...)
+			},
+		),
 		AuthorUser: thenLoadBuilder[Q](
 			"AuthorUser",
 			func(ctx context.Context, exec bob.Executor, retrieved AuthorUserLoadInterface, mods ...bob.Mod[*dialect.SelectQuery]) error {
@@ -598,6 +833,152 @@ func buildPostThenLoader[Q orm.Loadable]() postThenLoader[Q] {
 			},
 		),
 	}
+}
+
+// LoadReplyingTo loads the post's ReplyingTo into the .R struct
+func (o *Post) LoadReplyingTo(ctx context.Context, exec bob.Executor, mods ...bob.Mod[*dialect.SelectQuery]) error {
+	if o == nil {
+		return nil
+	}
+
+	// Reset the relationship
+	o.R.ReplyingTo = nil
+
+	related, err := o.RelatedReplyingTo(mods...).One(ctx, exec)
+	if err != nil {
+		return err
+	}
+
+	related.R.ReplyingTo = o
+
+	o.R.ReplyingTo = related
+	return nil
+}
+
+// LoadReplyingTo loads the post's ReplyingTo into the .R struct
+func (os PostSlice) LoadReplyingTo(ctx context.Context, exec bob.Executor, mods ...bob.Mod[*dialect.SelectQuery]) error {
+	if len(os) == 0 {
+		return nil
+	}
+
+	posts, err := os.RelatedReplyingTo(mods...).All(ctx, exec)
+	if err != nil {
+		return err
+	}
+
+	for _, o := range os {
+		for _, rel := range posts {
+			if o.ReplyingTo.V != rel.ID {
+				continue
+			}
+
+			rel.R.ReplyingTo = o
+
+			o.R.ReplyingTo = rel
+			break
+		}
+	}
+
+	return nil
+}
+
+// LoadReverseReplyingTos loads the post's ReverseReplyingTos into the .R struct
+func (o *Post) LoadReverseReplyingTos(ctx context.Context, exec bob.Executor, mods ...bob.Mod[*dialect.SelectQuery]) error {
+	if o == nil {
+		return nil
+	}
+
+	// Reset the relationship
+	o.R.ReverseReplyingTos = nil
+
+	related, err := o.ReverseReplyingTos(mods...).All(ctx, exec)
+	if err != nil {
+		return err
+	}
+
+	for _, rel := range related {
+		rel.R.ReverseReplyingTos = PostSlice{o}
+	}
+
+	o.R.ReverseReplyingTos = related
+	return nil
+}
+
+// LoadReverseReplyingTos loads the post's ReverseReplyingTos into the .R struct
+func (os PostSlice) LoadReverseReplyingTos(ctx context.Context, exec bob.Executor, mods ...bob.Mod[*dialect.SelectQuery]) error {
+	if len(os) == 0 {
+		return nil
+	}
+
+	posts, err := os.ReverseReplyingTos(mods...).All(ctx, exec)
+	if err != nil {
+		return err
+	}
+
+	for _, o := range os {
+		o.R.ReverseReplyingTos = nil
+	}
+
+	for _, o := range os {
+		for _, rel := range posts {
+			if o.ID != rel.ReplyingTo.V {
+				continue
+			}
+
+			rel.R.ReverseReplyingTos = append(rel.R.ReverseReplyingTos, o)
+
+			o.R.ReverseReplyingTos = append(o.R.ReverseReplyingTos, rel)
+		}
+	}
+
+	return nil
+}
+
+// LoadBoard loads the post's Board into the .R struct
+func (o *Post) LoadBoard(ctx context.Context, exec bob.Executor, mods ...bob.Mod[*dialect.SelectQuery]) error {
+	if o == nil {
+		return nil
+	}
+
+	// Reset the relationship
+	o.R.Board = nil
+
+	related, err := o.Board(mods...).One(ctx, exec)
+	if err != nil {
+		return err
+	}
+
+	related.R.Posts = PostSlice{o}
+
+	o.R.Board = related
+	return nil
+}
+
+// LoadBoard loads the post's Board into the .R struct
+func (os PostSlice) LoadBoard(ctx context.Context, exec bob.Executor, mods ...bob.Mod[*dialect.SelectQuery]) error {
+	if len(os) == 0 {
+		return nil
+	}
+
+	boards, err := os.Board(mods...).All(ctx, exec)
+	if err != nil {
+		return err
+	}
+
+	for _, o := range os {
+		for _, rel := range boards {
+			if o.BoardID != rel.ID {
+				continue
+			}
+
+			rel.R.Posts = append(rel.R.Posts, o)
+
+			o.R.Board = rel
+			break
+		}
+	}
+
+	return nil
 }
 
 // LoadAuthorUser loads the post's AuthorUser into the .R struct
@@ -633,7 +1014,7 @@ func (os PostSlice) LoadAuthorUser(ctx context.Context, exec bob.Executor, mods 
 
 	for _, o := range os {
 		for _, rel := range users {
-			if o.Author != rel.ID {
+			if o.AuthorID != rel.ID {
 				continue
 			}
 
@@ -647,9 +1028,178 @@ func (os PostSlice) LoadAuthorUser(ctx context.Context, exec bob.Executor, mods 
 	return nil
 }
 
+func attachPostReplyingTo0(ctx context.Context, exec bob.Executor, count int, post0 *Post, post1 *Post) (*Post, error) {
+	setter := &PostSetter{
+		ReplyingTo: func() *sql.Null[int32] {
+			v := sql.Null[int32]{V: post1.ID, Valid: true}
+			return &v
+		}(),
+	}
+
+	err := post0.Update(ctx, exec, setter)
+	if err != nil {
+		return nil, fmt.Errorf("attachPostReplyingTo0: %w", err)
+	}
+
+	return post0, nil
+}
+
+func (post0 *Post) InsertReplyingTo(ctx context.Context, exec bob.Executor, related *PostSetter) error {
+	post1, err := Posts.Insert(related).One(ctx, exec)
+	if err != nil {
+		return fmt.Errorf("inserting related objects: %w", err)
+	}
+
+	_, err = attachPostReplyingTo0(ctx, exec, 1, post0, post1)
+	if err != nil {
+		return err
+	}
+
+	post0.R.ReplyingTo = post1
+
+	post1.R.ReplyingTo = post0
+
+	return nil
+}
+
+func (post0 *Post) AttachReplyingTo(ctx context.Context, exec bob.Executor, post1 *Post) error {
+	var err error
+
+	_, err = attachPostReplyingTo0(ctx, exec, 1, post0, post1)
+	if err != nil {
+		return err
+	}
+
+	post0.R.ReplyingTo = post1
+
+	post1.R.ReplyingTo = post0
+
+	return nil
+}
+
+func insertPostReverseReplyingTos0(ctx context.Context, exec bob.Executor, posts1 []*PostSetter, post0 *Post) (PostSlice, error) {
+	for i := range posts1 {
+		posts1[i].ReplyingTo = func() *sql.Null[int32] {
+			v := sql.Null[int32]{V: post0.ID, Valid: true}
+			return &v
+		}()
+	}
+
+	ret, err := Posts.Insert(bob.ToMods(posts1...)).All(ctx, exec)
+	if err != nil {
+		return ret, fmt.Errorf("insertPostReverseReplyingTos0: %w", err)
+	}
+
+	return ret, nil
+}
+
+func attachPostReverseReplyingTos0(ctx context.Context, exec bob.Executor, count int, posts1 PostSlice, post0 *Post) (PostSlice, error) {
+	setter := &PostSetter{
+		ReplyingTo: func() *sql.Null[int32] {
+			v := sql.Null[int32]{V: post0.ID, Valid: true}
+			return &v
+		}(),
+	}
+
+	err := posts1.UpdateAll(ctx, exec, *setter)
+	if err != nil {
+		return nil, fmt.Errorf("attachPostReverseReplyingTos0: %w", err)
+	}
+
+	return posts1, nil
+}
+
+func (post0 *Post) InsertReverseReplyingTos(ctx context.Context, exec bob.Executor, related ...*PostSetter) error {
+	if len(related) == 0 {
+		return nil
+	}
+
+	var err error
+
+	posts1, err := insertPostReverseReplyingTos0(ctx, exec, related, post0)
+	if err != nil {
+		return err
+	}
+
+	post0.R.ReverseReplyingTos = append(post0.R.ReverseReplyingTos, posts1...)
+
+	for _, rel := range posts1 {
+		rel.R.ReverseReplyingTos = append(rel.R.ReverseReplyingTos, post0)
+	}
+	return nil
+}
+
+func (post0 *Post) AttachReverseReplyingTos(ctx context.Context, exec bob.Executor, related ...*Post) error {
+	if len(related) == 0 {
+		return nil
+	}
+
+	var err error
+	posts1 := PostSlice(related)
+
+	_, err = attachPostReverseReplyingTos0(ctx, exec, len(related), posts1, post0)
+	if err != nil {
+		return err
+	}
+
+	post0.R.ReverseReplyingTos = append(post0.R.ReverseReplyingTos, posts1...)
+
+	for _, rel := range related {
+		rel.R.ReverseReplyingTos = append(rel.R.ReverseReplyingTos, post0)
+	}
+
+	return nil
+}
+
+func attachPostBoard0(ctx context.Context, exec bob.Executor, count int, post0 *Post, board1 *Board) (*Post, error) {
+	setter := &PostSetter{
+		BoardID: &board1.ID,
+	}
+
+	err := post0.Update(ctx, exec, setter)
+	if err != nil {
+		return nil, fmt.Errorf("attachPostBoard0: %w", err)
+	}
+
+	return post0, nil
+}
+
+func (post0 *Post) InsertBoard(ctx context.Context, exec bob.Executor, related *BoardSetter) error {
+	board1, err := Boards.Insert(related).One(ctx, exec)
+	if err != nil {
+		return fmt.Errorf("inserting related objects: %w", err)
+	}
+
+	_, err = attachPostBoard0(ctx, exec, 1, post0, board1)
+	if err != nil {
+		return err
+	}
+
+	post0.R.Board = board1
+
+	board1.R.Posts = append(board1.R.Posts, post0)
+
+	return nil
+}
+
+func (post0 *Post) AttachBoard(ctx context.Context, exec bob.Executor, board1 *Board) error {
+	var err error
+
+	_, err = attachPostBoard0(ctx, exec, 1, post0, board1)
+	if err != nil {
+		return err
+	}
+
+	post0.R.Board = board1
+
+	board1.R.Posts = append(board1.R.Posts, post0)
+
+	return nil
+}
+
 func attachPostAuthorUser0(ctx context.Context, exec bob.Executor, count int, post0 *Post, user1 *User) (*Post, error) {
 	setter := &PostSetter{
-		Author: &user1.ID,
+		AuthorID: &user1.ID,
 	}
 
 	err := post0.Update(ctx, exec, setter)

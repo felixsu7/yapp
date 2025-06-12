@@ -1,5 +1,5 @@
 development:
   dialect: sqlite3
-  datasource: test.db
+  datasource: yapp.db
   dir: migrations/sqlite
 

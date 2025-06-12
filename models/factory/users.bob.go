@@ -37,14 +37,14 @@ func (mods UserModSlice) Apply(ctx context.Context, n *UserTemplate) {
 type UserTemplate struct {
 	ID             func() int32
 	Username       func() string
-	Email          func() string
+	Email          func() sql.Null[string]
 	PasswordHash   func() []byte
-	Permissions    func() int32
+	CurrentSession func() sql.Null[string]
 	Bio            func() sql.Null[string]
 	DisplayName    func() sql.Null[string]
 	CreatedAt      func() time.Time
 	LastSeen       func() time.Time
-	CurrentSession func() sql.Null[string]
+	Signature      func() []byte
 
 	r userR
 	f *Factory
@@ -79,7 +79,7 @@ func (t UserTemplate) setModelRels(o *models.User) {
 		for _, r := range t.r.AuthorPosts {
 			related := r.o.BuildMany(r.number)
 			for _, rel := range related {
-				rel.Author = o.ID // h2
+				rel.AuthorID = o.ID // h2
 				rel.R.AuthorUser = o
 			}
 			rel = append(rel, related...)
@@ -122,9 +122,9 @@ func (o UserTemplate) BuildSetter() *models.UserSetter {
 		val := o.PasswordHash()
 		m.PasswordHash = &val
 	}
-	if o.Permissions != nil {
-		val := o.Permissions()
-		m.Permissions = &val
+	if o.CurrentSession != nil {
+		val := o.CurrentSession()
+		m.CurrentSession = &val
 	}
 	if o.Bio != nil {
 		val := o.Bio()
@@ -142,9 +142,9 @@ func (o UserTemplate) BuildSetter() *models.UserSetter {
 		val := o.LastSeen()
 		m.LastSeen = &val
 	}
-	if o.CurrentSession != nil {
-		val := o.CurrentSession()
-		m.CurrentSession = &val
+	if o.Signature != nil {
+		val := o.Signature()
+		m.Signature = &val
 	}
 
 	return m
@@ -180,8 +180,8 @@ func (o UserTemplate) Build() *models.User {
 	if o.PasswordHash != nil {
 		m.PasswordHash = o.PasswordHash()
 	}
-	if o.Permissions != nil {
-		m.Permissions = o.Permissions()
+	if o.CurrentSession != nil {
+		m.CurrentSession = o.CurrentSession()
 	}
 	if o.Bio != nil {
 		m.Bio = o.Bio()
@@ -195,8 +195,8 @@ func (o UserTemplate) Build() *models.User {
 	if o.LastSeen != nil {
 		m.LastSeen = o.LastSeen()
 	}
-	if o.CurrentSession != nil {
-		m.CurrentSession = o.CurrentSession()
+	if o.Signature != nil {
+		m.Signature = o.Signature()
 	}
 
 	o.setModelRels(m)
@@ -221,10 +221,6 @@ func ensureCreatableUser(m *models.UserSetter) {
 	if m.Username == nil {
 		val := random_string(nil)
 		m.Username = &val
-	}
-	if m.Email == nil {
-		val := random_string(nil)
-		m.Email = &val
 	}
 	if m.PasswordHash == nil {
 		val := random___byte(nil)
@@ -391,12 +387,12 @@ func (m userMods) RandomizeAllColumns(f *faker.Faker) UserMod {
 		UserMods.RandomUsername(f),
 		UserMods.RandomEmail(f),
 		UserMods.RandomPasswordHash(f),
-		UserMods.RandomPermissions(f),
+		UserMods.RandomCurrentSession(f),
 		UserMods.RandomBio(f),
 		UserMods.RandomDisplayName(f),
 		UserMods.RandomCreatedAt(f),
 		UserMods.RandomLastSeen(f),
-		UserMods.RandomCurrentSession(f),
+		UserMods.RandomSignature(f),
 	}
 }
 
@@ -463,14 +459,14 @@ func (m userMods) RandomUsername(f *faker.Faker) UserMod {
 }
 
 // Set the model columns to this value
-func (m userMods) Email(val string) UserMod {
+func (m userMods) Email(val sql.Null[string]) UserMod {
 	return UserModFunc(func(_ context.Context, o *UserTemplate) {
-		o.Email = func() string { return val }
+		o.Email = func() sql.Null[string] { return val }
 	})
 }
 
 // Set the Column from the function
-func (m userMods) EmailFunc(f func() string) UserMod {
+func (m userMods) EmailFunc(f func() sql.Null[string]) UserMod {
 	return UserModFunc(func(_ context.Context, o *UserTemplate) {
 		o.Email = f
 	})
@@ -485,10 +481,32 @@ func (m userMods) UnsetEmail() UserMod {
 
 // Generates a random value for the column using the given faker
 // if faker is nil, a default faker is used
+// The generated value is sometimes null
 func (m userMods) RandomEmail(f *faker.Faker) UserMod {
 	return UserModFunc(func(_ context.Context, o *UserTemplate) {
-		o.Email = func() string {
-			return random_string(f)
+		o.Email = func() sql.Null[string] {
+			if f == nil {
+				f = &defaultFaker
+			}
+
+			val := random_string(f)
+			return sql.Null[string]{V: val, Valid: f.Bool()}
+		}
+	})
+}
+
+// Generates a random value for the column using the given faker
+// if faker is nil, a default faker is used
+// The generated value is never null
+func (m userMods) RandomEmailNotNull(f *faker.Faker) UserMod {
+	return UserModFunc(func(_ context.Context, o *UserTemplate) {
+		o.Email = func() sql.Null[string] {
+			if f == nil {
+				f = &defaultFaker
+			}
+
+			val := random_string(f)
+			return sql.Null[string]{V: val, Valid: true}
 		}
 	})
 }
@@ -525,32 +543,54 @@ func (m userMods) RandomPasswordHash(f *faker.Faker) UserMod {
 }
 
 // Set the model columns to this value
-func (m userMods) Permissions(val int32) UserMod {
+func (m userMods) CurrentSession(val sql.Null[string]) UserMod {
 	return UserModFunc(func(_ context.Context, o *UserTemplate) {
-		o.Permissions = func() int32 { return val }
+		o.CurrentSession = func() sql.Null[string] { return val }
 	})
 }
 
 // Set the Column from the function
-func (m userMods) PermissionsFunc(f func() int32) UserMod {
+func (m userMods) CurrentSessionFunc(f func() sql.Null[string]) UserMod {
 	return UserModFunc(func(_ context.Context, o *UserTemplate) {
-		o.Permissions = f
+		o.CurrentSession = f
 	})
 }
 
 // Clear any values for the column
-func (m userMods) UnsetPermissions() UserMod {
+func (m userMods) UnsetCurrentSession() UserMod {
 	return UserModFunc(func(_ context.Context, o *UserTemplate) {
-		o.Permissions = nil
+		o.CurrentSession = nil
 	})
 }
 
 // Generates a random value for the column using the given faker
 // if faker is nil, a default faker is used
-func (m userMods) RandomPermissions(f *faker.Faker) UserMod {
+// The generated value is sometimes null
+func (m userMods) RandomCurrentSession(f *faker.Faker) UserMod {
 	return UserModFunc(func(_ context.Context, o *UserTemplate) {
-		o.Permissions = func() int32 {
-			return random_int32(f)
+		o.CurrentSession = func() sql.Null[string] {
+			if f == nil {
+				f = &defaultFaker
+			}
+
+			val := random_string(f)
+			return sql.Null[string]{V: val, Valid: f.Bool()}
+		}
+	})
+}
+
+// Generates a random value for the column using the given faker
+// if faker is nil, a default faker is used
+// The generated value is never null
+func (m userMods) RandomCurrentSessionNotNull(f *faker.Faker) UserMod {
+	return UserModFunc(func(_ context.Context, o *UserTemplate) {
+		o.CurrentSession = func() sql.Null[string] {
+			if f == nil {
+				f = &defaultFaker
+			}
+
+			val := random_string(f)
+			return sql.Null[string]{V: val, Valid: true}
 		}
 	})
 }
@@ -724,54 +764,32 @@ func (m userMods) RandomLastSeen(f *faker.Faker) UserMod {
 }
 
 // Set the model columns to this value
-func (m userMods) CurrentSession(val sql.Null[string]) UserMod {
+func (m userMods) Signature(val []byte) UserMod {
 	return UserModFunc(func(_ context.Context, o *UserTemplate) {
-		o.CurrentSession = func() sql.Null[string] { return val }
+		o.Signature = func() []byte { return val }
 	})
 }
 
 // Set the Column from the function
-func (m userMods) CurrentSessionFunc(f func() sql.Null[string]) UserMod {
+func (m userMods) SignatureFunc(f func() []byte) UserMod {
 	return UserModFunc(func(_ context.Context, o *UserTemplate) {
-		o.CurrentSession = f
+		o.Signature = f
 	})
 }
 
 // Clear any values for the column
-func (m userMods) UnsetCurrentSession() UserMod {
+func (m userMods) UnsetSignature() UserMod {
 	return UserModFunc(func(_ context.Context, o *UserTemplate) {
-		o.CurrentSession = nil
+		o.Signature = nil
 	})
 }
 
 // Generates a random value for the column using the given faker
 // if faker is nil, a default faker is used
-// The generated value is sometimes null
-func (m userMods) RandomCurrentSession(f *faker.Faker) UserMod {
+func (m userMods) RandomSignature(f *faker.Faker) UserMod {
 	return UserModFunc(func(_ context.Context, o *UserTemplate) {
-		o.CurrentSession = func() sql.Null[string] {
-			if f == nil {
-				f = &defaultFaker
-			}
-
-			val := random_string(f)
-			return sql.Null[string]{V: val, Valid: f.Bool()}
-		}
-	})
-}
-
-// Generates a random value for the column using the given faker
-// if faker is nil, a default faker is used
-// The generated value is never null
-func (m userMods) RandomCurrentSessionNotNull(f *faker.Faker) UserMod {
-	return UserModFunc(func(_ context.Context, o *UserTemplate) {
-		o.CurrentSession = func() sql.Null[string] {
-			if f == nil {
-				f = &defaultFaker
-			}
-
-			val := random_string(f)
-			return sql.Null[string]{V: val, Valid: true}
+		o.Signature = func() []byte {
+			return random___byte(f)
 		}
 	})
 }

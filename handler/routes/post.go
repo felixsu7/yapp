@@ -101,13 +101,13 @@ func PostPost(ctx *handler.Context) error {
 	}
 
 	now := time.Now()
-	var visibility int32
+	boardID := int32(1)
 
 	post, err := models.Posts.Insert(&models.PostSetter{
-		Content:    &content,
-		Creation:   &now,
-		Author:     &author.ID,
-		Visibility: &visibility,
+		Content:  &content,
+		PostedAt: &now,
+		AuthorID: &author.ID,
+		BoardID:  &boardID,
 	}).One(ctx, ctx.Store)
 	if err != nil {
 		return err

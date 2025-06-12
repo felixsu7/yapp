@@ -14,17 +14,27 @@ type contextKey string
 var (
 	// Table context
 
-	gorpMigrationCtx = newContextual[*models.GorpMigration]("gorpMigration")
+	boardCategoryCtx = newContextual[*models.BoardCategory]("boardCategory")
+	boardCtx         = newContextual[*models.Board]("board")
 	postCtx          = newContextual[*models.Post]("post")
 	sessionCtx       = newContextual[*models.Session]("session")
 	userCtx          = newContextual[*models.User]("user")
 
-	// Relationship Contexts for gorp_migrations
-	gorpMigrationWithParentsCascadingCtx = newContextual[bool]("gorpMigrationWithParentsCascading")
+	// Relationship Contexts for board_categories
+	boardCategoryWithParentsCascadingCtx = newContextual[bool]("boardCategoryWithParentsCascading")
+	boardCategoryRelCategoryBoardsCtx    = newContextual[bool]("board_categories.boards.fk_boards_0")
+
+	// Relationship Contexts for boards
+	boardWithParentsCascadingCtx     = newContextual[bool]("boardWithParentsCascading")
+	boardRelCategoryBoardCategoryCtx = newContextual[bool]("board_categories.boards.fk_boards_0")
+	boardRelPostsCtx                 = newContextual[bool]("boards.posts.fk_posts_1")
 
 	// Relationship Contexts for posts
-	postWithParentsCascadingCtx = newContextual[bool]("postWithParentsCascading")
-	postRelAuthorUserCtx        = newContextual[bool]("posts.users.fk_posts_0")
+	postWithParentsCascadingCtx  = newContextual[bool]("postWithParentsCascading")
+	postRelReplyingToCtx         = newContextual[bool]("posts.posts.fk_posts_0")
+	postRelReverseReplyingTosCtx = newContextual[bool]("posts.posts.fk_posts_0")
+	postRelBoardCtx              = newContextual[bool]("boards.posts.fk_posts_1")
+	postRelAuthorUserCtx         = newContextual[bool]("posts.users.fk_posts_2")
 
 	// Relationship Contexts for sessions
 	sessionWithParentsCascadingCtx = newContextual[bool]("sessionWithParentsCascading")
@@ -32,7 +42,7 @@ var (
 
 	// Relationship Contexts for users
 	userWithParentsCascadingCtx = newContextual[bool]("userWithParentsCascading")
-	userRelAuthorPostsCtx       = newContextual[bool]("posts.users.fk_posts_0")
+	userRelAuthorPostsCtx       = newContextual[bool]("posts.users.fk_posts_2")
 	userRelOwnerSessionsCtx     = newContextual[bool]("sessions.users.fk_sessions_0")
 )
 

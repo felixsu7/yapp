@@ -43,29 +43,6 @@ func TestUserUniqueConstraintErrors(t *testing.T) {
 			},
 		},
 		{
-			name:        "ErrUniqueSqliteAutoindexUsers2",
-			expectedErr: models.UserErrors.ErrUniqueSqliteAutoindexUsers2,
-			conflictMods: func(ctx context.Context, exec bob.Executor, obj *models.User) factory.UserModSlice {
-				shouldUpdate := false
-				updateMods := make(factory.UserModSlice, 0, 1)
-
-				if !obj.CurrentSession.Valid {
-					shouldUpdate = true
-					updateMods = append(updateMods, factory.UserMods.RandomCurrentSessionNotNull(nil))
-				}
-
-				if shouldUpdate {
-					if err := obj.Update(ctx, exec, f.NewUser(ctx, updateMods...).BuildSetter()); err != nil {
-						t.Fatalf("Error updating object: %v", err)
-					}
-				}
-
-				return factory.UserModSlice{
-					factory.UserMods.CurrentSession(obj.CurrentSession),
-				}
-			},
-		},
-		{
 			name:        "ErrUniqueSqliteAutoindexUsers1",
 			expectedErr: models.UserErrors.ErrUniqueSqliteAutoindexUsers1,
 			conflictMods: func(ctx context.Context, exec bob.Executor, obj *models.User) factory.UserModSlice {
