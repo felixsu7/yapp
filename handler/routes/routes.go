@@ -13,8 +13,7 @@ func New(ctx *handler.Context) *handler.CustomRouter {
 	r := handler.NewCustomRouter(ctx) //nolint:varnamelen
 
 	r.UseErrorHandler(errorHandler)
-	r.Use(handler.RequestLogger)
-	r.Use(handler.ResponseLogger)
+	r.Use(handler.Logger)
 
 	// Catch-all 404 handler
 	r.Handle("/", func(ctx *handler.Context) error {

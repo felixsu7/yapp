@@ -111,7 +111,6 @@ func FirstRegister(t *testing.T) {
 			merged = merged.merge(postFormReq)
 		}
 		merged.do(t, snapshotHTML, router)
-
 	}
 }
 
@@ -149,7 +148,6 @@ func SecondRegister(t *testing.T) {
 			merged = merged.merge(postFormReq)
 		}
 		merged.do(t, snapshotHTML, router)
-
 	}
 }
 
@@ -184,7 +182,6 @@ func LoggingInAndOut(t *testing.T) {
 			merged = merged.merge(postFormReq)
 		}
 		merged.do(t, snapshotHTML, router)
-
 	}
 }
 
@@ -211,7 +208,6 @@ func InvalidLogins(t *testing.T) {
 			body:         helperLoginForm(attempt[0], attempt[1]),
 		}
 		attemptReq.do(t, snapshotHTML, router)
-
 	}
 }
 
@@ -241,7 +237,6 @@ func InvalidRegisters(t *testing.T) {
 			body:         helperRegisterForm(attempt[0], attempt[1], attempt[2], attempt[3]),
 		}
 		attemptReq.do(t, snapshotHTML, router)
-
 	}
 }
 
