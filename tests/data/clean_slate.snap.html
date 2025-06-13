@@ -39,7 +39,7 @@ http.Header{
 }
 <empty request body>
 =====
-500 Internal Server Error
+404 Not Found
 http.Header{
 }
 <!doctype html>
@@ -65,11 +65,11 @@ http.Header{
     <section class="hero">
       <div class="hero-body">
         <h1 class="title is-1">
-          An Error Occurred
+          404 Not Found
         </h1>
         <hr>
         <h3 class="subtitle is-3">
-          not found
+          What are you looking for doesn&#39;t exist.
         </h3>
       </div>
     </section>
@@ -574,7 +574,7 @@ http.Header{
 }
 <empty request body>
 =====
-500 Internal Server Error
+401 Unauthorized
 http.Header{
 }
 <!doctype html>
@@ -600,11 +600,11 @@ http.Header{
     <section class="hero">
       <div class="hero-body">
         <h1 class="title is-1">
-          An Error Occurred
+          401 Unauthorized
         </h1>
         <hr>
         <h3 class="subtitle is-3">
-          not logged in
+          This action requires logging in.
         </h3>
       </div>
     </section>
@@ -714,7 +714,7 @@ http.Header{
 }
 <empty request body>
 =====
-500 Internal Server Error
+404 Not Found
 http.Header{
 }
 <!doctype html>
@@ -740,11 +740,11 @@ http.Header{
     <section class="hero">
       <div class="hero-body">
         <h1 class="title is-1">
-          An Error Occurred
+          404 Not Found
         </h1>
         <hr>
         <h3 class="subtitle is-3">
-          not found
+          What are you looking for doesn&#39;t exist.
         </h3>
       </div>
     </section>
@@ -758,7 +758,7 @@ http.Header{
 }
 <empty request body>
 =====
-500 Internal Server Error
+404 Not Found
 http.Header{
 }
 <!doctype html>
@@ -784,11 +784,11 @@ http.Header{
     <section class="hero">
       <div class="hero-body">
         <h1 class="title is-1">
-          An Error Occurred
+          404 Not Found
         </h1>
         <hr>
         <h3 class="subtitle is-3">
-          not found
+          What are you looking for doesn&#39;t exist.
         </h3>
       </div>
     </section>
@@ -802,7 +802,7 @@ http.Header{
 }
 <empty request body>
 =====
-500 Internal Server Error
+400 Bad Request
 http.Header{
 }
 <!doctype html>
@@ -828,11 +828,11 @@ http.Header{
     <section class="hero">
       <div class="hero-body">
         <h1 class="title is-1">
-          An Error Occurred
+          400 Bad Request
         </h1>
         <hr>
         <h3 class="subtitle is-3">
-          malformed post id
+          Malformed input(s), this could be a bug!
         </h3>
       </div>
     </section>
@@ -846,7 +846,7 @@ http.Header{
 }
 <empty request body>
 =====
-500 Internal Server Error
+400 Bad Request
 http.Header{
 }
 <!doctype html>
@@ -872,11 +872,11 @@ http.Header{
     <section class="hero">
       <div class="hero-body">
         <h1 class="title is-1">
-          An Error Occurred
+          400 Bad Request
         </h1>
         <hr>
         <h3 class="subtitle is-3">
-          malformed post id
+          Malformed input(s), this could be a bug!
         </h3>
       </div>
     </section>
@@ -890,7 +890,7 @@ http.Header{
 }
 <empty request body>
 =====
-500 Internal Server Error
+400 Bad Request
 http.Header{
 }
 <!doctype html>
@@ -916,11 +916,11 @@ http.Header{
     <section class="hero">
       <div class="hero-body">
         <h1 class="title is-1">
-          An Error Occurred
+          400 Bad Request
         </h1>
         <hr>
         <h3 class="subtitle is-3">
-          malformed post id
+          Malformed input(s), this could be a bug!
         </h3>
       </div>
     </section>
@@ -934,7 +934,7 @@ http.Header{
 }
 <empty request body>
 =====
-500 Internal Server Error
+400 Bad Request
 http.Header{
 }
 <!doctype html>
@@ -960,11 +960,11 @@ http.Header{
     <section class="hero">
       <div class="hero-body">
         <h1 class="title is-1">
-          An Error Occurred
+          400 Bad Request
         </h1>
         <hr>
         <h3 class="subtitle is-3">
-          malformed post id
+          Malformed input(s), this could be a bug!
         </h3>
       </div>
     </section>
@@ -978,7 +978,7 @@ http.Header{
 }
 <empty request body>
 =====
-500 Internal Server Error
+404 Not Found
 http.Header{
 }
 <!doctype html>
@@ -1004,11 +1004,11 @@ http.Header{
     <section class="hero">
       <div class="hero-body">
         <h1 class="title is-1">
-          An Error Occurred
+          404 Not Found
         </h1>
         <hr>
         <h3 class="subtitle is-3">
-          post not found
+          That post doesn&#39;t exist.
         </h3>
       </div>
     </section>
@@ -1022,40 +1022,8 @@ http.Header{
 }
 <empty request body>
 =====
-500 Internal Server Error
+401 Unauthorized
 http.Header{
 }
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light dark">
-    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
-    <link rel="manifest" href="/public/site.webmanifest.json">
-    <link rel="stylesheet" href="/public/bulma.min.css">
-    <link rel="stylesheet" href="/public/yapp.css">
-    <script src="/public/htmx.min.js"></script>
-    <script src="/public/alpine.min.js" defer></script>
-    <script src="/public/yapp.js"></script>
-  </head>
-  <body class="has-navbar-fixed-top">
-    <title>
-      Yapp: Error!
-    </title>
-    <section class="hero">
-      <div class="hero-body">
-        <h1 class="title is-1">
-          An Error Occurred
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          not logged in
-        </h3>
-      </div>
-    </section>
-  </body>
-</html>
+
 ---

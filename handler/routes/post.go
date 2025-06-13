@@ -1,49 +1,34 @@
 package routes
 
 import (
-	"database/sql"
 	"errors"
-	"math"
 	"net/http"
 	"strconv"
-	"time"
-
 	"yapp/handler"
 	"yapp/handler/ui"
-	"yapp/models"
+	"yapp/store"
 )
 
-var (
-	ErrMalformedPostID = errors.New("malformed post id")
-	ErrPostNotFound    = errors.New("post not found")
-)
+var ErrMalformedPageIndex = errors.New("malformed page index")
 
 func ViewPost(ctx *handler.Context) error {
-	postID, err := strconv.ParseInt(ctx.R.PathValue("id"), 10, 64)
-	if err != nil {
-		return ErrMalformedPostID
-	}
-	if postID < 1 || postID > math.MaxInt32 {
-		return ErrMalformedPostID
-	}
-
-	post, err := models.Posts.Query(models.SelectWhere.Posts.ID.EQ(int32(postID)), models.Preload.Post.AuthorUser()).One(ctx, ctx.Store)
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return ErrPostNotFound
-		}
-
-		return err
-	}
-
-	author := post.R.AuthorUser
-
-	postProps := ui.FromPost(author, post)
 	user, err := ctx.User()
-	if err != nil {
+	if err != nil && !errors.Is(err, handler.ErrSessionNotLoaded) {
 		return err
 	}
 	currentUserProps := ui.FromUser(user)
+
+	postID, err := strconv.ParseInt(ctx.R.PathValue("id"), 10, 64)
+	if err != nil {
+		return store.ErrMalformedPostID
+	}
+
+	post, err := ctx.Store.Post(ctx, int(postID))
+	if err != nil {
+		return err
+	}
+
+	postProps := ui.FromPost(post.R.AuthorUser, post)
 
 	c := ui.PostPage(currentUserProps, postProps)
 	if err := c.Render(ctx.W); err != nil {
@@ -54,10 +39,6 @@ func ViewPost(ctx *handler.Context) error {
 }
 
 func ViewNewPost(ctx *handler.Context) error {
-	if ctx.Session() == nil {
-		return handler.ErrNotLoggedIn
-	}
-
 	user, err := ctx.User()
 	if err != nil {
 		return err
@@ -70,19 +51,37 @@ func ViewNewPost(ctx *handler.Context) error {
 }
 
 func ViewPostList(ctx *handler.Context) error {
-	posts, err := models.Posts.Query(models.Preload.Post.AuthorUser()).All(ctx, ctx.Store)
+	user, err := ctx.User()
+	if err != nil && !errors.Is(err, handler.ErrSessionNotLoaded) {
+		return err
+	}
+	navbarProps := ui.FromUser(user)
+
+	var pageIdx int
+
+	if ctx.R.PathValue("index") != "" {
+		pageIdx, err = strconv.Atoi(ctx.R.PathValue("index"))
+		if err != nil {
+			return ErrMalformedPageIndex
+		}
+		if pageIdx < 0 {
+			return ErrMalformedPageIndex
+		}
+	} else {
+		pageIdx = 0
+	}
+
+	posts, err := ctx.Store.PaginatePost(ctx, store.PostPaginator{
+		Limit:   10,
+		Offset:  pageIdx * 10,
+		BoardID: 1,
+	})
 	if err != nil {
 		return err
 	}
 
 	arguments := make([]ui.PostProps, len(posts))
 
-	user, err := ctx.User()
-	if err != nil && !errors.Is(err, handler.ErrSessionNotLoaded) {
-		return err
-	}
-
-	navbarProps := ui.FromUser(user)
 	for idx, post := range posts {
 		author := post.R.AuthorUser
 		arguments[idx] = ui.FromPost(author, post)
@@ -94,22 +93,16 @@ func ViewPostList(ctx *handler.Context) error {
 }
 
 func PostPost(ctx *handler.Context) error {
-	content := []byte(ctx.R.FormValue("content"))
-
 	author, err := ctx.User()
 	if err != nil {
 		return err
 	}
 
-	now := time.Now()
-	boardID := int32(1)
+	content := ctx.R.FormValue("content")
 
-	post, err := models.Posts.Insert(&models.PostSetter{
-		Content:  &content,
-		PostedAt: &now,
-		AuthorID: &author.ID,
-		BoardID:  &boardID,
-	}).One(ctx, ctx.Store)
+	post, err := ctx.Store.NewPost(ctx, author, store.PostForm{
+		Content: []byte(content),
+	})
 	if err != nil {
 		return err
 	}

@@ -3,7 +3,6 @@ package routes
 import (
 	"errors"
 	"net/http"
-
 	"yapp/handler"
 	"yapp/handler/ui"
 	"yapp/store"
@@ -36,20 +35,16 @@ func RegisterPage(ctx *handler.Context) error {
 }
 
 func Logout(ctx *handler.Context) error {
-	if ctx.Session() == nil {
+	session := ctx.Session()
+	if session == nil {
 		return handler.ErrNotLoggedIn
 	}
-
-	session := ctx.Session()
 	err := ctx.Store.RevokeSession(ctx, session, true)
 	ctx.DeleteCookie(handler.SessionTokenCookie)
 	if err != nil {
 		return err
 	}
-	// ctx.W.Header().Set("Hx-Redirect", ctx.R.Header.Get("Hx-Current-Url"))
-	// if _, err := ctx.W.Write(nil); err != nil {
-	// 	return err
-	// }
+
 	http.Redirect(ctx.W, ctx.R, ctx.R.Header.Get("Hx-Current-Url"), http.StatusSeeOther)
 
 	return nil
