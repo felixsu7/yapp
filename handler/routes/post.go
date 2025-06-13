@@ -53,7 +53,7 @@ func ViewPost(ctx *handler.Context) error {
 }
 
 func ViewNewPost(ctx *handler.Context) error {
-	if !ctx.LoggedIn() {
+	if ctx.Session() == nil {
 		return handler.ErrNotLoggedIn
 	}
 

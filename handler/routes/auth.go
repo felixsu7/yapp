@@ -18,7 +18,7 @@ func (e FieldNotFilledError) Error() string {
 var ErrAlreadyLoggedIn = errors.New("already logged in")
 
 func LoginPage(ctx *handler.Context) error {
-	if ctx.LoggedIn() {
+	if ctx.Session() != nil {
 		return ErrAlreadyLoggedIn
 	}
 
@@ -26,7 +26,7 @@ func LoginPage(ctx *handler.Context) error {
 }
 
 func RegisterPage(ctx *handler.Context) error {
-	if ctx.LoggedIn() {
+	if ctx.Session() != nil {
 		return ErrAlreadyLoggedIn
 	}
 
@@ -34,7 +34,7 @@ func RegisterPage(ctx *handler.Context) error {
 }
 
 func Logout(ctx *handler.Context) error {
-	if !ctx.LoggedIn() {
+	if ctx.Session() == nil {
 		return handler.ErrNotLoggedIn
 	}
 
@@ -53,7 +53,7 @@ func Logout(ctx *handler.Context) error {
 }
 
 func LoginSubmit(ctx *handler.Context) error {
-	if ctx.LoggedIn() {
+	if ctx.Session() != nil {
 		return ErrAlreadyLoggedIn
 	}
 
@@ -70,10 +70,7 @@ func LoginSubmit(ctx *handler.Context) error {
 		return err
 	}
 
-	err = ctx.SetSessionAndUser(session, user)
-	if err != nil {
-		return err
-	}
+	ctx.SetSession(session)
 
 	http.Redirect(ctx.W, ctx.R, "/home", http.StatusMovedPermanently)
 
@@ -81,7 +78,7 @@ func LoginSubmit(ctx *handler.Context) error {
 }
 
 func RegisterSubmit(ctx *handler.Context) error {
-	if ctx.LoggedIn() {
+	if ctx.Session() != nil {
 		return ErrAlreadyLoggedIn
 	}
 
@@ -100,10 +97,7 @@ func RegisterSubmit(ctx *handler.Context) error {
 		return err
 	}
 
-	err = ctx.SetSessionAndUser(session, user)
-	if err != nil {
-		return err
-	}
+	ctx.SetSession(session)
 
 	http.Redirect(ctx.W, ctx.R, "/home", http.StatusMovedPermanently)
 

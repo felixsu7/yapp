@@ -1,10 +1,10 @@
 
-[TestLoggingIn/registering_with_display_name/#00 - 1]
+[TestAuthedUser/second_register/registering_2 - 1]
 POST http://example.com/register
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
-display_name=Test+User&email=test%40example.com&password=qwertyuiop123&username=test
+display_name=&email=test2%40example.net&password=1234567890&username=testuser2
 =====
 301 Moved Permanently
 http.Header{
@@ -14,7 +14,7 @@ http.Header{
 
 ---
 
-[TestLoggingIn/registering_with_display_name/#01 - 1]
+[TestAuthedUser/second_register/#00 - 1]
 GET http://example.com/home
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
@@ -94,17 +94,14 @@ http.Header{
               <div>
                 <div class="box">
                   <h1 class="title">
-                    You are logged in as: test
+                    You are logged in as: testuser2
                   </h1>
-                  <h3 class="subtitle">
-                    Also known as: Test User
-                  </h3>
                   <hr>
                   <p>
                     TEST-DA-TE TI:ME:00
                   </p>
                   <p>
-                    Your email address is: test@example.com
+                    Your email address is: test2@example.net
                   </p>
                 </div>
               </div>
@@ -133,7 +130,7 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/registering_with_display_name/#02 - 1]
+[TestAuthedUser/second_register/#01 - 1]
 GET http://example.com/newpost
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
@@ -214,10 +211,10 @@ http.Header{
                 <div class="box">
                   <div class="is-pulled-right is-relative"></div>
                   <h4 class="title is-4">
-                    Test User
+                    testuser2
                   </h4>
                   <h6 class="subtitle is-6">
-                    @test
+                    @testuser2
                   </h6>
                   <hr>
                   <form action="/post" method="POST">
@@ -256,22 +253,463 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/registering_with_display_name/#03 - 1]
-POST http://example.com/post
+[TestAuthedUser/second_register/#02 - 1]
+GET http://example.com/postlist
 http.Header{
-    "Content-Type": {"application/x-www-form-urlencoded"},
-    "Cookie":       {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
-content=Test
+<empty request body>
 =====
-301 Moved Permanently
+200 OK
 http.Header{
-    "Location": {"/post/1"},
+    "Content-Type": {"text/html; charset=utf-8"},
 }
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Post List
+    </title>
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/newpost">
+                    New Post
+                  </a>
+                  <a hx-post="/logout" class="button is-danger">
+                    Logout
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+      <div class="hero-body">
+        <div class="container">
+          <div class="py-2">
+            <div class="box">
+              <div class="is-pulled-right is-relative">
+                <cite class="mr-1">
+                  0s ago.
+                </cite>
+                <a class="button is-small" href="/post/1">
+                  Go to Post
+                </a>
+              </div>
+              <h4 class="title is-4">
+                First TestUser
+              </h4>
+              <h6 class="subtitle is-6">
+                @testuser1
+              </h6>
+              <hr>
+              <div class="content">
+                Hello, world!
+              </div>
+            </div>
+          </div>
+          <div class="py-2">
+            <div class="box">
+              <div class="is-pulled-right is-relative">
+                <cite class="mr-1">
+                  0s ago.
+                </cite>
+                <a class="button is-small" href="/post/2">
+                  Go to Post
+                </a>
+              </div>
+              <h4 class="title is-4">
+                First TestUser
+              </h4>
+              <h6 class="subtitle is-6">
+                @testuser1
+              </h6>
+              <hr>
+              <div class="content">
+                <br>
+                H
+                <br>
+                i
+                <br>
+                !
+                <br>
+              </div>
+            </div>
+          </div>
+          <div class="py-2">
+            <div class="box">
+              <div class="is-pulled-right is-relative">
+                <cite class="mr-1">
+                  0s ago.
+                </cite>
+                <a class="button is-small" href="/post/3">
+                  Go to Post
+                </a>
+              </div>
+              <h4 class="title is-4">
+                First TestUser
+              </h4>
+              <h6 class="subtitle is-6">
+                @testuser1
+              </h6>
+              <hr>
+              <div class="content"></div>
+            </div>
+          </div>
+          <div class="py-2">
+            <div class="box">
+              <div class="is-pulled-right is-relative">
+                <cite class="mr-1">
+                  0s ago.
+                </cite>
+                <a class="button is-small" href="/post/4">
+                  Go to Post
+                </a>
+              </div>
+              <h4 class="title is-4">
+                First TestUser
+              </h4>
+              <h6 class="subtitle is-6">
+                @testuser1
+              </h6>
+              <hr>
+              <div class="content">
+                AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+              </div>
+            </div>
+          </div>
+          <div class="py-2">
+            <div class="box">
+              <div class="is-pulled-right is-relative">
+                <cite class="mr-1">
+                  0s ago.
+                </cite>
+                <a class="button is-small" href="/post/5">
+                  Go to Post
+                </a>
+              </div>
+              <h4 class="title is-4">
+                First TestUser
+              </h4>
+              <h6 class="subtitle is-6">
+                @testuser1
+              </h6>
+              <hr>
+              <div class="content"></div>
+            </div>
+          </div>
+          <div class="py-2">
+            <div class="box">
+              <div class="is-pulled-right is-relative">
+                <cite class="mr-1">
+                  0s ago.
+                </cite>
+                <a class="button is-small" href="/post/6">
+                  Go to Post
+                </a>
+              </div>
+              <h4 class="title is-4">
+                First TestUser
+              </h4>
+              <h6 class="subtitle is-6">
+                @testuser1
+              </h6>
+              <hr>
+              <div class="content">
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+              </div>
+            </div>
+          </div>
+          <div class="py-2">
+            <div class="box">
+              <div class="is-pulled-right is-relative">
+                <cite class="mr-1">
+                  0s ago.
+                </cite>
+                <a class="button is-small" href="/post/7">
+                  Go to Post
+                </a>
+              </div>
+              <h4 class="title is-4">
+                First TestUser
+              </h4>
+              <h6 class="subtitle is-6">
+                @testuser1
+              </h6>
+              <hr>
+              <div class="content">
+                 
+                <br>
 
+                 !&#34;#$%&amp;&#39;()*+,-./0123456789:;&lt;=&gt;?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü†°¢£§•¶ß®©™´¨≠ÆØ∞±≤≥¥µ∂∑∏π∫ªºΩæø¿¡¬√ƒ≈∆«»… ÀÃÕŒœ–—“”‘’÷◊ÿŸ⁄€‹›ﬁﬂ‡·‚„‰ÂÊÁËÈÍÎÏÌÓÔÒÚÛÙıˆ˜¯˘˙˚¸˝˛ˇ
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </body>
+</html>
 ---
 
-[TestLoggingIn/registering_with_display_name/#04 - 1]
+[TestAuthedUser/second_register/#03 - 1]
 GET http://example.com/post/1
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
@@ -300,7 +738,7 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Test User&#39;s Post
+      First TestUser&#39;s Post
     </title>
     <section class="hero is-fullheight-with-navbar">
       <div class="hero-head">
@@ -356,14 +794,14 @@ http.Header{
                     </cite>
                   </div>
                   <h4 class="title is-4">
-                    Test User
+                    First TestUser
                   </h4>
                   <h6 class="subtitle is-6">
-                    @test
+                    @testuser1
                   </h6>
                   <hr>
                   <div class="content">
-                    Test
+                    Hello, world!
                   </div>
                 </div>
               </div>
@@ -392,22 +830,7 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/registering_with_display_name/#05 - 1]
-POST http://example.com/post
-http.Header{
-    "Content-Type": {"application/x-www-form-urlencoded"},
-    "Cookie":       {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
-}
-content=Hello%2C+world%21%21%21%21
-=====
-301 Moved Permanently
-http.Header{
-    "Location": {"/post/2"},
-}
-
----
-
-[TestLoggingIn/registering_with_display_name/#06 - 1]
+[TestAuthedUser/second_register/#04 - 1]
 GET http://example.com/post/2
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
@@ -436,7 +859,7 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Test User&#39;s Post
+      First TestUser&#39;s Post
     </title>
     <section class="hero is-fullheight-with-navbar">
       <div class="hero-head">
@@ -492,14 +915,20 @@ http.Header{
                     </cite>
                   </div>
                   <h4 class="title is-4">
-                    Test User
+                    First TestUser
                   </h4>
                   <h6 class="subtitle is-6">
-                    @test
+                    @testuser1
                   </h6>
                   <hr>
                   <div class="content">
-                    Hello, world!!!!
+                    <br>
+                    H
+                    <br>
+                    i
+                    <br>
+                    !
+                    <br>
                   </div>
                 </div>
               </div>
@@ -528,8 +957,98 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/registering_with_display_name/#07 - 1]
-GET http://example.com/postlist
+[TestAuthedUser/second_register/#05 - 1]
+GET http://example.com/post
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+500 Internal Server Error
+http.Header{
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Error!
+    </title>
+    <section class="hero">
+      <div class="hero-body">
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          not found
+        </h3>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/second_register/#06 - 1]
+POST http://example.com/post
+http.Header{
+    "Content-Type": {"application/x-www-form-urlencoded"},
+    "Cookie":       {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+content=Hello%2C+world%21
+=====
+301 Moved Permanently
+http.Header{
+    "Location": {"/post/8"},
+}
+
+---
+
+[TestAuthedUser/second_register/#07 - 1]
+POST http://example.com/post
+http.Header{
+    "Content-Type": {"application/x-www-form-urlencoded"},
+    "Cookie":       {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+content=%0AH%0Ai%0A%21%0A
+=====
+301 Moved Permanently
+http.Header{
+    "Location": {"/post/9"},
+}
+
+---
+
+[TestAuthedUser/second_register/#08 - 1]
+POST http://example.com/post
+http.Header{
+    "Content-Type": {"application/x-www-form-urlencoded"},
+    "Cookie":       {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+content=
+=====
+301 Moved Permanently
+http.Header{
+    "Location": {"/post/10"},
+}
+
+---
+
+[TestAuthedUser/second_register/#09 - 1]
+GET http://example.com/post/8
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
@@ -557,7 +1076,7 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Post List
+      testuser2&#39;s Post
     </title>
     <section class="hero is-fullheight-with-navbar">
       <div class="hero-head">
@@ -603,47 +1122,26 @@ http.Header{
       </div>
       <div class="hero-body">
         <div class="container">
-          <div class="py-2">
-            <div class="box">
-              <div class="is-pulled-right is-relative">
-                <cite class="mr-1">
-                  0s ago.
-                </cite>
-                <a class="button is-small" href="/post/1">
-                  Go to Post
-                </a>
-              </div>
-              <h4 class="title is-4">
-                Test User
-              </h4>
-              <h6 class="subtitle is-6">
-                @test
-              </h6>
-              <hr>
-              <div class="content">
-                Test
-              </div>
-            </div>
-          </div>
-          <div class="py-2">
-            <div class="box">
-              <div class="is-pulled-right is-relative">
-                <cite class="mr-1">
-                  0s ago.
-                </cite>
-                <a class="button is-small" href="/post/2">
-                  Go to Post
-                </a>
-              </div>
-              <h4 class="title is-4">
-                Test User
-              </h4>
-              <h6 class="subtitle is-6">
-                @test
-              </h6>
-              <hr>
-              <div class="content">
-                Hello, world!!!!
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <div class="is-pulled-right is-relative">
+                    <cite class="mr-1">
+                      0s ago.
+                    </cite>
+                  </div>
+                  <h4 class="title is-4">
+                    testuser2
+                  </h4>
+                  <h6 class="subtitle is-6">
+                    @testuser2
+                  </h6>
+                  <hr>
+                  <div class="content">
+                    Hello, world!
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -670,38 +1168,8 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/registering_with_display_name/#08 - 1]
-POST http://example.com/post
-http.Header{
-    "Content-Type": {"application/x-www-form-urlencoded"},
-    "Cookie":       {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
-}
-content=Hello%21%0AWorld%21%0ATest%21
-=====
-301 Moved Permanently
-http.Header{
-    "Location": {"/post/3"},
-}
-
----
-
-[TestLoggingIn/registering_with_display_name/#09 - 1]
-POST http://example.com/post
-http.Header{
-    "Content-Type": {"application/x-www-form-urlencoded"},
-    "Cookie":       {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
-}
-content=Test%21%0AWorld%21%0AHello%21
-=====
-301 Moved Permanently
-http.Header{
-    "Location": {"/post/4"},
-}
-
----
-
-[TestLoggingIn/registering_with_display_name/#10 - 1]
-GET http://example.com/postlist
+[TestAuthedUser/second_register/#10 - 1]
+GET http://example.com/post/9
 http.Header{
     "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
@@ -729,7 +1197,7 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Post List
+      testuser2&#39;s Post
     </title>
     <section class="hero is-fullheight-with-navbar">
       <div class="hero-head">
@@ -775,99 +1243,32 @@ http.Header{
       </div>
       <div class="hero-body">
         <div class="container">
-          <div class="py-2">
-            <div class="box">
-              <div class="is-pulled-right is-relative">
-                <cite class="mr-1">
-                  0s ago.
-                </cite>
-                <a class="button is-small" href="/post/1">
-                  Go to Post
-                </a>
-              </div>
-              <h4 class="title is-4">
-                Test User
-              </h4>
-              <h6 class="subtitle is-6">
-                @test
-              </h6>
-              <hr>
-              <div class="content">
-                Test
-              </div>
-            </div>
-          </div>
-          <div class="py-2">
-            <div class="box">
-              <div class="is-pulled-right is-relative">
-                <cite class="mr-1">
-                  0s ago.
-                </cite>
-                <a class="button is-small" href="/post/2">
-                  Go to Post
-                </a>
-              </div>
-              <h4 class="title is-4">
-                Test User
-              </h4>
-              <h6 class="subtitle is-6">
-                @test
-              </h6>
-              <hr>
-              <div class="content">
-                Hello, world!!!!
-              </div>
-            </div>
-          </div>
-          <div class="py-2">
-            <div class="box">
-              <div class="is-pulled-right is-relative">
-                <cite class="mr-1">
-                  0s ago.
-                </cite>
-                <a class="button is-small" href="/post/3">
-                  Go to Post
-                </a>
-              </div>
-              <h4 class="title is-4">
-                Test User
-              </h4>
-              <h6 class="subtitle is-6">
-                @test
-              </h6>
-              <hr>
-              <div class="content">
-                Hello!
-                <br>
-                World!
-                <br>
-                Test!
-              </div>
-            </div>
-          </div>
-          <div class="py-2">
-            <div class="box">
-              <div class="is-pulled-right is-relative">
-                <cite class="mr-1">
-                  0s ago.
-                </cite>
-                <a class="button is-small" href="/post/4">
-                  Go to Post
-                </a>
-              </div>
-              <h4 class="title is-4">
-                Test User
-              </h4>
-              <h6 class="subtitle is-6">
-                @test
-              </h6>
-              <hr>
-              <div class="content">
-                Test!
-                <br>
-                World!
-                <br>
-                Hello!
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <div class="is-pulled-right is-relative">
+                    <cite class="mr-1">
+                      0s ago.
+                    </cite>
+                  </div>
+                  <h4 class="title is-4">
+                    testuser2
+                  </h4>
+                  <h6 class="subtitle is-6">
+                    @testuser2
+                  </h6>
+                  <hr>
+                  <div class="content">
+                    <br>
+                    H
+                    <br>
+                    i
+                    <br>
+                    !
+                    <br>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -894,9 +1295,10 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/registering_with_display_name/#11 - 1]
-GET http://example.com/postlist
+[TestAuthedUser/second_register/#11 - 1]
+GET http://example.com/post/10
 http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
 <empty request body>
 =====
@@ -922,7 +1324,7 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Post List
+      testuser2&#39;s Post
     </title>
     <section class="hero is-fullheight-with-navbar">
       <div class="hero-head">
@@ -954,11 +1356,11 @@ http.Header{
             <div class="navbar-end">
               <div class="navbar-item">
                 <div class="buttons">
-                  <a class="button is-primary" href="/login">
-                    Login
+                  <a class="button is-info" href="/newpost">
+                    New Post
                   </a>
-                  <a class="button is-light" href="/register">
-                    Register
+                  <a hx-post="/logout" class="button is-danger">
+                    Logout
                   </a>
                 </div>
               </div>
@@ -968,99 +1370,24 @@ http.Header{
       </div>
       <div class="hero-body">
         <div class="container">
-          <div class="py-2">
-            <div class="box">
-              <div class="is-pulled-right is-relative">
-                <cite class="mr-1">
-                  0s ago.
-                </cite>
-                <a class="button is-small" href="/post/1">
-                  Go to Post
-                </a>
-              </div>
-              <h4 class="title is-4">
-                Test User
-              </h4>
-              <h6 class="subtitle is-6">
-                @test
-              </h6>
-              <hr>
-              <div class="content">
-                Test
-              </div>
-            </div>
-          </div>
-          <div class="py-2">
-            <div class="box">
-              <div class="is-pulled-right is-relative">
-                <cite class="mr-1">
-                  0s ago.
-                </cite>
-                <a class="button is-small" href="/post/2">
-                  Go to Post
-                </a>
-              </div>
-              <h4 class="title is-4">
-                Test User
-              </h4>
-              <h6 class="subtitle is-6">
-                @test
-              </h6>
-              <hr>
-              <div class="content">
-                Hello, world!!!!
-              </div>
-            </div>
-          </div>
-          <div class="py-2">
-            <div class="box">
-              <div class="is-pulled-right is-relative">
-                <cite class="mr-1">
-                  0s ago.
-                </cite>
-                <a class="button is-small" href="/post/3">
-                  Go to Post
-                </a>
-              </div>
-              <h4 class="title is-4">
-                Test User
-              </h4>
-              <h6 class="subtitle is-6">
-                @test
-              </h6>
-              <hr>
-              <div class="content">
-                Hello!
-                <br>
-                World!
-                <br>
-                Test!
-              </div>
-            </div>
-          </div>
-          <div class="py-2">
-            <div class="box">
-              <div class="is-pulled-right is-relative">
-                <cite class="mr-1">
-                  0s ago.
-                </cite>
-                <a class="button is-small" href="/post/4">
-                  Go to Post
-                </a>
-              </div>
-              <h4 class="title is-4">
-                Test User
-              </h4>
-              <h6 class="subtitle is-6">
-                @test
-              </h6>
-              <hr>
-              <div class="content">
-                Test!
-                <br>
-                World!
-                <br>
-                Hello!
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <div class="is-pulled-right is-relative">
+                    <cite class="mr-1">
+                      0s ago.
+                    </cite>
+                  </div>
+                  <h4 class="title is-4">
+                    testuser2
+                  </h4>
+                  <h6 class="subtitle is-6">
+                    @testuser2
+                  </h6>
+                  <hr>
+                  <div class="content"></div>
+                </div>
               </div>
             </div>
           </div>
@@ -1081,6 +1408,51 @@ http.Header{
             </p>
           </div>
         </footer>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/second_register/#12 - 1]
+GET http://example.com/post/11
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+500 Internal Server Error
+http.Header{
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Error!
+    </title>
+    <section class="hero">
+      <div class="hero-body">
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          post not found
+        </h3>
       </div>
     </section>
   </body>

@@ -110,19 +110,19 @@ SessionByUser returns the session associated with user, unless it has been expir
 Returns ErrSessionNotExist if there is no session associated with token.
 Returns ErrSessionExpired if the associated session has been expired.
 */
-
-func (s *Store) SessionByUser(ctx context.Context, user int32) (*models.Session, error) {
-	session, err := models.Sessions.Query(models.SelectWhere.Sessions.OwnerID.EQ(user)).One(ctx, s)
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, ErrSessionNotExist
-		}
-
-		return nil, err
-	}
-
-	return session, nil
-}
+//
+// func (s *Store) SessionByUser(ctx context.Context, user int32) (*models.Session, error) {
+// 	session, err := models.Sessions.Query(models.SelectWhere.Sessions.OwnerID.EQ(user)).One(ctx, s)
+// 	if err != nil {
+// 		if errors.Is(err, sql.ErrNoRows) {
+// 			return nil, ErrSessionNotExist
+// 		}
+//
+// 		return nil, err
+// 	}
+//
+// 	return session, nil
+// }
 
 /*
 RevokeSession only revokes session if hasn't expired yet, but if force is true, revoke it anyways.

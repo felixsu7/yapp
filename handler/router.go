@@ -59,23 +59,23 @@ func (r *CustomRouter) Use(middlewares ...Middleware) {
 }
 
 // Mount mounts a standard http.handler into the router, while the handler can not use handler.Context, the middlewares will still be processed.
-func (r *CustomRouter) Mount(pattern string, handler http.Handler) {
-	customHandler := func(ctx *Context) error {
-		handler.ServeHTTP(ctx.W, ctx.R)
-
-		return nil
-	}
-	r.Handle(pattern, customHandler)
-}
+// func (r *CustomRouter) Mount(pattern string, handler http.Handler) {
+// 	customHandler := func(ctx *Context) error {
+// 		handler.ServeHTTP(ctx.W, ctx.R)
+//
+// 		return nil
+// 	}
+// 	r.Handle(pattern, customHandler)
+// }
 
 // Group makes a new subrouter which groupFunc takes, then mounts it into the router.
 // Registered middlewares before this call will be also registered into the subrouter.
-func (r *CustomRouter) Group(pattern string, groupFunc func(*CustomRouter)) {
-	inner := NewCustomRouter(r.ctx)
-	inner.Use(r.currentMiddlewares...)
-	groupFunc(inner)
-	r.wrapping.Handle(pattern, inner)
-}
+// func (r *CustomRouter) Group(pattern string, groupFunc func(*CustomRouter)) {
+// 	inner := NewCustomRouter(r.ctx)
+// 	inner.Use(r.currentMiddlewares...)
+// 	groupFunc(inner)
+// 	r.wrapping.Handle(pattern, inner)
+// }
 
 func (r *CustomRouter) UseErrorHandler(handler func(*Context, error)) {
 	r.errorHandler = handler

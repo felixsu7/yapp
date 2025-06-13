@@ -1,0 +1,2326 @@
+
+[TestAuthedUser/first_register/registering - 1]
+POST http://example.com/register
+http.Header{
+    "Content-Type": {"application/x-www-form-urlencoded"},
+}
+display_name=First+TestUser&email=test1%40example.com&password=testpassword&username=testuser1
+=====
+301 Moved Permanently
+http.Header{
+    "Location":   {"/home"},
+    "Set-Cookie": {"session_token=random_token; Path=/; Expires=Sun, 07 Jul 2019 00:16:32 GMT; HttpOnly; Secure; SameSite=Lax"},
+}
+
+---
+
+[TestAuthedUser/first_register/#00 - 1]
+GET http://example.com/home
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+200 OK
+http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Home
+    </title>
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/newpost">
+                    New Post
+                  </a>
+                  <a hx-post="/logout" class="button is-danger">
+                    Logout
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+      <div class="hero-body">
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <h1 class="title">
+                    You are logged in as: testuser1
+                  </h1>
+                  <h3 class="subtitle">
+                    Also known as: First TestUser
+                  </h3>
+                  <hr>
+                  <p>
+                    TEST-DA-TE TI:ME:00
+                  </p>
+                  <p>
+                    Your email address is: test1@example.com
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/first_register/#01 - 1]
+GET http://example.com/newpost
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+200 OK
+http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: New Post
+    </title>
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/newpost">
+                    New Post
+                  </a>
+                  <a hx-post="/logout" class="button is-danger">
+                    Logout
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+      <div class="hero-body">
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <div class="is-pulled-right is-relative"></div>
+                  <h4 class="title is-4">
+                    First TestUser
+                  </h4>
+                  <h6 class="subtitle is-6">
+                    @testuser1
+                  </h6>
+                  <hr>
+                  <form action="/post" method="POST">
+                    <div>
+                      <textarea class="textarea" rows="7" placeholder="Hello, world!" name="content"></textarea>
+                    </div>
+                    <br>
+                    <div>
+                      <input class="input is-white" type="submit" value="Post">
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/first_register/#02 - 1]
+GET http://example.com/postlist
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+200 OK
+http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Post List
+    </title>
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/newpost">
+                    New Post
+                  </a>
+                  <a hx-post="/logout" class="button is-danger">
+                    Logout
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+      <div class="hero-body">
+        <div class="container"></div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/first_register/#03 - 1]
+GET http://example.com/post/-1
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+500 Internal Server Error
+http.Header{
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Error!
+    </title>
+    <section class="hero">
+      <div class="hero-body">
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          malformed post id
+        </h3>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/first_register/#04 - 1]
+GET http://example.com/post/0
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+500 Internal Server Error
+http.Header{
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Error!
+    </title>
+    <section class="hero">
+      <div class="hero-body">
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          malformed post id
+        </h3>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/first_register/#05 - 1]
+GET http://example.com/post/abc
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+500 Internal Server Error
+http.Header{
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Error!
+    </title>
+    <section class="hero">
+      <div class="hero-body">
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          malformed post id
+        </h3>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/first_register/#06 - 1]
+GET http://example.com/post/1
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+500 Internal Server Error
+http.Header{
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Error!
+    </title>
+    <section class="hero">
+      <div class="hero-body">
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          post not found
+        </h3>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/first_register/#07 - 1]
+GET http://example.com/post/2
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+500 Internal Server Error
+http.Header{
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Error!
+    </title>
+    <section class="hero">
+      <div class="hero-body">
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          post not found
+        </h3>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/first_register/#08 - 1]
+GET http://example.com/post/1024
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+500 Internal Server Error
+http.Header{
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Error!
+    </title>
+    <section class="hero">
+      <div class="hero-body">
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          post not found
+        </h3>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/first_register/#09 - 1]
+GET http://example.com/post
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+500 Internal Server Error
+http.Header{
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Error!
+    </title>
+    <section class="hero">
+      <div class="hero-body">
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          not found
+        </h3>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/first_register/#10 - 1]
+POST http://example.com/post
+http.Header{
+    "Content-Type": {"application/x-www-form-urlencoded"},
+    "Cookie":       {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+content=Hello%2C+world%21
+=====
+301 Moved Permanently
+http.Header{
+    "Location": {"/post/1"},
+}
+
+---
+
+[TestAuthedUser/first_register/#11 - 1]
+POST http://example.com/post
+http.Header{
+    "Content-Type": {"application/x-www-form-urlencoded"},
+    "Cookie":       {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+content=%0AH%0Ai%0A%21%0A
+=====
+301 Moved Permanently
+http.Header{
+    "Location": {"/post/2"},
+}
+
+---
+
+[TestAuthedUser/first_register/#12 - 1]
+POST http://example.com/post
+http.Header{
+    "Content-Type": {"application/x-www-form-urlencoded"},
+    "Cookie":       {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+content=
+=====
+301 Moved Permanently
+http.Header{
+    "Location": {"/post/3"},
+}
+
+---
+
+[TestAuthedUser/first_register/#13 - 1]
+POST http://example.com/post
+http.Header{
+    "Content-Type": {"application/x-www-form-urlencoded"},
+    "Cookie":       {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+content=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+=====
+301 Moved Permanently
+http.Header{
+    "Location": {"/post/4"},
+}
+
+---
+
+[TestAuthedUser/first_register/#14 - 1]
+POST http://example.com/post
+http.Header{
+    "Content-Type": {"application/x-www-form-urlencoded"},
+    "Cookie":       {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+content=++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+=====
+301 Moved Permanently
+http.Header{
+    "Location": {"/post/5"},
+}
+
+---
+
+[TestAuthedUser/first_register/#15 - 1]
+POST http://example.com/post
+http.Header{
+    "Content-Type": {"application/x-www-form-urlencoded"},
+    "Cookie":       {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+content=%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A
+=====
+301 Moved Permanently
+http.Header{
+    "Location": {"/post/6"},
+}
+
+---
+
+[TestAuthedUser/first_register/#16 - 1]
+POST http://example.com/post
+http.Header{
+    "Content-Type": {"application/x-www-form-urlencoded"},
+    "Cookie":       {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+content=%00%01%02%03%04%05%06%07%08%09%0A%0B%0C%0D%0E%0F%10%11%12%13%14%15%16%17%18%19%1A%1B%1C%1D%1E%1F+%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~%7F%80%81%82%83%84%85%86%87%88%89%8A%8B%8C%8D%8E%8F%90%91%92%93%94%95%96%97%98%99%9A%9B%9C%9D%9E%9F%A0%A1%A2%A3%A4%A5%A6%A7%A8%A9%AA%AB%AC%AD%AE%AF%B0%B1%B2%B3%B4%B5%B6%B7%B8%B9%BA%BB%BC%BD%BE%BF%C0%C1%C2%C3%C4%C5%C6%C7%C8%C9%CA%CB%CC%CD%CE%CF%D0%D1%D2%D3%D4%D5%D6%D7%D8%D9%DA%DB%DC%DD%DE%DF%E0%E1%E2%E3%E4%E5%E6%E7%E8%E9%EA%EB%EC%ED%EE%EF%F0%F1%F2%F3%F4%F5%F6%F7%F8%F9%FA%FB%FC%FD%FE%FF
+=====
+301 Moved Permanently
+http.Header{
+    "Location": {"/post/7"},
+}
+
+---
+
+[TestAuthedUser/first_register/#17 - 1]
+GET http://example.com/postlist
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+200 OK
+http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Post List
+    </title>
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/newpost">
+                    New Post
+                  </a>
+                  <a hx-post="/logout" class="button is-danger">
+                    Logout
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+      <div class="hero-body">
+        <div class="container">
+          <div class="py-2">
+            <div class="box">
+              <div class="is-pulled-right is-relative">
+                <cite class="mr-1">
+                  0s ago.
+                </cite>
+                <a class="button is-small" href="/post/1">
+                  Go to Post
+                </a>
+              </div>
+              <h4 class="title is-4">
+                First TestUser
+              </h4>
+              <h6 class="subtitle is-6">
+                @testuser1
+              </h6>
+              <hr>
+              <div class="content">
+                Hello, world!
+              </div>
+            </div>
+          </div>
+          <div class="py-2">
+            <div class="box">
+              <div class="is-pulled-right is-relative">
+                <cite class="mr-1">
+                  0s ago.
+                </cite>
+                <a class="button is-small" href="/post/2">
+                  Go to Post
+                </a>
+              </div>
+              <h4 class="title is-4">
+                First TestUser
+              </h4>
+              <h6 class="subtitle is-6">
+                @testuser1
+              </h6>
+              <hr>
+              <div class="content">
+                <br>
+                H
+                <br>
+                i
+                <br>
+                !
+                <br>
+              </div>
+            </div>
+          </div>
+          <div class="py-2">
+            <div class="box">
+              <div class="is-pulled-right is-relative">
+                <cite class="mr-1">
+                  0s ago.
+                </cite>
+                <a class="button is-small" href="/post/3">
+                  Go to Post
+                </a>
+              </div>
+              <h4 class="title is-4">
+                First TestUser
+              </h4>
+              <h6 class="subtitle is-6">
+                @testuser1
+              </h6>
+              <hr>
+              <div class="content"></div>
+            </div>
+          </div>
+          <div class="py-2">
+            <div class="box">
+              <div class="is-pulled-right is-relative">
+                <cite class="mr-1">
+                  0s ago.
+                </cite>
+                <a class="button is-small" href="/post/4">
+                  Go to Post
+                </a>
+              </div>
+              <h4 class="title is-4">
+                First TestUser
+              </h4>
+              <h6 class="subtitle is-6">
+                @testuser1
+              </h6>
+              <hr>
+              <div class="content">
+                AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+              </div>
+            </div>
+          </div>
+          <div class="py-2">
+            <div class="box">
+              <div class="is-pulled-right is-relative">
+                <cite class="mr-1">
+                  0s ago.
+                </cite>
+                <a class="button is-small" href="/post/5">
+                  Go to Post
+                </a>
+              </div>
+              <h4 class="title is-4">
+                First TestUser
+              </h4>
+              <h6 class="subtitle is-6">
+                @testuser1
+              </h6>
+              <hr>
+              <div class="content"></div>
+            </div>
+          </div>
+          <div class="py-2">
+            <div class="box">
+              <div class="is-pulled-right is-relative">
+                <cite class="mr-1">
+                  0s ago.
+                </cite>
+                <a class="button is-small" href="/post/6">
+                  Go to Post
+                </a>
+              </div>
+              <h4 class="title is-4">
+                First TestUser
+              </h4>
+              <h6 class="subtitle is-6">
+                @testuser1
+              </h6>
+              <hr>
+              <div class="content">
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+                <br>
+              </div>
+            </div>
+          </div>
+          <div class="py-2">
+            <div class="box">
+              <div class="is-pulled-right is-relative">
+                <cite class="mr-1">
+                  0s ago.
+                </cite>
+                <a class="button is-small" href="/post/7">
+                  Go to Post
+                </a>
+              </div>
+              <h4 class="title is-4">
+                First TestUser
+              </h4>
+              <h6 class="subtitle is-6">
+                @testuser1
+              </h6>
+              <hr>
+              <div class="content">
+                 
+                <br>
+
+                 !&#34;#$%&amp;&#39;()*+,-./0123456789:;&lt;=&gt;?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü†°¢£§•¶ß®©™´¨≠ÆØ∞±≤≥¥µ∂∑∏π∫ªºΩæø¿¡¬√ƒ≈∆«»… ÀÃÕŒœ–—“”‘’÷◊ÿŸ⁄€‹›ﬁﬂ‡·‚„‰ÂÊÁËÈÍÎÏÌÓÔÒÚÛÙıˆ˜¯˘˙˚¸˝˛ˇ
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/first_register/#18 - 1]
+GET http://example.com/post/1
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+200 OK
+http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      First TestUser&#39;s Post
+    </title>
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/newpost">
+                    New Post
+                  </a>
+                  <a hx-post="/logout" class="button is-danger">
+                    Logout
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+      <div class="hero-body">
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <div class="is-pulled-right is-relative">
+                    <cite class="mr-1">
+                      0s ago.
+                    </cite>
+                  </div>
+                  <h4 class="title is-4">
+                    First TestUser
+                  </h4>
+                  <h6 class="subtitle is-6">
+                    @testuser1
+                  </h6>
+                  <hr>
+                  <div class="content">
+                    Hello, world!
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/first_register/#19 - 1]
+GET http://example.com/post/2
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+200 OK
+http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      First TestUser&#39;s Post
+    </title>
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/newpost">
+                    New Post
+                  </a>
+                  <a hx-post="/logout" class="button is-danger">
+                    Logout
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+      <div class="hero-body">
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <div class="is-pulled-right is-relative">
+                    <cite class="mr-1">
+                      0s ago.
+                    </cite>
+                  </div>
+                  <h4 class="title is-4">
+                    First TestUser
+                  </h4>
+                  <h6 class="subtitle is-6">
+                    @testuser1
+                  </h6>
+                  <hr>
+                  <div class="content">
+                    <br>
+                    H
+                    <br>
+                    i
+                    <br>
+                    !
+                    <br>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/first_register/#20 - 1]
+GET http://example.com/post/3
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+200 OK
+http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      First TestUser&#39;s Post
+    </title>
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/newpost">
+                    New Post
+                  </a>
+                  <a hx-post="/logout" class="button is-danger">
+                    Logout
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+      <div class="hero-body">
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <div class="is-pulled-right is-relative">
+                    <cite class="mr-1">
+                      0s ago.
+                    </cite>
+                  </div>
+                  <h4 class="title is-4">
+                    First TestUser
+                  </h4>
+                  <h6 class="subtitle is-6">
+                    @testuser1
+                  </h6>
+                  <hr>
+                  <div class="content"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/first_register/#21 - 1]
+GET http://example.com/post/4
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+200 OK
+http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      First TestUser&#39;s Post
+    </title>
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/newpost">
+                    New Post
+                  </a>
+                  <a hx-post="/logout" class="button is-danger">
+                    Logout
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+      <div class="hero-body">
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <div class="is-pulled-right is-relative">
+                    <cite class="mr-1">
+                      0s ago.
+                    </cite>
+                  </div>
+                  <h4 class="title is-4">
+                    First TestUser
+                  </h4>
+                  <h6 class="subtitle is-6">
+                    @testuser1
+                  </h6>
+                  <hr>
+                  <div class="content">
+                    AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/first_register/#22 - 1]
+GET http://example.com/post/5
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+200 OK
+http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      First TestUser&#39;s Post
+    </title>
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/newpost">
+                    New Post
+                  </a>
+                  <a hx-post="/logout" class="button is-danger">
+                    Logout
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+      <div class="hero-body">
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <div class="is-pulled-right is-relative">
+                    <cite class="mr-1">
+                      0s ago.
+                    </cite>
+                  </div>
+                  <h4 class="title is-4">
+                    First TestUser
+                  </h4>
+                  <h6 class="subtitle is-6">
+                    @testuser1
+                  </h6>
+                  <hr>
+                  <div class="content"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/first_register/#23 - 1]
+GET http://example.com/post/6
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+200 OK
+http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      First TestUser&#39;s Post
+    </title>
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/newpost">
+                    New Post
+                  </a>
+                  <a hx-post="/logout" class="button is-danger">
+                    Logout
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+      <div class="hero-body">
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <div class="is-pulled-right is-relative">
+                    <cite class="mr-1">
+                      0s ago.
+                    </cite>
+                  </div>
+                  <h4 class="title is-4">
+                    First TestUser
+                  </h4>
+                  <h6 class="subtitle is-6">
+                    @testuser1
+                  </h6>
+                  <hr>
+                  <div class="content">
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/first_register/#24 - 1]
+GET http://example.com/post/7
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+200 OK
+http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      First TestUser&#39;s Post
+    </title>
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/newpost">
+                    New Post
+                  </a>
+                  <a hx-post="/logout" class="button is-danger">
+                    Logout
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+      <div class="hero-body">
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <div class="is-pulled-right is-relative">
+                    <cite class="mr-1">
+                      0s ago.
+                    </cite>
+                  </div>
+                  <h4 class="title is-4">
+                    First TestUser
+                  </h4>
+                  <h6 class="subtitle is-6">
+                    @testuser1
+                  </h6>
+                  <hr>
+                  <div class="content">
+                     
+                    <br>
+
+                     !&#34;#$%&amp;&#39;()*+,-./0123456789:;&lt;=&gt;?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü†°¢£§•¶ß®©™´¨≠ÆØ∞±≤≥¥µ∂∑∏π∫ªºΩæø¿¡¬√ƒ≈∆«»… ÀÃÕŒœ–—“”‘’÷◊ÿŸ⁄€‹›ﬁﬂ‡·‚„‰ÂÊÁËÈÍÎÏÌÓÔÒÚÛÙıˆ˜¯˘˙˚¸˝˛ˇ
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/first_register/#25 - 1]
+GET http://example.com/post/8
+http.Header{
+    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
+}
+<empty request body>
+=====
+500 Internal Server Error
+http.Header{
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Error!
+    </title>
+    <section class="hero">
+      <div class="hero-body">
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          post not found
+        </h3>
+      </div>
+    </section>
+  </body>
+</html>
+---

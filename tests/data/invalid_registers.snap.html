@@ -1,5 +1,5 @@
 
-[TestLoggingIn/invalid_registers/#00 - 1]
+[TestAuthedUser/invalid_registers/#00 - 1]
 POST http://example.com/register
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
@@ -44,12 +44,12 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/invalid_registers/#01 - 1]
+[TestAuthedUser/invalid_registers/#01 - 1]
 POST http://example.com/register
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
-display_name=&email=a%40a&password=qwertyiop&username=test
+display_name=&email=test123%40example.com&password=password123&username=testuser1
 =====
 500 Internal Server Error
 http.Header{
@@ -89,12 +89,12 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/invalid_registers/#02 - 1]
+[TestAuthedUser/invalid_registers/#02 - 1]
 POST http://example.com/register
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
-display_name=&email=test%40example.com&password=poiuytrewq&username=test123
+display_name=&email=test1%40example.com&password=password123&username=user123
 =====
 500 Internal Server Error
 http.Header{
@@ -134,192 +134,12 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/invalid_registers/#03 - 1]
+[TestAuthedUser/invalid_registers/#03 - 1]
 POST http://example.com/register
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
-display_name=&email=invalid_email&password=1234567890&username=test0
-=====
-500 Internal Server Error
-http.Header{
-}
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light dark">
-    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
-    <link rel="manifest" href="/public/site.webmanifest.json">
-    <link rel="stylesheet" href="/public/bulma.min.css">
-    <link rel="stylesheet" href="/public/yapp.css">
-    <script src="/public/htmx.min.js"></script>
-    <script src="/public/alpine.min.js" defer></script>
-    <script src="/public/yapp.js"></script>
-  </head>
-  <body class="has-navbar-fixed-top">
-    <title>
-      Yapp: Error!
-    </title>
-    <section class="hero">
-      <div class="hero-body">
-        <h1 class="title is-1">
-          An Error Occurred
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          invalid email
-        </h3>
-      </div>
-    </section>
-  </body>
-</html>
----
-
-[TestLoggingIn/invalid_registers/#04 - 1]
-POST http://example.com/register
-http.Header{
-    "Content-Type": {"application/x-www-form-urlencoded"},
-}
-display_name=&email=a%40z&password=idkanymore&username=username+with+spaces
-=====
-500 Internal Server Error
-http.Header{
-}
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light dark">
-    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
-    <link rel="manifest" href="/public/site.webmanifest.json">
-    <link rel="stylesheet" href="/public/bulma.min.css">
-    <link rel="stylesheet" href="/public/yapp.css">
-    <script src="/public/htmx.min.js"></script>
-    <script src="/public/alpine.min.js" defer></script>
-    <script src="/public/yapp.js"></script>
-  </head>
-  <body class="has-navbar-fixed-top">
-    <title>
-      Yapp: Error!
-    </title>
-    <section class="hero">
-      <div class="hero-body">
-        <h1 class="title is-1">
-          An Error Occurred
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          invalid username
-        </h3>
-      </div>
-    </section>
-  </body>
-</html>
----
-
-[TestLoggingIn/invalid_registers/#05 - 1]
-POST http://example.com/register
-http.Header{
-    "Content-Type": {"application/x-www-form-urlencoded"},
-}
-display_name=&email=&password=password&username=test098
-=====
-500 Internal Server Error
-http.Header{
-}
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light dark">
-    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
-    <link rel="manifest" href="/public/site.webmanifest.json">
-    <link rel="stylesheet" href="/public/bulma.min.css">
-    <link rel="stylesheet" href="/public/yapp.css">
-    <script src="/public/htmx.min.js"></script>
-    <script src="/public/alpine.min.js" defer></script>
-    <script src="/public/yapp.js"></script>
-  </head>
-  <body class="has-navbar-fixed-top">
-    <title>
-      Yapp: Error!
-    </title>
-    <section class="hero">
-      <div class="hero-body">
-        <h1 class="title is-1">
-          An Error Occurred
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          email required
-        </h3>
-      </div>
-    </section>
-  </body>
-</html>
----
-
-[TestLoggingIn/invalid_registers/#06 - 1]
-POST http://example.com/register
-http.Header{
-    "Content-Type": {"application/x-www-form-urlencoded"},
-}
-display_name=&email=a%40h&password=asdfghjkl&username=%5Buser%24name%5D
-=====
-500 Internal Server Error
-http.Header{
-}
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light dark">
-    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
-    <link rel="manifest" href="/public/site.webmanifest.json">
-    <link rel="stylesheet" href="/public/bulma.min.css">
-    <link rel="stylesheet" href="/public/yapp.css">
-    <script src="/public/htmx.min.js"></script>
-    <script src="/public/alpine.min.js" defer></script>
-    <script src="/public/yapp.js"></script>
-  </head>
-  <body class="has-navbar-fixed-top">
-    <title>
-      Yapp: Error!
-    </title>
-    <section class="hero">
-      <div class="hero-body">
-        <h1 class="title is-1">
-          An Error Occurred
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          invalid username
-        </h3>
-      </div>
-    </section>
-  </body>
-</html>
----
-
-[TestLoggingIn/invalid_registers/#07 - 1]
-POST http://example.com/register
-http.Header{
-    "Content-Type": {"application/x-www-form-urlencoded"},
-}
-display_name=&email=a%40l&password=qwertyiop&username=abc
+display_name=&email=a%40example.com&password=password123&username=abc
 =====
 500 Internal Server Error
 http.Header{
@@ -359,12 +179,12 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/invalid_registers/#08 - 1]
+[TestAuthedUser/invalid_registers/#04 - 1]
 POST http://example.com/register
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
-display_name=&email=a%40b&password=1234567890&username=qwertyuiopasdfghjklzxcvbnm
+display_name=&email=test123%40example.com&password=&username=useruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruser
 =====
 500 Internal Server Error
 http.Header{
@@ -404,12 +224,12 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/invalid_registers/#09 - 1]
+[TestAuthedUser/invalid_registers/#05 - 1]
 POST http://example.com/register
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
-display_name=&email=a%40b&password=1234&username=tester
+display_name=&email=a%40example.com&password=short&username=user123
 =====
 500 Internal Server Error
 http.Header{
@@ -449,12 +269,12 @@ http.Header{
 </html>
 ---
 
-[TestLoggingIn/invalid_registers/#10 - 1]
+[TestAuthedUser/invalid_registers/#06 - 1]
 POST http://example.com/register
 http.Header{
     "Content-Type": {"application/x-www-form-urlencoded"},
 }
-display_name=&email=a%40b&password=123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234123412341234&username=test123
+display_name=&email=a%40example&password=longlonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglong&username=user123
 =====
 500 Internal Server Error
 http.Header{
@@ -487,6 +307,276 @@ http.Header{
         <hr>
         <h3 class="subtitle is-3">
           password is too long
+        </h3>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/invalid_registers/#07 - 1]
+POST http://example.com/register
+http.Header{
+    "Content-Type": {"application/x-www-form-urlencoded"},
+}
+display_name=&email=a%40example&password=password123&username=%5Busername%5D
+=====
+500 Internal Server Error
+http.Header{
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Error!
+    </title>
+    <section class="hero">
+      <div class="hero-body">
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          invalid username
+        </h3>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/invalid_registers/#08 - 1]
+POST http://example.com/register
+http.Header{
+    "Content-Type": {"application/x-www-form-urlencoded"},
+}
+display_name=&email=a%40example&password=password123&username=user+name
+=====
+500 Internal Server Error
+http.Header{
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Error!
+    </title>
+    <section class="hero">
+      <div class="hero-body">
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          invalid username
+        </h3>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/invalid_registers/#09 - 1]
+POST http://example.com/register
+http.Header{
+    "Content-Type": {"application/x-www-form-urlencoded"},
+}
+display_name=&email=a%40example&password=password123&username=%00%01%02%03%04%05%06%07%08%09%0A%0B%0C%0D%0E%0F
+=====
+500 Internal Server Error
+http.Header{
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Error!
+    </title>
+    <section class="hero">
+      <div class="hero-body">
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          invalid username
+        </h3>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/invalid_registers/#10 - 1]
+POST http://example.com/register
+http.Header{
+    "Content-Type": {"application/x-www-form-urlencoded"},
+}
+display_name=&email=test+email%40example.com&password=password123&username=user123
+=====
+500 Internal Server Error
+http.Header{
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Error!
+    </title>
+    <section class="hero">
+      <div class="hero-body">
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          invalid email
+        </h3>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/invalid_registers/#11 - 1]
+POST http://example.com/register
+http.Header{
+    "Content-Type": {"application/x-www-form-urlencoded"},
+}
+display_name=&email=&password=password123&username=user123
+=====
+500 Internal Server Error
+http.Header{
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Error!
+    </title>
+    <section class="hero">
+      <div class="hero-body">
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          email required
+        </h3>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/invalid_registers/#12 - 1]
+POST http://example.com/register
+http.Header{
+    "Content-Type": {"application/x-www-form-urlencoded"},
+}
+display_name=&email=example%40test.&password=password123&username=user123
+=====
+500 Internal Server Error
+http.Header{
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Error!
+    </title>
+    <section class="hero">
+      <div class="hero-body">
+        <h1 class="title is-1">
+          An Error Occurred
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          invalid email
         </h3>
       </div>
     </section>

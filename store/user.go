@@ -157,19 +157,19 @@ Returns ErrSessionInvalid if token is empty.
 Returns ErrSessionNotExist if there is no session associated with the token.
 Returns ErrSessionExpired if the associated session has been expired.
 */
-func (s *Store) UserBySession(ctx context.Context, token string) (*models.User, error) {
-	if token == "" {
-		return nil, ErrSessionInvalid
-	}
-
-	user, err := models.Users.Query(models.SelectWhere.Users.CurrentSession.EQ(token)).One(ctx, s)
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, ErrSessionNotExist
-		}
-
-		return nil, err
-	}
-
-	return user, nil
-}
+// func (s *Store) UserBySession(ctx context.Context, token string) (*models.User, error) {
+// 	if token == "" {
+// 		return nil, ErrSessionInvalid
+// 	}
+//
+// 	user, err := models.Users.Query(models.SelectWhere.Users.CurrentSession.EQ(token)).One(ctx, s)
+// 	if err != nil {
+// 		if errors.Is(err, sql.ErrNoRows) {
+// 			return nil, ErrSessionNotExist
+// 		}
+//
+// 		return nil, err
+// 	}
+//
+// 	return user, nil
+// }

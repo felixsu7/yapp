@@ -6,7 +6,7 @@ import (
 )
 
 func HomePage(ctx *handler.Context) error {
-	if !ctx.LoggedIn() {
+	if ctx.Session() == nil {
 		return ui.HomePage(ui.SessionProps{}).Render(ctx.W)
 	}
 

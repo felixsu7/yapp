@@ -40,6 +40,7 @@ func New(ctx *handler.Context) *handler.CustomRouter {
 	publicFS := yapp.PublicFiles()
 
 	r.Get(handler.RoutePublicDir, func(ctx *handler.Context) error {
+		ctx.W.Header().Set("Cache-Control", "max-age=604800, immutable")
 		http.ServeFileFS(ctx.W, ctx.R, publicFS, ctx.R.URL.Path)
 
 		return nil
