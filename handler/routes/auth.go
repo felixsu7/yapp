@@ -3,8 +3,10 @@ package routes
 import (
 	"errors"
 	"net/http"
+
 	"yapp/handler"
 	"yapp/handler/ui"
+	"yapp/store"
 )
 
 type FieldNotFilledError struct {
@@ -44,10 +46,11 @@ func Logout(ctx *handler.Context) error {
 	if err != nil {
 		return err
 	}
-	ctx.W.Header().Set("Hx-Redirect", ctx.R.Header.Get("Hx-Current-Url"))
-	if _, err := ctx.W.Write(nil); err != nil {
-		return err
-	}
+	// ctx.W.Header().Set("Hx-Redirect", ctx.R.Header.Get("Hx-Current-Url"))
+	// if _, err := ctx.W.Write(nil); err != nil {
+	// 	return err
+	// }
+	http.Redirect(ctx.W, ctx.R, ctx.R.Header.Get("Hx-Current-Url"), http.StatusSeeOther)
 
 	return nil
 }
@@ -60,7 +63,10 @@ func LoginSubmit(ctx *handler.Context) error {
 	username := ctx.R.FormValue("username")
 	password := ctx.R.FormValue("password")
 
-	user, err := ctx.Store.LoginUser(ctx, username, []byte(password))
+	user, err := ctx.Store.LoginUser(ctx, store.UserForm{
+		Username:          username,
+		PlaintextPassword: password,
+	})
 	if err != nil {
 		return err
 	}
@@ -87,7 +93,12 @@ func RegisterSubmit(ctx *handler.Context) error {
 	password := ctx.R.FormValue("password")
 	displayName := ctx.R.FormValue("display_name")
 
-	user, err := ctx.Store.RegisterUser(ctx, username, email, displayName, []byte(password))
+	user, err := ctx.Store.RegisterUser(ctx, store.UserForm{
+		Username:          username,
+		Email:             email,
+		PlaintextPassword: password,
+		DisplayName:       displayName,
+	})
 	if err != nil {
 		return err
 	}

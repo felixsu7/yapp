@@ -7,6 +7,7 @@ import (
 	"net/mail"
 	"regexp"
 	"time"
+
 	"yapp/models"
 
 	"golang.org/x/crypto/bcrypt"
@@ -41,45 +42,50 @@ Returns ErrInvalidEmail if email is not empty but is invalid.
 Returns ErrEmailUsed if Config.Emails.AllowMultipleUsersOnOneEmail is false and there is already an user associated with the provided email.
 ErrUsernameTooShort, ErrUsernameTooLong, ErrPasswordTooShort, ErrPasswordTooLong, pretty self-explanatory.
 */
-//nolint:funlen
+
+type UserForm struct {
+	Username          string
+	Email             string
+	PlaintextPassword string
+	DisplayName       string
+}
+
 func (s *Store) RegisterUser(
-	ctx context.Context,
-	username, email, displayName string,
-	plaintextPassword []byte,
+	ctx context.Context, form UserForm,
 ) (*models.User, error) {
-	if username == "" && len(plaintextPassword) == 0 {
+	if form.Username == "" && len(form.PlaintextPassword) == 0 {
 		return nil, ErrFieldNotFilled
 	}
 
-	if !usernameValidator.MatchString(username) {
+	if !usernameValidator.MatchString(form.Username) {
 		return nil, ErrInvalidUsername
 	}
 
-	if email == "" && s.Config.Emails.RequiredOnRegistration {
+	if form.Email == "" && s.Config.Emails.RequiredOnRegistration {
 		return nil, ErrEmailRequired
 	}
 
-	if email != "" {
-		if _, err := mail.ParseAddress(email); err != nil {
+	if form.Email != "" {
+		if _, err := mail.ParseAddress(form.Email); err != nil {
 			return nil, ErrInvalidEmail
 		}
 	}
 
-	if len(username) < s.Config.Usernames.MinLength {
+	if len(form.Username) < s.Config.Usernames.MinLength {
 		return nil, ErrUsernameTooShort
 	}
-	if len(username) > s.Config.Usernames.MaxLength {
+	if len(form.Username) > s.Config.Usernames.MaxLength {
 		return nil, ErrUsernameTooLong
 	}
 
-	if len(plaintextPassword) < s.Config.Passwords.MinLength {
+	if len(form.PlaintextPassword) < s.Config.Passwords.MinLength {
 		return nil, ErrPasswordTooShort
 	}
-	if len(plaintextPassword) > s.Config.Passwords.MaxLength {
+	if len(form.PlaintextPassword) > s.Config.Passwords.MaxLength {
 		return nil, ErrPasswordTooLong
 	}
 
-	existingUsername, err := models.Users.Query(models.SelectWhere.Users.Username.EQ(username)).Exists(ctx, s)
+	existingUsername, err := models.Users.Query(models.SelectWhere.Users.Username.EQ(form.Username)).Exists(ctx, s)
 	if err != nil {
 		return nil, err
 	}
@@ -87,8 +93,8 @@ func (s *Store) RegisterUser(
 		return nil, ErrUserExist
 	}
 
-	if email != "" && !s.Config.Emails.AllowMultipleUsersOnOneEmail {
-		existingEmail, err := models.Users.Query(models.SelectWhere.Users.Email.EQ(email)).Exists(ctx, s)
+	if form.Email != "" && !s.Config.Emails.AllowMultipleUsersOnOneEmail {
+		existingEmail, err := models.Users.Query(models.SelectWhere.Users.Email.EQ(form.Email)).Exists(ctx, s)
 		if err != nil {
 			return nil, err
 		}
@@ -97,17 +103,17 @@ func (s *Store) RegisterUser(
 		}
 	}
 
-	passwordHash, err := bcrypt.GenerateFromPassword(plaintextPassword, bcrypt.DefaultCost)
+	passwordHash, err := bcrypt.GenerateFromPassword([]byte(form.PlaintextPassword), bcrypt.DefaultCost)
 	if err != nil {
 		return nil, err
 	}
 
 	now := time.Now()
 	user, err := models.Users.Insert(&models.UserSetter{
-		Username:     &username,
-		Email:        &sql.Null[string]{V: email, Valid: true},
+		Username:     &form.Username,
+		Email:        &sql.Null[string]{V: form.Email, Valid: true},
 		PasswordHash: &passwordHash,
-		DisplayName:  &sql.Null[string]{V: displayName, Valid: true},
+		DisplayName:  &sql.Null[string]{V: form.DisplayName, Valid: true},
 		CreatedAt:    &now,
 		LastSeen:     &now,
 	}).One(ctx, s)
@@ -123,14 +129,12 @@ Returns ErrUserNotExist if the username does not correspond to any registered us
 Returns ErrWrongPassword if the password is incorrect.
 */
 func (s *Store) LoginUser(
-	ctx context.Context,
-	username string,
-	plaintextPassword []byte,
+	ctx context.Context, form UserForm,
 ) (*models.User, error) {
-	if username == "" || len(plaintextPassword) == 0 {
+	if form.Username == "" || len(form.PlaintextPassword) == 0 {
 		return nil, ErrFieldNotFilled
 	}
-	user, err := models.Users.Query(models.SelectWhere.Users.Username.EQ(username)).One(ctx, s)
+	user, err := models.Users.Query(models.SelectWhere.Users.Username.EQ(form.Username)).One(ctx, s)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrUserNotExist
@@ -138,7 +142,7 @@ func (s *Store) LoginUser(
 
 		return nil, err
 	}
-	err = bcrypt.CompareHashAndPassword(user.PasswordHash, plaintextPassword)
+	err = bcrypt.CompareHashAndPassword(user.PasswordHash, []byte(form.PlaintextPassword))
 	if err != nil {
 		if errors.Is(err, bcrypt.ErrMismatchedHashAndPassword) {
 			return nil, ErrWrongPassword
