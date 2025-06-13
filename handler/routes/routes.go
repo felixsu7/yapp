@@ -105,13 +105,6 @@ func errorHandler(ctx *handler.Context, err error) {
 
 	ctx.W.WriteHeader(code)
 
-	if ctx.R.Method != http.MethodGet {
-		if _, err := ctx.W.Write(nil); err != nil {
-			slog.ErrorContext(ctx, err.Error())
-		}
-		return
-	}
-
 	header := strconv.FormatInt(int64(code), 10) + " " + http.StatusText(code)
 
 	page := ui.ErrorPage(header, description)

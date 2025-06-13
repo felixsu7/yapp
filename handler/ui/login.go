@@ -29,12 +29,45 @@ func LoginPage() Node {
 }
 
 func loginForm() Node {
-	return Form(Method("POST"), Action(handler.RouteLogin),
-		formField("text", "username", Text("Username")),
-		formField("password", "password", Text("Password")),
-		Hr(),
-		formSubmit("Login", "is-medium is-white"),
-	)
+	form := UIForm{
+		Fields: []FormField{
+			{
+				Type:        TextField,
+				Placeholder: nil,
+				Name:        "username",
+				Label:       Text("Username"),
+				Value:       "",
+				Errors:      []error{},
+			},
+			{
+				Type:        PasswordField,
+				Placeholder: nil,
+				Name:        "password",
+				Label:       Text("Password"),
+				Value:       "",
+				Errors:      []error{},
+			},
+			{
+				Type:        PlaceholderOnly,
+				Placeholder: Hr(),
+			},
+			{
+				Type:    SubmitButton,
+				Value:   "Login",
+				Classes: "is-medium is-white",
+			},
+		},
+		Path:   "/login",
+		Header: nil,
+	}
+
+	return form.Node()
+	// return Form(Method("POST"), Action(handler.RouteLogin),
+	// 	formField("text", "username", Text("Username")),
+	// 	formField("password", "password", Text("Password")),
+	// 	Hr(),
+	// 	formSubmit("Login", "is-medium is-white"),
+	// )
 }
 
 func forgotPasswordLink() Node {
