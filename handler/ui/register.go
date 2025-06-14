@@ -28,18 +28,33 @@ func RegisterPage() Node {
 }
 
 func registerForm() Node {
-	return Form(Method("POST"), Action(handler.RouteRegister),
-		formField("text", "username", Text("Username")),
-		formField("email", "email", Text("Email Address")),
-		formField("password", "password", Text("Password")),
-		formField("text", "display_name", Group{
-			Text("Display Name"),
-			Span(Class("has-text-dark"), Text(" (Optional)")),
-		}),
-		Hr(),
-		formSubmit("Register", "is-medium is-white"),
-		registerFormDisclaimer(),
-	)
+	return UIForm{
+		Action: handler.RouteRegister,
+		Fields: []UIField{
+			TextField{
+				Name: "username",
+			},
+			TextField{
+				Name:  "email",
+				Type:  "email",
+				Label: Text("Email Address"),
+			},
+			TextField{
+				Name: "password",
+				Type: "password",
+			},
+			TextField{
+				Name:  "display_name",
+				Label: Group{Text("Display Name"), Span(Class("has-text-dark"), Text(" (Optional)"))},
+			},
+			Wrap(Hr()),
+			FormSubmit{
+				Value:   "Register",
+				Classes: "is-medium is-white",
+			},
+			Wrap(registerFormDisclaimer()),
+		},
+	}
 }
 
 func registerFormDisclaimer() Node {

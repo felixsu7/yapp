@@ -2,7 +2,6 @@ package ui
 
 import (
 	"time"
-
 	"yapp/handler"
 
 	. "maragu.dev/gomponents"
@@ -22,11 +21,26 @@ func PostPage(session SessionProps, post PostProps) Node {
 }
 
 func NewPostPage(session SessionProps) Node {
-	body := Form(Action(handler.RoutePost), Method("POST"),
-		Div(Textarea(Class("textarea"), Rows("7"), Placeholder("Hello, world!"), Name("content"))),
-		Br(),
-		Div(Input(Class("input is-white"), Type("submit"), Value("Post"))),
-	)
+	// body := Form(Action(handler.RoutePost), Method("POST"),
+	// 	Div(Textarea(Class("textarea"), Rows("7"), Placeholder("Hello, world!"), Name("content"))),
+	// 	Br(),
+	// 	Div(Input(Class("input is-white"), Type("submit"), Value("Post"))))
+
+	body := UIForm{
+		Action: handler.RoutePost,
+		Fields: []UIField{
+			TextArea{
+				Name:        "content",
+				Placeholder: "Hello, world!",
+				Rows:        7,
+			},
+			Wrap(Br()),
+			FormSubmit{
+				Value:   "Post",
+				Classes: "is-white",
+			},
+		},
+	}
 
 	return baseLayout("Yapp: New Post", Section(Class("hero is-fullheight-with-navbar"),
 		navbar(session),

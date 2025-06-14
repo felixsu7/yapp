@@ -14,6 +14,7 @@ require (
 	github.com/stephenafamo/scan v0.6.2
 	github.com/yosssi/gohtml v0.0.0-20201013000340-ee4748c638f4
 	golang.org/x/crypto v0.39.0
+	golang.org/x/text v0.26.0
 	maragu.dev/gomponents v1.1.0
 	modernc.org/sqlite v1.20.3
 )
@@ -102,7 +103,6 @@ require (
 	golang.org/x/net v0.41.0 // indirect
 	golang.org/x/sync v0.15.0 // indirect
 	golang.org/x/sys v0.33.0 // indirect
-	golang.org/x/text v0.26.0 // indirect
 	golang.org/x/tools v0.33.0 // indirect
 	google.golang.org/protobuf v1.36.6 // indirect
 	gopkg.in/yaml.v2 v2.4.0 // indirect

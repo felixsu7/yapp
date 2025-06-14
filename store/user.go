@@ -7,7 +7,6 @@ import (
 	"net/mail"
 	"regexp"
 	"time"
-
 	"yapp/models"
 
 	"golang.org/x/crypto/bcrypt"
@@ -153,27 +152,3 @@ func (s *Store) LoginUser(
 
 	return user, nil
 }
-
-/*
-UserBySession gets the user associated with the provided session token.
-
-Returns ErrSessionInvalid if token is empty.
-Returns ErrSessionNotExist if there is no session associated with the token.
-Returns ErrSessionExpired if the associated session has been expired.
-*/
-// func (s *Store) UserBySession(ctx context.Context, token string) (*models.User, error) {
-// 	if token == "" {
-// 		return nil, ErrSessionInvalid
-// 	}
-//
-// 	user, err := models.Users.Query(models.SelectWhere.Users.CurrentSession.EQ(token)).One(ctx, s)
-// 	if err != nil {
-// 		if errors.Is(err, sql.ErrNoRows) {
-// 			return nil, ErrSessionNotExist
-// 		}
-//
-// 		return nil, err
-// 	}
-//
-// 	return user, nil
-// }

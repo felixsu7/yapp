@@ -1,101 +1,98 @@
 package ui
 
 import (
+	"io"
+	"strconv"
+	"strings"
+
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )
 
-type FieldType int
+type UIField interface {
+	Node([]error) Node
+}
 
-const (
-	TextField FieldType = iota
-	SubmitButton
-	EmailField
-	PasswordField
-	// CheckboxField
-	// OptionsField
-	PlaceholderOnly
-)
+type NodeWrapper struct {
+	Wraps Node
+}
 
-type FormField struct {
-	Type        FieldType
-	Placeholder Node
+func Wrap(n Node) NodeWrapper {
+	return NodeWrapper{Wraps: n}
+}
+
+func (n NodeWrapper) Node([]error) Node {
+	return n.Wraps
+}
+
+type TextField struct {
 	Name        string
+	Type        string
 	Label       Node
-	Value       string
-	Errors      []error
-	Classes     string
-	// Checked     bool
-	// Options     []Node
+	Placeholder string
 }
 
-type UIForm struct {
-	Fields []FormField
-	Header Node
-	Path   string
-}
+func (f TextField) Node(errs []error) Node {
+	inputType := "text"
+	if f.Type != "" {
+		inputType = f.Type
+	}
 
-func (f *UIForm) Node() Node {
-	return Form(Method("POST"), Action(f.Path),
-		Map(f.Fields, func(field FormField) Node {
-			switch field.Type {
-			case TextField, EmailField, PasswordField, SubmitButton:
-				var inputType string
-				switch field.Type {
-				case TextField:
-					inputType = "text"
-				case EmailField:
-					inputType = "email"
-				case PasswordField:
-					inputType = "password"
-				case SubmitButton:
-					inputType = "submit"
-				}
-				return Group{
-					If(field.Label != nil, Label(Class("label"), For(field.Name), field.Label)),
-					Div(Class("field"),
-						Div(Class("control is-expanded"),
-							Input(Class("input "+field.Classes),
-								Type(inputType),
-								If(field.Type != SubmitButton, Name(field.Name)),
-								Value(field.Value),
-							),
-						),
-					),
-				}
-			case PlaceholderOnly:
-				return field.Placeholder
-			}
-			return nil
-		}),
-	)
-}
+	var labelNode Node
+	if f.Label != nil {
+		labelNode = Label(Class("label"), For(f.Name), f.Label)
+	}
+	if f.Label == nil && f.Name != "" {
+		labelNode = Label(Class("label"), For(f.Name), Text(cases.Title(language.English).String(f.Name)))
+	}
 
-func formField(inputType, name string, label Node) Node {
 	return Group{
-		Label(Class("label"), For(name), label),
-		Div(Class("field"),
-			Div(Class("control is-expanded"),
-				Input(Class("input"),
-					Type(inputType),
-					Name(name),
-				),
+		labelNode,
+		Div(Class("field"), Div(Class("control is-expanded"),
+			Input(Class("input"),
+				Type(inputType),
+				Name(f.Name),
+				If(f.Placeholder != "", Placeholder(f.Placeholder)),
 			),
-		),
+		)),
 	}
 }
 
-func formSubmit(value, classes string) Node {
+type TextArea struct {
+	Name        string
+	Value       string
+	Placeholder string
+	Rows        int
+}
+
+func (f TextArea) Node(errs []error) Node {
+	return Div(Class("field"), Textarea(Class("textarea"), Rows(strconv.Itoa(f.Rows)), Placeholder(f.Placeholder), Name(f.Name), Text(f.Value)))
+}
+
+type FormSubmit struct {
+	Value   string
+	Classes string
+}
+
+func (f FormSubmit) Node([]error) Node {
 	return Div(Class("field"),
 		Div(Class("control is-expanded"),
-			Input(Class("input "+classes),
+			Input(Class(strings.TrimSpace("input "+f.Classes)),
 				Type("submit"),
-				Value(value),
+				Value(f.Value),
 			),
 		),
 	)
 }
 
-// func csrfToken(csrf string) Node {
-// 	return Input(Type("hidden"), Name("CSRF_TOKEN"), Value(csrf))
-// }
+type UIForm struct {
+	Fields []UIField
+	Action string
+	Errors []error
+}
+
+func (uf UIForm) Render(w io.Writer) error {
+	return Form(Method("POST"), Action(uf.Action), Map(uf.Fields, func(f UIField) Node { return f.Node(uf.Errors) })).Render(w)
+}

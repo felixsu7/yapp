@@ -220,13 +220,15 @@ http.Header{
                     @testuser1
                   </h6>
                   <hr>
-                  <form action="/post" method="POST">
-                    <div>
+                  <form method="POST" action="/post">
+                    <div class="field">
                       <textarea class="textarea" rows="7" placeholder="Hello, world!" name="content"></textarea>
                     </div>
                     <br>
-                    <div>
-                      <input class="input is-white" type="submit" value="Post">
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-white" type="submit" value="Post">
+                      </div>
                     </div>
                   </form>
                 </div>

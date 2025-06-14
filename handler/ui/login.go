@@ -29,52 +29,30 @@ func LoginPage() Node {
 }
 
 func loginForm() Node {
-	form := UIForm{
-		Fields: []FormField{
-			{
-				Type:        TextField,
-				Placeholder: nil,
-				Name:        "username",
-				Label:       Text("Username"),
-				Value:       "",
-				Errors:      []error{},
+	return UIForm{
+		Fields: []UIField{
+			TextField{
+				Name: "username",
 			},
-			{
-				Type:        PasswordField,
-				Placeholder: nil,
-				Name:        "password",
-				Label:       Text("Password"),
-				Value:       "",
-				Errors:      []error{},
+			TextField{
+				Name: "password",
+				Type: "password",
 			},
-			{
-				Type:        PlaceholderOnly,
-				Placeholder: Hr(),
-			},
-			{
-				Type:    SubmitButton,
+			Wrap(Hr()),
+			FormSubmit{
 				Value:   "Login",
 				Classes: "is-medium is-white",
 			},
 		},
-		Path:   "/login",
-		Header: nil,
+		Action: handler.RouteLogin,
+		Errors: []error{},
 	}
-
-	return form.Node()
-	// return Form(Method("POST"), Action(handler.RouteLogin),
-	// 	formField("text", "username", Text("Username")),
-	// 	formField("password", "password", Text("Password")),
-	// 	Hr(),
-	// 	formSubmit("Login", "is-medium is-white"),
-	// )
 }
 
 func forgotPasswordLink() Node {
 	return A(
 		Class("button mt-5 is-warning is-small is-fullwidth"),
 		Text("Forgot Password?"),
-		// 	Href("/forgotpassword"),
 		Disabled(),
 	)
 }

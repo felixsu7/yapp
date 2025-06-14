@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"errors"
 	"time"
-
 	"yapp/models"
 )
 
@@ -27,13 +26,7 @@ func (s *Store) NewSession(ctx context.Context, user *models.User) (*models.Sess
 		return nil, err
 	}
 	if exists {
-		// existing, err := models.SessionExists(ctx, s, user.CurrentSession.V)
-		// if err != nil {
-		// 	return nil, err
-		// }
-		// if existing {
 		return nil, ErrSessionExist
-		// }
 	}
 
 	issuedAt := time.Now()
@@ -104,26 +97,6 @@ func (s *Store) SessionByToken(ctx context.Context, token string) (*models.Sessi
 
 	return session, nil
 }
-
-/*
-SessionByUser returns the session associated with user, unless it has been expired; does not handle invalid users.
-
-Returns ErrSessionNotExist if there is no session associated with token.
-Returns ErrSessionExpired if the associated session has been expired.
-*/
-//
-// func (s *Store) SessionByUser(ctx context.Context, user int32) (*models.Session, error) {
-// 	session, err := models.Sessions.Query(models.SelectWhere.Sessions.OwnerID.EQ(user)).One(ctx, s)
-// 	if err != nil {
-// 		if errors.Is(err, sql.ErrNoRows) {
-// 			return nil, ErrSessionNotExist
-// 		}
-//
-// 		return nil, err
-// 	}
-//
-// 	return session, nil
-// }
 
 /*
 RevokeSession only revokes session if hasn't expired yet, but if force is true, revoke it anyways.

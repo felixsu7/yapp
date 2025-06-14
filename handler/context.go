@@ -4,7 +4,6 @@ import (
 	"errors"
 	"net/http"
 	"time"
-
 	"yapp/models"
 	"yapp/store"
 
@@ -49,25 +48,6 @@ func (ctx *Context) Populate(w http.ResponseWriter, r *http.Request) *Context {
 		RequestID: uuid.Must(uuid.NewV7()),
 	}
 }
-
-// LoggedIn checks if the client is logged in and has a session that hasn't expired yet.
-// Call Context.LoadSession first; though the SessionLoader already does this.
-// func (ctx *Context) LoggedIn() bool {
-// 	if ctx.session == nil {
-// 		return false
-// 	}
-//
-// 	// if ctx.session.ExpiresAt.Before(time.Now()) { // Expired
-// 	// 	err := ctx.Store.RevokeSession(ctx, ctx.session, false)
-// 	// 	if err != nil {
-// 	// 		slog.ErrorContext(ctx, err.Error())
-// 	// 	}
-// 	//
-// 	// 	return false
-// 	// }
-//
-// 	return true
-// }
 
 // Session returns the current loaded session or nil if it isn't loaded or it is expired.
 func (ctx *Context) Session() *models.Session {
@@ -116,20 +96,6 @@ func (ctx *Context) SetSession(session *models.Session) {
 	ctx.SetCookie(SessionTokenCookie, session.Token, session.ExpiresAt)
 	ctx.session = session
 }
-
-// Same as SetSession, but also sets the user to avoid excessive database operations.
-// Throws ErrSessionOwnerMismatch if the session owner and user does not match.
-// func (ctx *Context) SetSessionAndUser(session *models.Session, user *models.User) error {
-// 	if session.OwnerID != user.ID {
-// 		return ErrSessionOwnerMismatch
-// 	}
-//
-// 	ctx.SetCookie(SessionTokenCookie, session.Token, session.ExpiresAt)
-// 	ctx.session = session
-// 	ctx.user = user
-//
-// 	return nil
-// }
 
 // User returns the user associated with the session.
 // Throws ErrSessionNotLoaded if there is no session loaded in the Context.
