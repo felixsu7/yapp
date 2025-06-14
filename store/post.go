@@ -14,6 +14,7 @@ import (
 var (
 	ErrMalformedPostID = errors.New("malformed post id")
 	ErrPostNotFound    = errors.New("post not found")
+	ErrInvalidOptions  = errors.New("invalid options")
 )
 
 type SortOptions int
@@ -73,7 +74,7 @@ func (s *Store) Post(ctx context.Context, postID int) (*models.Post, error) {
 
 func (s *Store) PaginatePost(ctx context.Context, options PostPaginator) ([]*models.Post, error) {
 	if options.Offset < 0 || options.Limit < 0 {
-		return nil, errors.New("invalid options")
+		return nil, ErrInvalidOptions
 	}
 
 	posts, err := models.Posts.Query(models.Preload.Post.AuthorUser(), models.SelectWhere.Posts.BoardID.EQ(int32(options.BoardID)), sm.Limit(options.Limit), sm.Offset(options.Offset)).All(ctx, s)
