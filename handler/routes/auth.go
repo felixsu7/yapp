@@ -15,7 +15,7 @@ func LoginPage(ctx *handler.Context) error {
 		return ErrAlreadyLoggedIn
 	}
 
-	return ui.LoginPage().Render(ctx.W)
+	return ui.LoginPage(store.UIFormError{}).Render(ctx.W)
 }
 
 func RegisterPage(ctx *handler.Context) error {
@@ -23,7 +23,7 @@ func RegisterPage(ctx *handler.Context) error {
 		return ErrAlreadyLoggedIn
 	}
 
-	return ui.RegisterPage().Render(ctx.W)
+	return ui.RegisterPage(store.UIFormError{}).Render(ctx.W)
 }
 
 func Logout(ctx *handler.Context) error {
@@ -55,6 +55,10 @@ func LoginSubmit(ctx *handler.Context) error {
 		PlaintextPassword: password,
 	})
 	if err != nil {
+		if uiErr, ok := err.(store.UIFormError); ok {
+			return ui.LoginPage(uiErr).Render(ctx.W)
+		}
+
 		return err
 	}
 
@@ -87,6 +91,10 @@ func RegisterSubmit(ctx *handler.Context) error {
 		DisplayName:       displayName,
 	})
 	if err != nil {
+		if uiErr, ok := err.(store.UIFormError); ok {
+			return ui.RegisterPage(uiErr).Render(ctx.W)
+		}
+
 		return err
 	}
 

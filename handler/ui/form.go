@@ -4,6 +4,7 @@ import (
 	"io"
 	"strconv"
 	"strings"
+	"yapp/store"
 
 	"golang.org/x/text/cases"
 	"golang.org/x/text/language"
@@ -12,7 +13,7 @@ import (
 )
 
 type UIField interface {
-	Node([]error) Node
+	Node(store.UIFormError) Node
 }
 
 type NodeWrapper struct {
@@ -23,7 +24,7 @@ func Wrap(n Node) NodeWrapper {
 	return NodeWrapper{Wraps: n}
 }
 
-func (n NodeWrapper) Node([]error) Node {
+func (n NodeWrapper) Node(store.UIFormError) Node {
 	return n.Wraps
 }
 
@@ -32,9 +33,12 @@ type TextField struct {
 	Type        string
 	Label       Node
 	Placeholder string
+	Value       string
+	Classes     string
+	Footer      Node
 }
 
-func (f TextField) Node(errs []error) Node {
+func (f TextField) Node(store.UIFormError) Node {
 	inputType := "text"
 	if f.Type != "" {
 		inputType = f.Type
@@ -51,12 +55,13 @@ func (f TextField) Node(errs []error) Node {
 	return Group{
 		labelNode,
 		Div(Class("field"), Div(Class("control is-expanded"),
-			Input(Class("input"),
+			Input(Class(strings.TrimSpace("input "+f.Classes)),
 				Type(inputType),
 				Name(f.Name),
 				If(f.Placeholder != "", Placeholder(f.Placeholder)),
+				If(f.Value != "", Value(f.Value)),
 			),
-		)),
+		), f.Footer),
 	}
 }
 
@@ -65,32 +70,34 @@ type TextArea struct {
 	Value       string
 	Placeholder string
 	Rows        int
+	Classes     string
+	Footer      Node
 }
 
-func (f TextArea) Node(errs []error) Node {
-	return Div(Class("field"), Textarea(Class("textarea"), Rows(strconv.Itoa(f.Rows)), Placeholder(f.Placeholder), Name(f.Name), Text(f.Value)))
+func (f TextArea) Node(errs store.UIFormError) Node {
+	return Div(Class("field"), Textarea(Class(strings.TrimSpace("textarea "+f.Classes)), Rows(strconv.Itoa(f.Rows)), Placeholder(f.Placeholder), Name(f.Name), Text(f.Value)), f.Footer)
 }
 
 type FormSubmit struct {
 	Value   string
 	Classes string
+	Footer  Node
 }
 
-func (f FormSubmit) Node([]error) Node {
+func (f FormSubmit) Node(errs store.UIFormError) Node {
 	return Div(Class("field"),
 		Div(Class("control is-expanded"),
 			Input(Class(strings.TrimSpace("input "+f.Classes)),
 				Type("submit"),
 				Value(f.Value),
 			),
-		),
-	)
+		), f.Footer)
 }
 
 type UIForm struct {
 	Fields []UIField
 	Action string
-	Errors []error
+	Errors store.UIFormError
 }
 
 func (uf UIForm) Render(w io.Writer) error {

@@ -6,8 +6,9 @@ http.Header{
 }
 display_name=&email=&password=&username=
 =====
-500 Internal Server Error
+200 OK
 http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -27,17 +28,164 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Error!
+      Yapp: Register
     </title>
-    <section class="hero">
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
       <div class="hero-body">
-        <h1 class="title is-1">
-          500 Internal Server Error
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          unexpected error: field not filled
-        </h3>
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <h1 class="title mb-5">
+                    Register
+                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/login">
+                      Already have an account?
+                    </a>
+                  </h1>
+                  <form method="POST" action="/register">
+                    <label class="label" for="username">
+                      Username
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="text" name="username">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Not Filled In
+                        </p>
+                        <p class="has-text-danger is-size-7">
+                          Invalid Username
+                        </p>
+                        <p class="has-text-danger is-size-7">
+                          Username is Too Short
+                        </p>
+                      </div>
+                    </div>
+                    <label class="label" for="email">
+                      Email Address
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="email" name="email">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Not Filled In
+                        </p>
+                      </div>
+                    </div>
+                    <label class="label" for="password">
+                      Password
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="password" name="password">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Not Filled In
+                        </p>
+                        <p class="has-text-danger is-size-7">
+                          Password is Too Short
+                        </p>
+                      </div>
+                    </div>
+                    <label class="label" for="display_name">
+                      Display Name
+                      <span class="has-text-dark">
+                        (Optional)
+                      </span>
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="display_name">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <hr>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-medium is-white" type="submit" value="Register">
+                      </div>
+                    </div>
+                    <p>
+                      <sub>
+                        By registering, you agree to Yapp&#39;s non-existent
+                        <a>
+                          Terms of Service
+                        </a>
+                        and
+                        <a>
+                          Privacy Policy
+                        </a>
+                        .
+                      </sub>
+                    </p>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
       </div>
     </section>
   </body>
@@ -51,8 +199,9 @@ http.Header{
 }
 display_name=&email=test123%40example.com&password=password123&username=testuser1
 =====
-500 Internal Server Error
+200 OK
 http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -72,17 +221,147 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Error!
+      Yapp: Register
     </title>
-    <section class="hero">
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
       <div class="hero-body">
-        <h1 class="title is-1">
-          500 Internal Server Error
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          unexpected error: user already does exist
-        </h3>
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <h1 class="title mb-5">
+                    Register
+                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/login">
+                      Already have an account?
+                    </a>
+                  </h1>
+                  <form method="POST" action="/register">
+                    <label class="label" for="username">
+                      Username
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="text" name="username" value="testuser1">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Username Has Already Been Used
+                        </p>
+                      </div>
+                    </div>
+                    <label class="label" for="email">
+                      Email Address
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="email" name="email" value="test123@example.com">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="password">
+                      Password
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="password" name="password" value="password123">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="display_name">
+                      Display Name
+                      <span class="has-text-dark">
+                        (Optional)
+                      </span>
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="display_name">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <hr>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-medium is-white" type="submit" value="Register">
+                      </div>
+                    </div>
+                    <p>
+                      <sub>
+                        By registering, you agree to Yapp&#39;s non-existent
+                        <a>
+                          Terms of Service
+                        </a>
+                        and
+                        <a>
+                          Privacy Policy
+                        </a>
+                        .
+                      </sub>
+                    </p>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
       </div>
     </section>
   </body>
@@ -96,8 +375,9 @@ http.Header{
 }
 display_name=&email=test1%40example.com&password=password123&username=user123
 =====
-500 Internal Server Error
+200 OK
 http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -117,17 +397,147 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Error!
+      Yapp: Register
     </title>
-    <section class="hero">
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
       <div class="hero-body">
-        <h1 class="title is-1">
-          500 Internal Server Error
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          unexpected error: email is already used
-        </h3>
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <h1 class="title mb-5">
+                    Register
+                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/login">
+                      Already have an account?
+                    </a>
+                  </h1>
+                  <form method="POST" action="/register">
+                    <label class="label" for="username">
+                      Username
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="username" value="user123">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="email">
+                      Email Address
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="email" name="email" value="test1@example.com">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Email Address Has Already Been Used
+                        </p>
+                      </div>
+                    </div>
+                    <label class="label" for="password">
+                      Password
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="password" name="password" value="password123">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="display_name">
+                      Display Name
+                      <span class="has-text-dark">
+                        (Optional)
+                      </span>
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="display_name">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <hr>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-medium is-white" type="submit" value="Register">
+                      </div>
+                    </div>
+                    <p>
+                      <sub>
+                        By registering, you agree to Yapp&#39;s non-existent
+                        <a>
+                          Terms of Service
+                        </a>
+                        and
+                        <a>
+                          Privacy Policy
+                        </a>
+                        .
+                      </sub>
+                    </p>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
       </div>
     </section>
   </body>
@@ -141,8 +551,9 @@ http.Header{
 }
 display_name=&email=a%40example.com&password=password123&username=abc
 =====
-500 Internal Server Error
+200 OK
 http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -162,17 +573,147 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Error!
+      Yapp: Register
     </title>
-    <section class="hero">
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
       <div class="hero-body">
-        <h1 class="title is-1">
-          500 Internal Server Error
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          unexpected error: username too short
-        </h3>
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <h1 class="title mb-5">
+                    Register
+                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/login">
+                      Already have an account?
+                    </a>
+                  </h1>
+                  <form method="POST" action="/register">
+                    <label class="label" for="username">
+                      Username
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="text" name="username" value="abc">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Username is Too Short
+                        </p>
+                      </div>
+                    </div>
+                    <label class="label" for="email">
+                      Email Address
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="email" name="email" value="a@example.com">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="password">
+                      Password
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="password" name="password" value="password123">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="display_name">
+                      Display Name
+                      <span class="has-text-dark">
+                        (Optional)
+                      </span>
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="display_name">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <hr>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-medium is-white" type="submit" value="Register">
+                      </div>
+                    </div>
+                    <p>
+                      <sub>
+                        By registering, you agree to Yapp&#39;s non-existent
+                        <a>
+                          Terms of Service
+                        </a>
+                        and
+                        <a>
+                          Privacy Policy
+                        </a>
+                        .
+                      </sub>
+                    </p>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
       </div>
     </section>
   </body>
@@ -186,8 +727,9 @@ http.Header{
 }
 display_name=&email=test123%40example.com&password=&username=useruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruser
 =====
-500 Internal Server Error
+200 OK
 http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -207,17 +749,154 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Error!
+      Yapp: Register
     </title>
-    <section class="hero">
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
       <div class="hero-body">
-        <h1 class="title is-1">
-          500 Internal Server Error
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          unexpected error: username too long
-        </h3>
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <h1 class="title mb-5">
+                    Register
+                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/login">
+                      Already have an account?
+                    </a>
+                  </h1>
+                  <form method="POST" action="/register">
+                    <label class="label" for="username">
+                      Username
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="text" name="username" value="useruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruseruser">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Username is Too Long
+                        </p>
+                      </div>
+                    </div>
+                    <label class="label" for="email">
+                      Email Address
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="email" name="email" value="test123@example.com">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="password">
+                      Password
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="password" name="password">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Not Filled In
+                        </p>
+                        <p class="has-text-danger is-size-7">
+                          Password is Too Short
+                        </p>
+                      </div>
+                    </div>
+                    <label class="label" for="display_name">
+                      Display Name
+                      <span class="has-text-dark">
+                        (Optional)
+                      </span>
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="display_name">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <hr>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-medium is-white" type="submit" value="Register">
+                      </div>
+                    </div>
+                    <p>
+                      <sub>
+                        By registering, you agree to Yapp&#39;s non-existent
+                        <a>
+                          Terms of Service
+                        </a>
+                        and
+                        <a>
+                          Privacy Policy
+                        </a>
+                        .
+                      </sub>
+                    </p>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
       </div>
     </section>
   </body>
@@ -231,8 +910,9 @@ http.Header{
 }
 display_name=&email=a%40example.com&password=short&username=user123
 =====
-500 Internal Server Error
+200 OK
 http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -252,17 +932,147 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Error!
+      Yapp: Register
     </title>
-    <section class="hero">
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
       <div class="hero-body">
-        <h1 class="title is-1">
-          500 Internal Server Error
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          unexpected error: password is too short
-        </h3>
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <h1 class="title mb-5">
+                    Register
+                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/login">
+                      Already have an account?
+                    </a>
+                  </h1>
+                  <form method="POST" action="/register">
+                    <label class="label" for="username">
+                      Username
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="username" value="user123">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="email">
+                      Email Address
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="email" name="email" value="a@example.com">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="password">
+                      Password
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="password" name="password" value="short">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Password is Too Short
+                        </p>
+                      </div>
+                    </div>
+                    <label class="label" for="display_name">
+                      Display Name
+                      <span class="has-text-dark">
+                        (Optional)
+                      </span>
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="display_name">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <hr>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-medium is-white" type="submit" value="Register">
+                      </div>
+                    </div>
+                    <p>
+                      <sub>
+                        By registering, you agree to Yapp&#39;s non-existent
+                        <a>
+                          Terms of Service
+                        </a>
+                        and
+                        <a>
+                          Privacy Policy
+                        </a>
+                        .
+                      </sub>
+                    </p>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
       </div>
     </section>
   </body>
@@ -276,8 +1086,9 @@ http.Header{
 }
 display_name=&email=a%40example&password=longlonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglong&username=user123
 =====
-500 Internal Server Error
+200 OK
 http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -297,17 +1108,147 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Error!
+      Yapp: Register
     </title>
-    <section class="hero">
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
       <div class="hero-body">
-        <h1 class="title is-1">
-          500 Internal Server Error
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          unexpected error: password is too long
-        </h3>
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <h1 class="title mb-5">
+                    Register
+                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/login">
+                      Already have an account?
+                    </a>
+                  </h1>
+                  <form method="POST" action="/register">
+                    <label class="label" for="username">
+                      Username
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="username" value="user123">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="email">
+                      Email Address
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="email" name="email" value="a@example">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="password">
+                      Password
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="password" name="password" value="longlonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglong">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Password is Too Long
+                        </p>
+                      </div>
+                    </div>
+                    <label class="label" for="display_name">
+                      Display Name
+                      <span class="has-text-dark">
+                        (Optional)
+                      </span>
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="display_name">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <hr>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-medium is-white" type="submit" value="Register">
+                      </div>
+                    </div>
+                    <p>
+                      <sub>
+                        By registering, you agree to Yapp&#39;s non-existent
+                        <a>
+                          Terms of Service
+                        </a>
+                        and
+                        <a>
+                          Privacy Policy
+                        </a>
+                        .
+                      </sub>
+                    </p>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
       </div>
     </section>
   </body>
@@ -321,8 +1262,9 @@ http.Header{
 }
 display_name=&email=a%40example&password=password123&username=%5Busername%5D
 =====
-500 Internal Server Error
+200 OK
 http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -342,17 +1284,147 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Error!
+      Yapp: Register
     </title>
-    <section class="hero">
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
       <div class="hero-body">
-        <h1 class="title is-1">
-          500 Internal Server Error
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          unexpected error: invalid username
-        </h3>
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <h1 class="title mb-5">
+                    Register
+                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/login">
+                      Already have an account?
+                    </a>
+                  </h1>
+                  <form method="POST" action="/register">
+                    <label class="label" for="username">
+                      Username
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="text" name="username" value="[username]">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Invalid Username
+                        </p>
+                      </div>
+                    </div>
+                    <label class="label" for="email">
+                      Email Address
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="email" name="email" value="a@example">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="password">
+                      Password
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="password" name="password" value="password123">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="display_name">
+                      Display Name
+                      <span class="has-text-dark">
+                        (Optional)
+                      </span>
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="display_name">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <hr>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-medium is-white" type="submit" value="Register">
+                      </div>
+                    </div>
+                    <p>
+                      <sub>
+                        By registering, you agree to Yapp&#39;s non-existent
+                        <a>
+                          Terms of Service
+                        </a>
+                        and
+                        <a>
+                          Privacy Policy
+                        </a>
+                        .
+                      </sub>
+                    </p>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
       </div>
     </section>
   </body>
@@ -366,8 +1438,9 @@ http.Header{
 }
 display_name=&email=a%40example&password=password123&username=user+name
 =====
-500 Internal Server Error
+200 OK
 http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -387,17 +1460,147 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Error!
+      Yapp: Register
     </title>
-    <section class="hero">
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
       <div class="hero-body">
-        <h1 class="title is-1">
-          500 Internal Server Error
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          unexpected error: invalid username
-        </h3>
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <h1 class="title mb-5">
+                    Register
+                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/login">
+                      Already have an account?
+                    </a>
+                  </h1>
+                  <form method="POST" action="/register">
+                    <label class="label" for="username">
+                      Username
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="text" name="username" value="user name">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Invalid Username
+                        </p>
+                      </div>
+                    </div>
+                    <label class="label" for="email">
+                      Email Address
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="email" name="email" value="a@example">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="password">
+                      Password
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="password" name="password" value="password123">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="display_name">
+                      Display Name
+                      <span class="has-text-dark">
+                        (Optional)
+                      </span>
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="display_name">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <hr>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-medium is-white" type="submit" value="Register">
+                      </div>
+                    </div>
+                    <p>
+                      <sub>
+                        By registering, you agree to Yapp&#39;s non-existent
+                        <a>
+                          Terms of Service
+                        </a>
+                        and
+                        <a>
+                          Privacy Policy
+                        </a>
+                        .
+                      </sub>
+                    </p>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
       </div>
     </section>
   </body>
@@ -411,8 +1614,9 @@ http.Header{
 }
 display_name=&email=a%40example&password=password123&username=%00%01%02%03%04%05%06%07%08%09%0A%0B%0C%0D%0E%0F
 =====
-500 Internal Server Error
+200 OK
 http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -432,17 +1636,149 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Error!
+      Yapp: Register
     </title>
-    <section class="hero">
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
       <div class="hero-body">
-        <h1 class="title is-1">
-          500 Internal Server Error
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          unexpected error: invalid username
-        </h3>
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <h1 class="title mb-5">
+                    Register
+                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/login">
+                      Already have an account?
+                    </a>
+                  </h1>
+                  <form method="POST" action="/register">
+                    <label class="label" for="username">
+                      Username
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="text" name="username" value="� 
+                                                                                                    
+">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Invalid Username
+                        </p>
+                      </div>
+                    </div>
+                    <label class="label" for="email">
+                      Email Address
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="email" name="email" value="a@example">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="password">
+                      Password
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="password" name="password" value="password123">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="display_name">
+                      Display Name
+                      <span class="has-text-dark">
+                        (Optional)
+                      </span>
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="display_name">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <hr>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-medium is-white" type="submit" value="Register">
+                      </div>
+                    </div>
+                    <p>
+                      <sub>
+                        By registering, you agree to Yapp&#39;s non-existent
+                        <a>
+                          Terms of Service
+                        </a>
+                        and
+                        <a>
+                          Privacy Policy
+                        </a>
+                        .
+                      </sub>
+                    </p>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
       </div>
     </section>
   </body>
@@ -456,8 +1792,9 @@ http.Header{
 }
 display_name=&email=test+email%40example.com&password=password123&username=user123
 =====
-500 Internal Server Error
+200 OK
 http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -477,17 +1814,147 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Error!
+      Yapp: Register
     </title>
-    <section class="hero">
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
       <div class="hero-body">
-        <h1 class="title is-1">
-          500 Internal Server Error
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          unexpected error: invalid email
-        </h3>
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <h1 class="title mb-5">
+                    Register
+                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/login">
+                      Already have an account?
+                    </a>
+                  </h1>
+                  <form method="POST" action="/register">
+                    <label class="label" for="username">
+                      Username
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="username" value="user123">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="email">
+                      Email Address
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="email" name="email" value="test email@example.com">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Invalid Email Address
+                        </p>
+                      </div>
+                    </div>
+                    <label class="label" for="password">
+                      Password
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="password" name="password" value="password123">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="display_name">
+                      Display Name
+                      <span class="has-text-dark">
+                        (Optional)
+                      </span>
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="display_name">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <hr>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-medium is-white" type="submit" value="Register">
+                      </div>
+                    </div>
+                    <p>
+                      <sub>
+                        By registering, you agree to Yapp&#39;s non-existent
+                        <a>
+                          Terms of Service
+                        </a>
+                        and
+                        <a>
+                          Privacy Policy
+                        </a>
+                        .
+                      </sub>
+                    </p>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
       </div>
     </section>
   </body>
@@ -501,8 +1968,9 @@ http.Header{
 }
 display_name=&email=&password=password123&username=user123
 =====
-500 Internal Server Error
+200 OK
 http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -522,17 +1990,147 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Error!
+      Yapp: Register
     </title>
-    <section class="hero">
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
       <div class="hero-body">
-        <h1 class="title is-1">
-          500 Internal Server Error
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          unexpected error: email required
-        </h3>
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <h1 class="title mb-5">
+                    Register
+                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/login">
+                      Already have an account?
+                    </a>
+                  </h1>
+                  <form method="POST" action="/register">
+                    <label class="label" for="username">
+                      Username
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="username" value="user123">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="email">
+                      Email Address
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="email" name="email">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Not Filled In
+                        </p>
+                      </div>
+                    </div>
+                    <label class="label" for="password">
+                      Password
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="password" name="password" value="password123">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="display_name">
+                      Display Name
+                      <span class="has-text-dark">
+                        (Optional)
+                      </span>
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="display_name">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <hr>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-medium is-white" type="submit" value="Register">
+                      </div>
+                    </div>
+                    <p>
+                      <sub>
+                        By registering, you agree to Yapp&#39;s non-existent
+                        <a>
+                          Terms of Service
+                        </a>
+                        and
+                        <a>
+                          Privacy Policy
+                        </a>
+                        .
+                      </sub>
+                    </p>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
       </div>
     </section>
   </body>
@@ -546,8 +2144,9 @@ http.Header{
 }
 display_name=&email=example%40test.&password=password123&username=user123
 =====
-500 Internal Server Error
+200 OK
 http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -567,17 +2166,147 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Error!
+      Yapp: Register
     </title>
-    <section class="hero">
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
       <div class="hero-body">
-        <h1 class="title is-1">
-          500 Internal Server Error
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          unexpected error: invalid email
-        </h3>
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <h1 class="title mb-5">
+                    Register
+                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/login">
+                      Already have an account?
+                    </a>
+                  </h1>
+                  <form method="POST" action="/register">
+                    <label class="label" for="username">
+                      Username
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="username" value="user123">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="email">
+                      Email Address
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="email" name="email" value="example@test.">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Invalid Email Address
+                        </p>
+                      </div>
+                    </div>
+                    <label class="label" for="password">
+                      Password
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="password" name="password" value="password123">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="display_name">
+                      Display Name
+                      <span class="has-text-dark">
+                        (Optional)
+                      </span>
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="display_name">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <hr>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-medium is-white" type="submit" value="Register">
+                      </div>
+                    </div>
+                    <p>
+                      <sub>
+                        By registering, you agree to Yapp&#39;s non-existent
+                        <a>
+                          Terms of Service
+                        </a>
+                        and
+                        <a>
+                          Privacy Policy
+                        </a>
+                        .
+                      </sub>
+                    </p>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
       </div>
     </section>
   </body>

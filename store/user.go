@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"net/mail"
+	"net/url"
 	"regexp"
 	"time"
 	"yapp/models"
@@ -15,20 +16,59 @@ import (
 var usernameValidator = regexp.MustCompile(`^[a-zA-Z0-9]+$`)
 
 var (
-	ErrEmailRequired    = errors.New("email required")
-	ErrEmailUsed        = errors.New("email is already used")
-	ErrInvalidEmail     = errors.New("invalid email")
-	ErrPasswordTooLong  = errors.New("password is too long")
-	ErrPasswordTooShort = errors.New("password is too short")
-	ErrUserExist        = errors.New("user already does exist")
-	ErrUserNotExist     = errors.New("user does not exist")
-	ErrUsernameTooLong  = errors.New("username too long")
-	ErrUsernameTooShort = errors.New("username too short")
-	ErrWrongPassword    = errors.New("wrong password")
-	ErrFieldNotFilled   = errors.New("field not filled")
-	ErrSessionInvalid   = errors.New("session invalid")
-	ErrInvalidUsername  = errors.New("invalid username")
+	ErrEmailRequired          = errors.New("email required")
+	ErrEmailUsed              = errors.New("email is already used")
+	ErrInvalidEmail           = errors.New("invalid email")
+	ErrInvalidUsername        = errors.New("invalid username")
+	ErrPasswordFieldNotFilled = errors.New("password field not filled")
+	ErrPasswordTooLong        = errors.New("password is too long")
+	ErrPasswordTooShort       = errors.New("password is too short")
+	ErrSessionInvalid         = errors.New("session invalid")
+	ErrUserExist              = errors.New("user already does exist")
+	ErrUserNotExist           = errors.New("user does not exist")
+	ErrUsernameFieldNotFilled = errors.New("username field not filled")
+	ErrUsernameTooLong        = errors.New("username too long")
+	ErrUsernameTooShort       = errors.New("username too short")
+	ErrWrongPassword          = errors.New("wrong password")
 )
+
+type UIFormError struct {
+	Errs   []error
+	Values url.Values
+}
+
+func (errs UIFormError) Error() string {
+	return errors.Join(errs.Errs...).Error()
+}
+
+func (errs UIFormError) Unwrap() []error {
+	return errs.Errs
+}
+
+func (errs UIFormError) Is(target error) bool {
+	for _, err := range errs.Errs {
+		if errors.Is(err, target) {
+			return false
+		}
+	}
+	return false
+}
+
+type UserForm struct {
+	Username          string
+	Email             string
+	PlaintextPassword string
+	DisplayName       string
+}
+
+func (uf UserForm) Values() url.Values {
+	values := make(url.Values)
+	values.Set("username", uf.Username)
+	values.Set("email", uf.Email)
+	values.Set("password", uf.PlaintextPassword)
+	values.Set("display_name", uf.DisplayName)
+	return values
+}
 
 /*
 RegisterUser is a wrapper function for registering an user, intended to be called directly with form values.
@@ -41,47 +81,48 @@ Returns ErrInvalidEmail if email is not empty but is invalid.
 Returns ErrEmailUsed if Config.Emails.AllowMultipleUsersOnOneEmail is false and there is already an user associated with the provided email.
 ErrUsernameTooShort, ErrUsernameTooLong, ErrPasswordTooShort, ErrPasswordTooLong, pretty self-explanatory.
 */
-
-type UserForm struct {
-	Username          string
-	Email             string
-	PlaintextPassword string
-	DisplayName       string
-}
-
 func (s *Store) RegisterUser(
 	ctx context.Context, form UserForm,
 ) (*models.User, error) {
-	if form.Username == "" && len(form.PlaintextPassword) == 0 {
-		return nil, ErrFieldNotFilled
+	errs := make([]error, 0)
+	if form.Username == "" {
+		errs = append(errs, ErrUsernameFieldNotFilled)
+	}
+
+	if form.PlaintextPassword == "" {
+		errs = append(errs, ErrPasswordFieldNotFilled)
 	}
 
 	if !usernameValidator.MatchString(form.Username) {
-		return nil, ErrInvalidUsername
+		errs = append(errs, ErrInvalidUsername)
 	}
 
 	if form.Email == "" && s.Config.Emails.RequiredOnRegistration {
-		return nil, ErrEmailRequired
+		errs = append(errs, ErrEmailRequired)
 	}
 
 	if form.Email != "" {
 		if _, err := mail.ParseAddress(form.Email); err != nil {
-			return nil, ErrInvalidEmail
+			errs = append(errs, ErrInvalidEmail)
 		}
 	}
 
 	if len(form.Username) < s.Config.Usernames.MinLength {
-		return nil, ErrUsernameTooShort
+		errs = append(errs, ErrUsernameTooShort)
 	}
 	if len(form.Username) > s.Config.Usernames.MaxLength {
-		return nil, ErrUsernameTooLong
+		errs = append(errs, ErrUsernameTooLong)
 	}
 
 	if len(form.PlaintextPassword) < s.Config.Passwords.MinLength {
-		return nil, ErrPasswordTooShort
+		errs = append(errs, ErrPasswordTooShort)
 	}
 	if len(form.PlaintextPassword) > s.Config.Passwords.MaxLength {
-		return nil, ErrPasswordTooLong
+		errs = append(errs, ErrPasswordTooLong)
+	}
+
+	if len(errs) != 0 {
+		return nil, UIFormError{Errs: errs, Values: form.Values()}
 	}
 
 	existingUsername, err := models.Users.Query(models.SelectWhere.Users.Username.EQ(form.Username)).Exists(ctx, s)
@@ -89,7 +130,7 @@ func (s *Store) RegisterUser(
 		return nil, err
 	}
 	if existingUsername {
-		return nil, ErrUserExist
+		errs = append(errs, ErrUserExist)
 	}
 
 	if form.Email != "" && !s.Config.Emails.AllowMultipleUsersOnOneEmail {
@@ -98,8 +139,12 @@ func (s *Store) RegisterUser(
 			return nil, err
 		}
 		if existingEmail {
-			return nil, ErrEmailUsed
+			errs = append(errs, ErrEmailUsed)
 		}
+	}
+
+	if len(errs) != 0 {
+		return nil, UIFormError{Errs: errs, Values: form.Values()}
 	}
 
 	passwordHash, err := bcrypt.GenerateFromPassword([]byte(form.PlaintextPassword), bcrypt.DefaultCost)
@@ -130,13 +175,23 @@ Returns ErrWrongPassword if the password is incorrect.
 func (s *Store) LoginUser(
 	ctx context.Context, form UserForm,
 ) (*models.User, error) {
-	if form.Username == "" || len(form.PlaintextPassword) == 0 {
-		return nil, ErrFieldNotFilled
+	errs := make([]error, 0)
+	if form.Username == "" {
+		errs = append(errs, ErrUsernameFieldNotFilled)
 	}
+
+	if form.PlaintextPassword == "" {
+		errs = append(errs, ErrPasswordFieldNotFilled)
+	}
+
+	if len(errs) != 0 {
+		return nil, UIFormError{Errs: errs, Values: form.Values()}
+	}
+
 	user, err := models.Users.Query(models.SelectWhere.Users.Username.EQ(form.Username)).One(ctx, s)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, ErrUserNotExist
+			return nil, UIFormError{Errs: []error{ErrUserNotExist}, Values: form.Values()}
 		}
 
 		return nil, err
@@ -144,7 +199,7 @@ func (s *Store) LoginUser(
 	err = bcrypt.CompareHashAndPassword(user.PasswordHash, []byte(form.PlaintextPassword))
 	if err != nil {
 		if errors.Is(err, bcrypt.ErrMismatchedHashAndPassword) {
-			return nil, ErrWrongPassword
+			return nil, UIFormError{Errs: []error{ErrWrongPassword}, Values: form.Values()}
 		}
 
 		return nil, err
