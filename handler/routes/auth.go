@@ -8,14 +8,6 @@ import (
 	"yapp/store"
 )
 
-type FieldNotFilledError struct {
-	Name string
-}
-
-func (e FieldNotFilledError) Error() string {
-	return "field not filled in: " + e.Name
-}
-
 var ErrAlreadyLoggedIn = errors.New("already logged in")
 
 func LoginPage(ctx *handler.Context) error {
@@ -39,7 +31,7 @@ func Logout(ctx *handler.Context) error {
 	if session == nil {
 		return handler.ErrNotLoggedIn
 	}
-	err := ctx.Store.RevokeSession(ctx, session, true)
+	err := ctx.Store.RevokeSession(ctx, session)
 	ctx.DeleteCookie(handler.SessionTokenCookie)
 	if err != nil {
 		return err
@@ -66,7 +58,7 @@ func LoginSubmit(ctx *handler.Context) error {
 		return err
 	}
 
-	session, err := ctx.Store.EnsureSession(ctx, user)
+	session, err := ctx.Store.NewSession(ctx, user, true)
 	if err != nil {
 		return err
 	}
@@ -98,7 +90,7 @@ func RegisterSubmit(ctx *handler.Context) error {
 		return err
 	}
 
-	session, err := ctx.Store.EnsureSession(ctx, user)
+	session, err := ctx.Store.NewSession(ctx, user, false)
 	if err != nil {
 		return err
 	}

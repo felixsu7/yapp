@@ -49,7 +49,7 @@ func New(ctx *handler.Context) *handler.CustomRouter {
 		return nil
 	})
 
-	r.Use(handler.SessionLoader)
+	r.Use(handler.SessionLoader, handler.SessionExpirer)
 
 	r.Get(handler.RouteHome, HomePage)
 	r.Get(handler.RouteRegister, RegisterPage)

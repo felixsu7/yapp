@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"yapp/store"
 )
 
 // Middleware is a function that takes a CustomHandlerFunc and returns a new CustomHandlerFunc with added/modified functionality.
@@ -102,6 +103,22 @@ func SessionLoader(next CustomHandlerFunc) CustomHandlerFunc {
 			}
 
 			return err
+		}
+
+		return next(ctx)
+	}
+}
+
+func SessionExpirer(next CustomHandlerFunc) CustomHandlerFunc {
+	return func(ctx *Context) error {
+		session := ctx.Session()
+
+		if session != nil && session.ExpiresAt.Before(time.Now()) {
+			if err := ctx.Store.RevokeSession(ctx, session); err != nil {
+				return err
+			}
+
+			return store.ErrSessionExpired
 		}
 
 		return next(ctx)

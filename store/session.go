@@ -20,13 +20,20 @@ NewSession creates a new session associated with user.
 
 Returns ErrSessionExist if the user already has a session.
 */
-func (s *Store) NewSession(ctx context.Context, user *models.User) (*models.Session, error) {
-	exists, err := models.SessionExists(ctx, s, user.CurrentSession.V)
-	if err != nil {
+func (s *Store) NewSession(ctx context.Context, user *models.User, renew bool) (*models.Session, error) {
+	oldSession, err := models.FindSession(ctx, s, user.CurrentSession.V)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, err
 	}
-	if exists {
+
+	if oldSession != nil && !renew {
 		return nil, ErrSessionExist
+	}
+
+	if oldSession != nil && renew {
+		if err := s.RevokeSession(ctx, oldSession); err != nil {
+			return nil, err
+		}
 	}
 
 	issuedAt := time.Now()
@@ -49,31 +56,6 @@ func (s *Store) NewSession(ctx context.Context, user *models.User) (*models.Sess
 		CurrentSession: &sql.Null[string]{V: session.Token, Valid: true},
 	}); err != nil {
 		return nil, err
-	}
-
-	return session, nil
-}
-
-/*
-EnsureSession will ensure to return a session for user unless there is an unexpected error.
-*/
-func (s *Store) EnsureSession(ctx context.Context, user *models.User) (*models.Session, error) {
-	session, err := models.FindSession(ctx, s, user.CurrentSession.V)
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return s.NewSession(ctx, user)
-		}
-
-		return nil, err
-	}
-
-	if session.ExpiresAt.Before(time.Now()) {
-		err := s.RevokeSession(ctx, session, false)
-		if err != nil {
-			return nil, err
-		}
-
-		return s.NewSession(ctx, user)
 	}
 
 	return session, nil
@@ -103,17 +85,13 @@ RevokeSession only revokes session if hasn't expired yet, but if force is true, 
 
 Returns ErrSessionNotExpired if force is false and session hasn't expired yet.
 */
-func (s *Store) RevokeSession(ctx context.Context, session *models.Session, force bool) error {
-	if !force && session.ExpiresAt.After(time.Now()) {
-		return ErrSessionNotExpired
-	}
-
-	if err := session.LoadOwnerUser(ctx, s); err != nil {
+func (s *Store) RevokeSession(ctx context.Context, session *models.Session) error {
+	err := session.Delete(ctx, s)
+	if err != nil {
 		return err
 	}
 
-	err := session.Delete(ctx, s)
-	if err != nil {
+	if err := session.LoadOwnerUser(ctx, s); err != nil {
 		return err
 	}
 
