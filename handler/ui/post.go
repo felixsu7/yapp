@@ -1,12 +1,15 @@
 package ui
 
 import (
+	"strconv"
 	"time"
 	"yapp/handler"
 
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )
+
+const PaginatorButtonsAmount = 7
 
 func PostPage(session SessionProps, post PostProps) Node {
 	pageTitle := post.AuthorName() + "'s Post"
@@ -53,18 +56,59 @@ func NewPostPage(session SessionProps) Node {
 	))
 }
 
-func PostList(session SessionProps, posts []PostProps) Node {
+func PostList(session SessionProps, posts []PostProps, currentIndex, maxIndex int) Node {
+	paginate := paginatorNav(currentIndex, maxIndex)
 	return baseLayout("Yapp: Post List", Section(Class("hero is-fullheight-with-navbar"),
 		navbar(session),
 		Div(Class("hero-body"), Div(Class("container"),
+			paginate,
+			Br(),
+
 			Map(posts, func(post PostProps) Node {
 				body := Div(Class("content"), Raw(lineBreaker(post.Content)))
 
 				return Div(Class("py-2"), postCard(post, body))
 			}),
+
+			Br(),
+			paginate,
 		)),
 		footer(),
 	))
+}
+
+func paginatorNav(currentIndex, maxIndex int) Node {
+	buttonsAmount := min(maxIndex, PaginatorButtonsAmount)
+	buttons := make(Group, buttonsAmount)
+
+	startingPoint := min(max(0, currentIndex-buttonsAmount/2), maxIndex-buttonsAmount)
+
+	for i := range buttonsAmount {
+		listIndex := startingPoint + i
+
+		class := "pagination-link"
+		if listIndex == currentIndex {
+			class += " is-current"
+		}
+
+		buttons[i] = Li(A(
+			Class(class),
+			Href(handler.RoutePostList+"/"+strconv.Itoa(listIndex)),
+			Text(strconv.Itoa(listIndex+1)),
+		))
+	}
+
+	return Nav(Class("pagination is-centered"),
+		Ul(Class("pagination-list"),
+			If(currentIndex > 0, A(Class("pagination-link"), Href(handler.RoutePostList+"/"+strconv.Itoa(currentIndex-1)), Text("<"))),
+			If(currentIndex <= 0, A(Class("pagination-link is-disabled"), Text("<"))),
+
+			buttons,
+
+			If(currentIndex+1 < maxIndex, A(Class("pagination-link"), Href(handler.RoutePostList+"/"+strconv.Itoa(currentIndex+1)), Text(">"))),
+			If(currentIndex+1 >= maxIndex, A(Class("pagination-link is-disabled"), Text(">"))),
+		),
+	)
 }
 
 func postCard(post PostProps, body Node) Node {

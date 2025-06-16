@@ -2,10 +2,12 @@ package routes
 
 import (
 	"errors"
+	"math"
 	"net/http"
 	"strconv"
 	"yapp/handler"
 	"yapp/handler/ui"
+	"yapp/models"
 	"yapp/store"
 )
 
@@ -87,7 +89,12 @@ func ViewPostList(ctx *handler.Context) error {
 		arguments[idx] = ui.FromPost(author, post)
 	}
 
-	c := ui.PostList(navbarProps, arguments)
+	// TEMPOARY
+	maxIndex, err := models.Posts.Query(models.SelectWhere.Posts.BoardID.EQ(1)).Count(ctx, ctx.Store)
+	if err != nil {
+		return err
+	}
+	c := ui.PostList(navbarProps, arguments, pageIdx, int(math.Ceil(float64(maxIndex)/10)))
 
 	return c.Render(ctx.W)
 }
