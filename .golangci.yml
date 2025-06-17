@@ -6,6 +6,7 @@ linters:
     - asciicheck
     - gomodguard
     - goprintffuncname
+    - gosec
     - govet
     - ineffassign
     - misspell

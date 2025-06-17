@@ -10,6 +10,7 @@ require (
 	github.com/lmittmann/tint v1.1.0
 	github.com/mattn/go-sqlite3 v1.14.28
 	github.com/rubenv/sql-migrate v1.8.0
+	github.com/spf13/cobra v1.9.1
 	github.com/stephenafamo/bob v0.38.0
 	github.com/stephenafamo/scan v0.6.2
 	github.com/yosssi/gohtml v0.0.0-20201013000340-ee4748c638f4
@@ -56,6 +57,7 @@ require (
 	github.com/hashicorp/errwrap v1.1.0 // indirect
 	github.com/hashicorp/go-multierror v1.1.1 // indirect
 	github.com/huandu/xstrings v1.5.0 // indirect
+	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/joho/godotenv v1.5.1 // indirect
 	github.com/kballard/go-shellquote v0.0.0-20180428030007-95032a82bc51 // indirect
 	github.com/knadh/koanf/maps v0.1.1 // indirect
@@ -88,6 +90,7 @@ require (
 	github.com/shopspring/decimal v1.4.0 // indirect
 	github.com/spf13/afero v1.14.0 // indirect
 	github.com/spf13/cast v1.8.0 // indirect
+	github.com/spf13/pflag v1.0.6 // indirect
 	github.com/stephenafamo/sqlparser v0.0.0-20250521201114-5cfed001272d // indirect
 	github.com/tdewolff/parse/v2 v2.8.1 // indirect
 	github.com/tidwall/gjson v1.18.0 // indirect
