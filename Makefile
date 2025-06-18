@@ -1,8 +1,8 @@
 run:
-	go tool air
+	air
 
 run-mobile:
-	ERUDA=true go tool air
+	ERUDA=true air
 
 lint:
 	golangci-lint run --fix
@@ -24,5 +24,5 @@ serve-cover:
 	go run ./cmd/fileserve/ -file ./.tmp/cover.html
 
 generate:
-	go tool sql-migrate up
-	go tool bobgen-sqlite
+	sql-migrate up
+	sqlc generate

@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"io"
@@ -11,8 +12,6 @@ import (
 	"os/signal"
 	"strings"
 	"syscall"
-
-	"yapp/handler"
 	"yapp/handler/routes"
 	"yapp/store"
 
@@ -32,12 +31,13 @@ func main() {
 	must(err)
 	slog.SetDefault(logger)
 
-	store, err := store.New(config)
+	db, err := sql.Open(config.Database.Driver, config.Database.Source)
 	must(err)
 
-	ctx := handler.NewContext(store)
+	services, err := store.NewServices(db, config)
+	must(err)
 
-	router := routes.New(ctx)
+	router := routes.New(services)
 
 	httpServer := &http.Server{
 		Addr:              config.Server.Address,
@@ -66,7 +66,7 @@ func main() {
 			}
 		}()
 
-		dbErr := store.Close()
+		dbErr := services.Close()
 		httpErr := httpServer.Shutdown(shutdownCtx)
 
 		if dbErr != nil || httpErr != nil {

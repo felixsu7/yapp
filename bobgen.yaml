@@ -1,4 +1,0 @@
-sqlite:
-  dsn: "yapp.db"
-  except:
-    gorp_migrations:
