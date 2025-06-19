@@ -2,22 +2,35 @@ package routes
 
 import (
 	"errors"
-	"yapp/handler"
+	"net/http"
 	"yapp/handler/ui"
+	"yapp/service"
 )
 
-func HomePage(ctx *handler.Context) error {
-	user, err := ctx.User()
-	if err != nil {
-		if errors.Is(err, handler.ErrSessionNotLoaded) {
-			return ui.HomePage(ui.SessionProps{}).Render(ctx.W)
+func HomePage(services *service.Services) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		session, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
+		if err != nil {
+			if errors.Is(err, service.ErrNotLoggedIn) {
+				SafeRender(w, ui.HomePage(ui.SessionProps{}))
+				return
+			}
+			if errors.Is(err, service.ErrSessionNotExist) {
+				UnsetSession(w)
+				return
+			}
+
+			InternalServerError(w, r, err)
+			return
 		}
-		return err
+
+		user, err := services.User.GetByID(r.Context(), session.OwnerID)
+		if err != nil {
+			InternalServerError(w, r, err)
+			return
+		}
+
+		props := ui.FromUser(user)
+		SafeRender(w, ui.HomePage(props))
 	}
-
-	props := ui.FromUser(user)
-
-	page := ui.HomePage(props)
-
-	return page.Render(ctx.W)
 }

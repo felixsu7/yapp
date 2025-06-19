@@ -1,19 +1,20 @@
-package store
+package service
 
-import (
-	// "encoding/base64".
-	"errors"
-	// "strings".
-)
-
+//
+// import (
+// 	// "encoding/base64".
+// 	"errors"
+// 	// "strings".
+// )
+//
 //nolint:lll
 // See: https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#alternative-using-a-double-submit-cookie-pattern
-
-var (
-	ErrInvalidCSRF = errors.New("invalid csrf token")
-	ErrEmptySecret = errors.New("empty secret")
-)
-
+//
+// var (
+// 	ErrInvalidCSRF = errors.New("invalid csrf token")
+// 	ErrEmptySecret = errors.New("empty secret")
+// )
+//
 //
 // func generateCSRFToken(secret []byte, sessionToken string) (string, error) {
 // 	if len(secret) == 0 {

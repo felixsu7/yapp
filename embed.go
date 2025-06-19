@@ -6,7 +6,7 @@ import (
 	migrate "github.com/rubenv/sql-migrate"
 )
 
-//go:embed store/migrations/*
+//go:embed migrations/*
 var dbMigrations embed.FS
 
 //go:embed public/*

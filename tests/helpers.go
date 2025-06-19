@@ -1,18 +1,20 @@
 package tests
 
 import (
+	"database/sql"
+	"log/slog"
 	"net/http"
 	"regexp"
 	"strconv"
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"yapp/handler"
+	"yapp"
 	"yapp/handler/routes"
-	"yapp/store"
+	"yapp/service"
 
 	"github.com/gkampitakis/go-snaps/snaps"
+	migrate "github.com/rubenv/sql-migrate"
 )
 
 //nolint:gochecknoglobals
@@ -27,27 +29,40 @@ func helperNewRouter(t *testing.T) http.Handler {
 	t.Helper()
 
 	cfg := helperConfig()
-
-	store, err := store.New(cfg)
+	db, err := sql.Open(cfg.Database.Driver, cfg.Database.Source)
 	if err != nil {
 		panic(err)
 	}
 
-	ctx := handler.NewContext(store)
+	times, err := migrate.Exec(db, cfg.Database.Driver, yapp.Migrations(), migrate.Up)
+	if err != nil {
+		panic(err)
+	}
 
-	router := routes.New(ctx)
+	slog.Info("Applied migrations!", slog.Int("migrations", times))
+	if err := db.Ping(); err != nil {
+		panic(err)
+	}
 
-	return router
+	services, err := service.New(db, cfg)
+	if err != nil {
+		panic(err)
+	}
+
+	mux := http.NewServeMux()
+	routes.Install(mux, services)
+
+	return mux
 }
 
 func helperSnapConfig(name string) *snaps.Config {
 	return snaps.WithConfig(snaps.Filename(name), snaps.Ext(".html"), snaps.Dir("./data"))
 }
 
-func helperConfig() *store.Config {
+func helperConfig() *service.Config {
 	newCounter := dbCounter.Add(1)
 	//nolint:mnd
-	return &store.Config{
+	return &service.Config{
 		Server: struct {
 			Address           string        "env-default:\":8080\" env:\"YAPP_ADDRESS\""
 			ReadHeaderTimeout time.Duration "env-default:\"5s\""

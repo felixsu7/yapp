@@ -4,7 +4,6 @@ import (
 	"io"
 	"strconv"
 	"strings"
-	"yapp/store"
 
 	"golang.org/x/text/cases"
 	"golang.org/x/text/language"
@@ -13,7 +12,7 @@ import (
 )
 
 type UIField interface {
-	Node(store.UIFormError) Node
+	Node(error) Node
 }
 
 type NodeWrapper struct {
@@ -24,7 +23,7 @@ func Wrap(n Node) NodeWrapper {
 	return NodeWrapper{Wraps: n}
 }
 
-func (n NodeWrapper) Node(store.UIFormError) Node {
+func (n NodeWrapper) Node(error) Node {
 	return n.Wraps
 }
 
@@ -38,7 +37,7 @@ type TextField struct {
 	Footer      Node
 }
 
-func (f TextField) Node(store.UIFormError) Node {
+func (f TextField) Node(error) Node {
 	inputType := "text"
 	if f.Type != "" {
 		inputType = f.Type
@@ -74,7 +73,7 @@ type TextArea struct {
 	Footer      Node
 }
 
-func (f TextArea) Node(errs store.UIFormError) Node {
+func (f TextArea) Node(errs error) Node {
 	return Div(Class("field"), Textarea(Class(strings.TrimSpace("textarea "+f.Classes)), Rows(strconv.Itoa(f.Rows)), Placeholder(f.Placeholder), Name(f.Name), Text(f.Value)), f.Footer)
 }
 
@@ -84,7 +83,7 @@ type FormSubmit struct {
 	Footer  Node
 }
 
-func (f FormSubmit) Node(errs store.UIFormError) Node {
+func (f FormSubmit) Node(errs error) Node {
 	return Div(Class("field"),
 		Div(Class("control is-expanded"),
 			Input(Class(strings.TrimSpace("input "+f.Classes)),
@@ -97,7 +96,7 @@ func (f FormSubmit) Node(errs store.UIFormError) Node {
 type UIForm struct {
 	Fields []UIField
 	Action string
-	Errors store.UIFormError
+	Errors error
 }
 
 func (uf UIForm) Render(w io.Writer) error {

@@ -2,110 +2,240 @@ package routes
 
 import (
 	"errors"
+	"io"
+	"log/slog"
 	"net/http"
-	"yapp/handler"
+	"time"
 	"yapp/handler/ui"
-	"yapp/store"
+	"yapp/service"
+
+	"maragu.dev/gomponents"
 )
 
 var ErrAlreadyLoggedIn = errors.New("already logged in")
 
-func LoginPage(ctx *handler.Context) error {
-	if ctx.Session() != nil {
-		return ErrAlreadyLoggedIn
+func SetSession(w http.ResponseWriter, session *service.Session) {
+	cookie := &http.Cookie{
+		Name:    "session_token",
+		Value:   session.Token,
+		Expires: session.Expires,
+
+		Path:     "/",
+		Secure:   true,
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
 	}
 
-	return ui.LoginPage(store.UIFormError{}).Render(ctx.W)
+	http.SetCookie(w, cookie)
 }
 
-func RegisterPage(ctx *handler.Context) error {
-	if ctx.Session() != nil {
-		return ErrAlreadyLoggedIn
+func UnsetSession(w http.ResponseWriter) {
+	cookie := &http.Cookie{
+		Name:    "session_token",
+		Value:   "",
+		Expires: time.UnixMilli(0),
+		MaxAge:  -1,
+
+		Path:     "/",
+		Secure:   true,
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
 	}
 
-	return ui.RegisterPage(store.UIFormError{}).Render(ctx.W)
+	http.SetCookie(w, cookie)
 }
 
-func Logout(ctx *handler.Context) error {
-	session := ctx.Session()
-	if session == nil {
-		return handler.ErrNotLoggedIn
-	}
-	err := ctx.Store.RevokeSession(ctx, session)
-	ctx.DeleteCookie(handler.SessionTokenCookie)
-	if err != nil {
-		return err
+func GetSessionToken(r *http.Request) string {
+	cookie, err := r.Cookie("session_token")
+	if errors.Is(err, http.ErrNoCookie) {
+		return ""
 	}
 
-	http.Redirect(ctx.W, ctx.R, ctx.R.Header.Get("Hx-Current-Url"), http.StatusSeeOther)
-
-	return nil
+	return cookie.Value
 }
 
-func LoginSubmit(ctx *handler.Context) error {
-	if ctx.Session() != nil {
-		return ErrAlreadyLoggedIn
+func SafeRender(w io.Writer, node gomponents.Node) {
+	if err := node.Render(w); err != nil {
+		slog.Error("error while rendering", "err", err)
 	}
+}
 
-	username := ctx.R.FormValue("username")
-	password := ctx.R.FormValue("password")
+func ErrorHandler(w http.ResponseWriter, r *http.Request, props ui.ErrorProps) {
+	if props.Code == 0 {
+		props.Code = http.StatusInternalServerError
+	}
+	w.WriteHeader(props.Code)
+	SafeRender(w, ui.ErrorPage(props))
+}
 
-	user, err := ctx.Store.LoginUser(ctx, store.UserForm{
-		Username:          username,
-		PlaintextPassword: password,
+func InternalServerError(w http.ResponseWriter, r *http.Request, err error) {
+	ErrorHandler(w, r, ui.ErrorProps{
+		Title:    "Internal Server Error",
+		Subtitle: "An unexpected error occurred while processing this request.",
+		Code:     http.StatusInternalServerError,
 	})
-	if err != nil {
-		if uiErr, ok := err.(store.UIFormError); ok {
-			return ui.LoginPage(uiErr).Render(ctx.W)
+	slog.Error("internal server error", "err", err, "req", r)
+}
+
+func LoginPage(services *service.Services) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		_, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
+		if err != nil && !errors.Is(err, service.ErrNotLoggedIn) {
+			InternalServerError(w, r, err)
+			return
+		}
+		if err == nil {
+			ErrorHandler(w, r, ui.ErrorProps{
+				Subtitle: "You are already logged in!",
+			})
+			return
 		}
 
-		return err
+		SafeRender(w, ui.LoginPage(nil))
 	}
-
-	session, err := ctx.Store.NewSession(ctx, user, true)
-	if err != nil {
-		return err
-	}
-
-	ctx.SetSession(session)
-
-	http.Redirect(ctx.W, ctx.R, "/home", http.StatusMovedPermanently)
-
-	return nil
 }
 
-func RegisterSubmit(ctx *handler.Context) error {
-	if ctx.Session() != nil {
-		return ErrAlreadyLoggedIn
-	}
-
-	username := ctx.R.FormValue("username")
-	email := ctx.R.FormValue("email")
-	password := ctx.R.FormValue("password")
-	displayName := ctx.R.FormValue("display_name")
-
-	user, err := ctx.Store.RegisterUser(ctx, store.UserForm{
-		Username:          username,
-		Email:             email,
-		PlaintextPassword: password,
-		DisplayName:       displayName,
-	})
-	if err != nil {
-		if uiErr, ok := err.(store.UIFormError); ok {
-			return ui.RegisterPage(uiErr).Render(ctx.W)
+func RegisterPage(services *service.Services) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		_, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
+		if err != nil && !errors.Is(err, service.ErrNotLoggedIn) {
+			InternalServerError(w, r, err)
+			return
+		}
+		if err == nil {
+			ErrorHandler(w, r, ui.ErrorProps{
+				Subtitle: "You are already logged in!",
+			})
+			return
 		}
 
-		return err
+		SafeRender(w, ui.RegisterPage(nil))
 	}
+}
 
-	session, err := ctx.Store.NewSession(ctx, user, false)
-	if err != nil {
-		return err
+func Logout(services *service.Services) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		session, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
+		if err != nil {
+			if errors.Is(err, service.ErrNotLoggedIn) {
+				ErrorHandler(w, r, ui.ErrorProps{
+					Subtitle: "You are not logged in!",
+					Code:     http.StatusUnauthorized,
+				})
+				return
+			}
+			if errors.Is(err, service.ErrSessionNotExist) {
+				UnsetSession(w)
+				return
+			}
+
+			InternalServerError(w, r, err)
+			return
+		}
+
+		if err := services.Session.Expire(r.Context(), session); err != nil {
+			InternalServerError(w, r, err)
+			return
+		}
+
+		UnsetSession(w)
+
+		http.Redirect(w, r, r.Header.Get("Hx-Current-Url"), http.StatusSeeOther)
 	}
+}
 
-	ctx.SetSession(session)
+func LoginSubmit(services *service.Services) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		_, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
+		if err != nil && !errors.Is(err, service.ErrNotLoggedIn) {
+			InternalServerError(w, r, err)
+			return
+		}
+		if err == nil {
+			ErrorHandler(w, r, ui.ErrorProps{
+				Subtitle: "You are already logged in!",
+			})
+			return
+		}
 
-	http.Redirect(ctx.W, ctx.R, "/home", http.StatusMovedPermanently)
+		user, err := services.User.Authenticate(r.Context(), &service.UserLogin{
+			Username:          r.FormValue("username"),
+			PlaintextPassword: r.FormValue("password"),
+		})
+		if err != nil {
+			if errors.Is(err, service.ErrFormError) {
+				SafeRender(w, ui.LoginPage(err))
+				return
+			}
 
-	return nil
+			InternalServerError(w, r, err)
+			return
+		}
+
+		if user.CurrentSession != "" {
+			existingSession, err := services.Session.GetByToken(r.Context(), user.CurrentSession)
+			if err != nil {
+				// TODO handle expired sessions
+				InternalServerError(w, r, err)
+				return
+			}
+
+			if err := services.Session.Expire(r.Context(), existingSession); err != nil {
+				InternalServerError(w, r, err)
+				return
+			}
+		}
+
+		session, err := services.Session.Issue(r.Context(), user)
+		if err != nil {
+			InternalServerError(w, r, err)
+			return
+		}
+
+		SetSession(w, session)
+
+		http.Redirect(w, r, "/home", http.StatusMovedPermanently)
+	}
+}
+
+func RegisterSubmit(services *service.Services) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		_, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
+		if err != nil && !errors.Is(err, service.ErrNotLoggedIn) {
+			InternalServerError(w, r, err)
+			return
+		}
+		if err == nil {
+			ErrorHandler(w, r, ui.ErrorProps{
+				Subtitle: "You are already logged in!",
+			})
+			return
+		}
+
+		user, err := services.User.Create(r.Context(), &service.UserRegister{
+			Username:          r.FormValue("username"),
+			PlaintextPassword: r.FormValue("password"),
+			EmailAddress:      r.FormValue("email"),
+			DisplayName:       r.FormValue("display_name"),
+		})
+		if err != nil {
+			if errors.Is(err, service.ErrFormError) {
+				SafeRender(w, ui.RegisterPage(err))
+				return
+			}
+
+			InternalServerError(w, r, err)
+			return
+		}
+
+		session, err := services.Session.Issue(r.Context(), user)
+		if err != nil {
+			InternalServerError(w, r, err)
+			return
+		}
+
+		SetSession(w, session)
+
+		http.Redirect(w, r, "/home", http.StatusMovedPermanently)
+	}
 }

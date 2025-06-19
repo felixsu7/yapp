@@ -12,7 +12,7 @@ import (
 
 const authenticateUser = `-- name: AuthenticateUser :one
 SELECT id, username, email, password_hash, current_session, bio, display_name, created_at, signature FROM users
-WHERE (username = ?, password_hash = ?) LIMIT 1
+WHERE username = ? AND password_hash = ? LIMIT 1
 `
 
 type AuthenticateUserParams struct {
@@ -103,12 +103,11 @@ func (q *Queries) CreatePost(ctx context.Context, arg CreatePostParams) (Post, e
 
 const createUser = `-- name: CreateUser :one
 INSERT INTO users (
-    id, username, email, password_hash, display_name, created_at
-) VALUES (?, ?, ?, ?, ?, ?) RETURNING id, username, email, password_hash, current_session, bio, display_name, created_at, signature
+    username, email, password_hash, display_name, created_at
+) VALUES (?, ?, ?, ?, ?) RETURNING id, username, email, password_hash, current_session, bio, display_name, created_at, signature
 `
 
 type CreateUserParams struct {
-	ID           int64
 	Username     string
 	Email        string
 	PasswordHash []byte
@@ -118,7 +117,6 @@ type CreateUserParams struct {
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
 	row := q.db.QueryRowContext(ctx, createUser,
-		arg.ID,
 		arg.Username,
 		arg.Email,
 		arg.PasswordHash,
@@ -452,6 +450,17 @@ func (q *Queries) PaginateNewestPosts(ctx context.Context, arg PaginateNewestPos
 		return nil, err
 	}
 	return items, nil
+}
+
+const postCount = `-- name: PostCount :one
+SELECT count(board_id) FROM posts WHERE board_id = ?
+`
+
+func (q *Queries) PostCount(ctx context.Context, boardID string) (int64, error) {
+	row := q.db.QueryRowContext(ctx, postCount, boardID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
 }
 
 const updatePost = `-- name: UpdatePost :one

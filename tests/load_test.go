@@ -2,62 +2,72 @@ package tests
 
 import (
 	"database/sql"
-	"strings"
+	"log/slog"
+	"net/http"
 	"testing"
-	"time"
-	"yapp/handler"
+	"yapp"
 	"yapp/handler/routes"
-	"yapp/models/factory"
-	"yapp/store"
+	"yapp/service"
 
 	"github.com/jaswdr/faker/v2"
+	migrate "github.com/rubenv/sql-migrate"
 )
 
-const testSeed = 1234567890
+const testSeed = 123456789
 
 func TestLoad(t *testing.T) {
 	snapshotHTML := helperSnapConfig("load")
-	cfg := helperConfig()
 	// cfg.Database.Source = "file:yapp.db?cache=shared&_fk=1"
 
-	s, err := store.New(cfg)
+	cfg := helperConfig()
+	db, err := sql.Open(cfg.Database.Driver, cfg.Database.Source)
 	if err != nil {
 		panic(err)
 	}
 
-	ctx := handler.NewContext(s)
+	times, err := migrate.Exec(db, cfg.Database.Driver, yapp.Migrations(), migrate.Up)
+	if err != nil {
+		panic(err)
+	}
 
-	router := routes.New(ctx)
+	slog.Info("Applied migrations!", slog.Int("migrations", times))
+	if err := db.Ping(); err != nil {
+		panic(err)
+	}
+
+	services, err := service.New(db, cfg)
+	if err != nil {
+		panic(err)
+	}
+
+	mux := http.NewServeMux()
+	routes.Install(mux, services)
 
 	testFaker := faker.NewWithSeedInt64(testSeed)
 	tf := &testFaker
 
-	f := factory.New()
-	userT := f.NewUser(t.Context(),
-		factory.UserMods.UsernameFunc(func() string {
-			return strings.ReplaceAll(tf.Person().Name(), " ", "")
-		}),
-		factory.UserMods.EmailFunc(func() sql.Null[string] {
-			return sql.Null[string]{V: tf.Internet().Email(), Valid: true}
-		}),
-		factory.UserMods.DisplayNameFunc(func() sql.Null[string] {
-			return sql.Null[string]{V: tf.Person().Name(), Valid: true}
-		}),
-		factory.UserMods.PasswordHash([]byte("password123")),
-		factory.UserMods.CreatedAtFunc(func() time.Time {
-			return tf.Time().Time(testExpiresTime)
-		}),
-		factory.UserMods.LastSeenFunc(time.Now),
-	)
+	users := make([]*service.User, 20)
 
-	users, err := userT.CreateMany(t.Context(), s, 20)
-	if err != nil {
-		panic(err)
+	for i := range users {
+		person := tf.Person()
+		register := &service.UserRegister{
+			Username:          person.FirstName(),
+			EmailAddress:      tf.Internet().Email(),
+			PlaintextPassword: "password123",
+			DisplayName:       person.Name(),
+		}
+
+		user, err := services.User.Create(t.Context(), register)
+		if err != nil {
+			panic(err)
+		}
+
+		users[i] = user
 	}
 
 	for range 5 {
 		for _, user := range users {
-			_, err := s.NewPost(t.Context(), user, store.PostForm{
+			_, err := services.Post.Create(t.Context(), user, &service.NewPost{
 				Content: []byte(tf.Lorem().Paragraph(1)),
 			})
 			if err != nil {
@@ -85,6 +95,6 @@ func TestLoad(t *testing.T) {
 	}
 
 	for _, test := range tests {
-		test.do(t, snapshotHTML, router)
+		test.do(t, snapshotHTML, mux)
 	}
 }

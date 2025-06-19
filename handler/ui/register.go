@@ -3,13 +3,13 @@ package ui
 import (
 	"errors"
 	"yapp/handler"
-	"yapp/store"
+	"yapp/service"
 
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )
 
-func RegisterPage(errs store.UIFormError) Node {
+func RegisterPage(err error) Node {
 	loginLink := A(
 		Class("button is-pulled-right is-light is-outlined is-link is-responsive"),
 		Href(handler.RouteLogin),
@@ -23,21 +23,21 @@ func RegisterPage(errs store.UIFormError) Node {
 		navbar(SessionProps{}),
 		heroBody(Div(Class("box"),
 			header,
-			registerForm(errs),
+			registerForm(err),
 		)),
 		footer(),
 	))
 }
 
-func registerForm(errs store.UIFormError) Node {
+func registerForm(err error) Node {
 	return UIForm{
 		Action: handler.RouteRegister,
-		Errors: errs,
+		Errors: err,
 		Fields: []UIField{
-			usernameField(errs),
-			emailField(errs),
-			passwordField(errs),
-			displayNameField(errs),
+			usernameField(err),
+			emailField(err),
+			passwordField(err),
+			displayNameField(err),
 			Wrap(Hr()),
 			FormSubmit{
 				Value:   "Register",
@@ -58,19 +58,19 @@ func registerFormDisclaimer() Node {
 	))
 }
 
-func emailField(errs store.UIFormError) TextField {
+func emailField(err error) TextField {
 	var classes string
 	footer := make(Group, 0)
 
-	if errors.Is(errs, store.ErrEmailRequired) {
+	if errors.Is(err, service.ErrEmailRequired) {
 		footer = append(footer, errorSubscript("Not Filled In"))
 		classes = "is-danger"
 	}
-	if errors.Is(errs, store.ErrInvalidEmail) {
+	if errors.Is(err, service.ErrInvalidEmail) {
 		footer = append(footer, errorSubscript("Invalid Email Address"))
 		classes = "is-danger"
 	}
-	if errors.Is(errs, store.ErrEmailUsed) {
+	if errors.Is(err, service.ErrEmailUsed) {
 		footer = append(footer, errorSubscript("Email Address Has Already Been Used"))
 		classes = "is-danger"
 	}
@@ -81,11 +81,10 @@ func emailField(errs store.UIFormError) TextField {
 		Label:   Text("Email Address"),
 		Classes: classes,
 		Footer:  Div(Class("mt-1"), footer),
-		Value:   errs.Values.Get("email"),
 	}
 }
 
-func displayNameField(errs store.UIFormError) TextField {
+func displayNameField(err error) TextField {
 	var classes string
 	footer := make(Group, 0)
 
@@ -94,6 +93,5 @@ func displayNameField(errs store.UIFormError) TextField {
 		Label:   Group{Text("Display Name"), Span(Class("has-text-dark"), Text(" (Optional)"))},
 		Classes: classes,
 		Footer:  Div(Class("mt-1"), footer),
-		Value:   errs.Values.Get("display_name"),
 	}
 }

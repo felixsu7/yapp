@@ -12,11 +12,13 @@ import (
 	"os/signal"
 	"strings"
 	"syscall"
+	"yapp"
 	"yapp/handler/routes"
-	"yapp/store"
+	"yapp/service"
 
 	"github.com/lmittmann/tint"
 	_ "github.com/mattn/go-sqlite3"
+	migrate "github.com/rubenv/sql-migrate"
 )
 
 // No need to abstruct this into many smaller functions.
@@ -24,7 +26,7 @@ import (
 //nolint:funlen
 func main() {
 	configFilename, _ := os.LookupEnv("YAPP_CONFIG")
-	config, err := store.LoadConfig(configFilename)
+	config, err := service.LoadConfig(configFilename)
 	must(err)
 
 	logger, err := newLogger(config.Logger.Level, config.Logger.File)
@@ -34,14 +36,20 @@ func main() {
 	db, err := sql.Open(config.Database.Driver, config.Database.Source)
 	must(err)
 
-	services, err := store.NewServices(db, config)
+	times, err := migrate.Exec(db, config.Database.Driver, yapp.Migrations(), migrate.Up)
+	must(err)
+	slog.Info("Applied migrations!", slog.Int("migrations", times))
+	must(db.Ping())
+
+	services, err := service.New(db, config)
 	must(err)
 
-	router := routes.New(services)
+	mux := http.NewServeMux()
+	routes.Install(mux, services)
 
 	httpServer := &http.Server{
 		Addr:              config.Server.Address,
-		Handler:           router,
+		Handler:           mux,
 		ReadHeaderTimeout: config.Server.ReadHeaderTimeout,
 	}
 

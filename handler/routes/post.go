@@ -5,118 +5,207 @@ import (
 	"math"
 	"net/http"
 	"strconv"
-	"yapp/handler"
 	"yapp/handler/ui"
-	"yapp/models"
-	"yapp/store"
+	"yapp/service"
 )
 
 var ErrMalformedPageIndex = errors.New("malformed page index")
 
-func ViewPost(ctx *handler.Context) error {
-	user, err := ctx.User()
-	if err != nil && !errors.Is(err, handler.ErrSessionNotLoaded) {
-		return err
-	}
-	currentUserProps := ui.FromUser(user)
+func ViewPost(services *service.Services) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		session, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
+		if err != nil && !errors.Is(err, service.ErrNotLoggedIn) {
+			if errors.Is(err, service.ErrSessionNotExist) {
+				UnsetSession(w)
+				return
+			}
 
-	postID, err := strconv.ParseInt(ctx.R.PathValue("id"), 10, 64)
-	if err != nil {
-		return store.ErrMalformedPostID
-	}
+			InternalServerError(w, r, err)
+			return
+		}
 
-	post, err := ctx.Store.Post(ctx, int(postID))
-	if err != nil {
-		return err
-	}
+		var currentUserProps ui.SessionProps
+		if err == nil {
+			user, err := services.User.GetByID(r.Context(), session.OwnerID)
+			if err != nil {
+				InternalServerError(w, r, err)
+				return
+			}
+			currentUserProps = ui.FromUser(user)
+		}
 
-	postProps := ui.FromPost(post.R.AuthorUser, post)
+		postID, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+		if err != nil || postID <= 0 {
+			ErrorHandler(w, r, ui.ErrorProps{
+				Subtitle: "Malformed Page ID!",
+				Code:     http.StatusBadRequest,
+			})
+			return
+		}
 
-	c := ui.PostPage(currentUserProps, postProps)
-	if err := c.Render(ctx.W); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func ViewNewPost(ctx *handler.Context) error {
-	user, err := ctx.User()
-	if err != nil {
-		return err
-	}
-
-	props := ui.FromUser(user)
-	c := ui.NewPostPage(props)
-
-	return c.Render(ctx.W)
-}
-
-func ViewPostList(ctx *handler.Context) error {
-	user, err := ctx.User()
-	if err != nil && !errors.Is(err, handler.ErrSessionNotLoaded) {
-		return err
-	}
-	navbarProps := ui.FromUser(user)
-
-	var pageIdx int
-
-	if ctx.R.PathValue("index") != "" {
-		pageIdx, err = strconv.Atoi(ctx.R.PathValue("index"))
+		post, err := services.Post.GetByID(r.Context(), postID)
 		if err != nil {
-			return ErrMalformedPageIndex
+			if errors.Is(err, service.ErrPostNotFound) {
+				ErrorHandler(w, r, ui.ErrorProps{
+					Subtitle: "Post Not Found!",
+					Code:     http.StatusNotFound,
+				})
+				return
+			}
+			InternalServerError(w, r, err)
+			return
 		}
-		if pageIdx < 0 {
-			return ErrMalformedPageIndex
+
+		author, err := services.User.GetByID(r.Context(), post.AuthorID)
+		if err != nil {
+			InternalServerError(w, r, err)
+			return
 		}
-	} else {
-		pageIdx = 0
+
+		SafeRender(w, ui.PostPage(currentUserProps, ui.FromPost(author, post)))
 	}
-
-	posts, err := ctx.Store.PaginatePost(ctx, store.PostPaginator{
-		Limit:   10,
-		Offset:  pageIdx * 10,
-		BoardID: 1,
-	})
-	if err != nil {
-		return err
-	}
-
-	arguments := make([]ui.PostProps, len(posts))
-
-	for idx, post := range posts {
-		author := post.R.AuthorUser
-		arguments[idx] = ui.FromPost(author, post)
-	}
-
-	// TEMPOARY
-	maxIndex, err := models.Posts.Query(models.SelectWhere.Posts.BoardID.EQ(1)).Count(ctx, ctx.Store)
-	if err != nil {
-		return err
-	}
-	c := ui.PostList(navbarProps, arguments, pageIdx, int(math.Ceil(float64(maxIndex)/10)))
-
-	return c.Render(ctx.W)
 }
 
-func PostPost(ctx *handler.Context) error {
-	author, err := ctx.User()
-	if err != nil {
-		return err
+func ViewNewPost(services *service.Services) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		session, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
+		if err != nil {
+			if errors.Is(err, service.ErrNotLoggedIn) {
+				ErrorHandler(w, r, ui.ErrorProps{
+					Subtitle: "You are not logged in!",
+					Code:     http.StatusUnauthorized,
+				})
+				return
+			}
+
+			if errors.Is(err, service.ErrSessionNotExist) {
+				UnsetSession(w)
+				return
+			}
+
+			InternalServerError(w, r, err)
+			return
+		}
+
+		user, err := services.User.GetByID(r.Context(), session.OwnerID)
+		if err != nil {
+			InternalServerError(w, r, err)
+			return
+		}
+
+		SafeRender(w, ui.NewPostPage(ui.FromUser(user)))
 	}
+}
 
-	content := ctx.R.FormValue("content")
+func ViewPostList(services *service.Services) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		session, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
+		if err != nil && !errors.Is(err, service.ErrNotLoggedIn) {
+			if errors.Is(err, service.ErrSessionNotExist) {
+				UnsetSession(w)
+				return
+			}
 
-	post, err := ctx.Store.NewPost(ctx, author, store.PostForm{
-		Content: []byte(content),
-	})
-	if err != nil {
-		return err
+			InternalServerError(w, r, err)
+			return
+		}
+
+		var currentUserProps ui.SessionProps
+		if err == nil {
+			user, err := services.User.GetByID(r.Context(), session.OwnerID)
+			if err != nil {
+				InternalServerError(w, r, err)
+				return
+			}
+			currentUserProps = ui.FromUser(user)
+		}
+
+		var pageIdx int
+
+		if r.PathValue("index") != "" {
+			pageIdx, err = strconv.Atoi(r.PathValue("index"))
+			if err != nil || pageIdx < 0 {
+				ErrorHandler(w, r, ui.ErrorProps{
+					Subtitle: "Malformed Page Index!",
+					Code:     http.StatusBadRequest,
+				})
+				return
+			}
+		}
+
+		posts, err := services.Post.GetMany(r.Context(), &service.PostFilter{
+			BoardID: "index",
+			Limit:   10,
+			Offset:  pageIdx * 10,
+		})
+		if err != nil {
+			InternalServerError(w, r, err)
+			return
+		}
+
+		arguments := make([]ui.PostProps, len(posts))
+
+		for idx, post := range posts {
+			author, err := services.User.GetByID(r.Context(), post.AuthorID)
+			if err != nil {
+				InternalServerError(w, r, err)
+				return
+			}
+
+			arguments[idx] = ui.FromPost(author, post)
+		}
+
+		// TEMPOARY
+		maxIndex, err := services.Post.PostCount(r.Context(), "index")
+		if err != nil {
+			InternalServerError(w, r, err)
+			return
+		}
+
+		c := ui.PostList(currentUserProps, arguments, pageIdx, int(math.Ceil(float64(maxIndex)/10)))
+
+		SafeRender(w, c)
 	}
+}
 
-	postID := strconv.FormatInt(int64(post.ID), 10)
+func PostPost(services *service.Services) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		session, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
+		if err != nil {
+			if errors.Is(err, service.ErrNotLoggedIn) {
+				ErrorHandler(w, r, ui.ErrorProps{
+					Subtitle: "You are not logged in!",
+					Code:     http.StatusUnauthorized,
+				})
+				return
+			}
 
-	http.Redirect(ctx.W, ctx.R, "/post/"+postID, http.StatusMovedPermanently)
+			if errors.Is(err, service.ErrSessionNotExist) {
+				UnsetSession(w)
+				return
+			}
 
-	return nil
+			InternalServerError(w, r, err)
+			return
+		}
+
+		user, err := services.User.GetByID(r.Context(), session.OwnerID)
+		if err != nil {
+			InternalServerError(w, r, err)
+			return
+		}
+
+		content := r.FormValue("content")
+
+		post, err := services.Post.Create(r.Context(), user, &service.NewPost{
+			Content: []byte(content),
+			BoardID: "index",
+		})
+		if err != nil {
+			InternalServerError(w, r, err)
+			return
+		}
+
+		http.Redirect(w, r, "/post/"+strconv.FormatInt(post.ID, 10), http.StatusMovedPermanently)
+	}
 }

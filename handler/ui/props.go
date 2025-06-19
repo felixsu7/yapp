@@ -3,9 +3,8 @@ package ui
 import (
 	"strconv"
 	"time"
-
 	"yapp/handler"
-	"yapp/models"
+	"yapp/service"
 )
 
 type PostProps struct {
@@ -16,18 +15,18 @@ type PostProps struct {
 	Link              string
 }
 
-func FromPost(author *models.User, post *models.Post) PostProps {
+func FromPost(author *service.User, post *service.Post) PostProps {
 	return PostProps{
 		AuthorUsername:    author.Username,
-		AuthorDisplayName: author.DisplayName.V,
+		AuthorDisplayName: author.DisplayName,
 		Content:           string(post.Content),
-		PostedWhen:        post.PostedAt,
+		PostedWhen:        post.Posted,
 		Link:              getLink(post.ID),
 	}
 }
 
-func getLink(id int32) string {
-	return handler.RoutePost + "/" + strconv.FormatInt(int64(id), 10)
+func getLink(id int64) string {
+	return handler.RoutePost + "/" + strconv.FormatInt(id, 10)
 }
 
 func (p *PostProps) AuthorName() string {
@@ -46,7 +45,7 @@ type SessionProps struct {
 	RegisteredSince time.Time
 }
 
-func FromUser(user *models.User) SessionProps {
+func FromUser(user *service.User) SessionProps {
 	if user == nil {
 		return SessionProps{}
 	}
@@ -54,9 +53,9 @@ func FromUser(user *models.User) SessionProps {
 	return SessionProps{
 		LoggedIn:        true,
 		Username:        user.Username,
-		DisplayName:     user.DisplayName.V,
-		EmailAddress:    user.Email.V,
-		RegisteredSince: user.CreatedAt,
+		DisplayName:     user.DisplayName,
+		EmailAddress:    user.EmailAddress,
+		RegisteredSince: user.RegisteredAt,
 	}
 }
 

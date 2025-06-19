@@ -90,22 +90,22 @@ http.Header{
                     </label>
                     <div class="field">
                       <div class="control is-expanded">
-                        <input class="input is-danger" type="text" name="username" value="nonexistent">
+                        <input class="input" type="text" name="username">
                       </div>
-                      <div class="mt-1">
-                        <p class="has-text-danger is-size-7">
-                          User Does Not Exist
-                        </p>
-                      </div>
+                      <div class="mt-1"></div>
                     </div>
                     <label class="label" for="password">
                       Password
                     </label>
                     <div class="field">
                       <div class="control is-expanded">
-                        <input class="input" type="password" name="password" value="password123">
+                        <input class="input is-danger" type="password" name="password">
                       </div>
-                      <div class="mt-1"></div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Incorrect Credentials
+                        </p>
+                      </div>
                     </div>
                     <hr>
                     <div class="field">
@@ -384,7 +384,7 @@ http.Header{
                     </label>
                     <div class="field">
                       <div class="control is-expanded">
-                        <input class="input" type="text" name="username" value="usernamehere">
+                        <input class="input" type="text" name="username">
                       </div>
                       <div class="mt-1"></div>
                     </div>
@@ -542,7 +542,7 @@ http.Header{
                     </label>
                     <div class="field">
                       <div class="control is-expanded">
-                        <input class="input" type="password" name="password" value="passwordhere">
+                        <input class="input" type="password" name="password">
                       </div>
                       <div class="mt-1"></div>
                     </div>
@@ -590,9 +590,8 @@ http.Header{
 }
 password=wrongpassword&username=testuser1
 =====
-200 OK
+500 Internal Server Error
 http.Header{
-    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -612,116 +611,17 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Login
+      Yapp: Error!
     </title>
-    <section class="hero is-fullheight-with-navbar">
-      <div class="hero-head">
-        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
-          <div class="navbar-brand">
-            <a class="navbar-item" href="/home">
-              <img class="image" src="/public/icon.svg">
-              <strong class="is-size-4 is-family-code has-text-info">
-                Yapp
-              </strong>
-            </a>
-            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-            </a>
-          </div>
-          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
-            <div class="navbar-start">
-              <div class="navbar-item">
-                <div class="buttons">
-                  <a class="button is-info" href="/postlist">
-                    Post List
-                  </a>
-                </div>
-              </div>
-            </div>
-            <div class="navbar-end">
-              <div class="navbar-item">
-                <div class="buttons">
-                  <a class="button is-primary" href="/login">
-                    Login
-                  </a>
-                  <a class="button is-light" href="/register">
-                    Register
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </nav>
-      </div>
+    <section class="hero">
       <div class="hero-body">
-        <div class="container">
-          <div class="columns is-centered">
-            <div class="column is-four-fifths">
-              <div>
-                <div class="box">
-                  <h1 class="title mb-5">
-                    Login
-                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/register">
-                      Don&#39;t have an account?
-                    </a>
-                  </h1>
-                  <form method="POST" action="/login">
-                    <label class="label" for="username">
-                      Username
-                    </label>
-                    <div class="field">
-                      <div class="control is-expanded">
-                        <input class="input" type="text" name="username" value="testuser1">
-                      </div>
-                      <div class="mt-1"></div>
-                    </div>
-                    <label class="label" for="password">
-                      Password
-                    </label>
-                    <div class="field">
-                      <div class="control is-expanded">
-                        <input class="input is-danger" type="password" name="password" value="wrongpassword">
-                      </div>
-                      <div class="mt-1">
-                        <p class="has-text-danger is-size-7">
-                          Wrong Password
-                        </p>
-                      </div>
-                    </div>
-                    <hr>
-                    <div class="field">
-                      <div class="control is-expanded">
-                        <input class="input is-medium is-white" type="submit" value="Login">
-                      </div>
-                    </div>
-                  </form>
-                  <a class="button mt-5 is-warning is-small is-fullwidth" disabled>
-                    Forgot Password?
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="hero-foot">
-        <footer class="footer">
-          <div class="content has-text-centered">
-            <p>
-              <strong>
-                Yapp
-              </strong>
-              by
-              <a href="https://github.com/felixsu7">
-                felixsu7
-              </a>
-              .
-            </p>
-          </div>
-        </footer>
+        <h1 class="title is-1">
+          Internal Server Error
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          An unexpected error occurred while processing this request.
+        </h3>
       </div>
     </section>
   </body>
@@ -735,9 +635,8 @@ http.Header{
 }
 password=longlonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglong&username=testuser1
 =====
-200 OK
+500 Internal Server Error
 http.Header{
-    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -757,116 +656,17 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Login
+      Yapp: Error!
     </title>
-    <section class="hero is-fullheight-with-navbar">
-      <div class="hero-head">
-        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
-          <div class="navbar-brand">
-            <a class="navbar-item" href="/home">
-              <img class="image" src="/public/icon.svg">
-              <strong class="is-size-4 is-family-code has-text-info">
-                Yapp
-              </strong>
-            </a>
-            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-            </a>
-          </div>
-          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
-            <div class="navbar-start">
-              <div class="navbar-item">
-                <div class="buttons">
-                  <a class="button is-info" href="/postlist">
-                    Post List
-                  </a>
-                </div>
-              </div>
-            </div>
-            <div class="navbar-end">
-              <div class="navbar-item">
-                <div class="buttons">
-                  <a class="button is-primary" href="/login">
-                    Login
-                  </a>
-                  <a class="button is-light" href="/register">
-                    Register
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </nav>
-      </div>
+    <section class="hero">
       <div class="hero-body">
-        <div class="container">
-          <div class="columns is-centered">
-            <div class="column is-four-fifths">
-              <div>
-                <div class="box">
-                  <h1 class="title mb-5">
-                    Login
-                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/register">
-                      Don&#39;t have an account?
-                    </a>
-                  </h1>
-                  <form method="POST" action="/login">
-                    <label class="label" for="username">
-                      Username
-                    </label>
-                    <div class="field">
-                      <div class="control is-expanded">
-                        <input class="input" type="text" name="username" value="testuser1">
-                      </div>
-                      <div class="mt-1"></div>
-                    </div>
-                    <label class="label" for="password">
-                      Password
-                    </label>
-                    <div class="field">
-                      <div class="control is-expanded">
-                        <input class="input is-danger" type="password" name="password" value="longlonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglong">
-                      </div>
-                      <div class="mt-1">
-                        <p class="has-text-danger is-size-7">
-                          Wrong Password
-                        </p>
-                      </div>
-                    </div>
-                    <hr>
-                    <div class="field">
-                      <div class="control is-expanded">
-                        <input class="input is-medium is-white" type="submit" value="Login">
-                      </div>
-                    </div>
-                  </form>
-                  <a class="button mt-5 is-warning is-small is-fullwidth" disabled>
-                    Forgot Password?
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="hero-foot">
-        <footer class="footer">
-          <div class="content has-text-centered">
-            <p>
-              <strong>
-                Yapp
-              </strong>
-              by
-              <a href="https://github.com/felixsu7">
-                felixsu7
-              </a>
-              .
-            </p>
-          </div>
-        </footer>
+        <h1 class="title is-1">
+          Internal Server Error
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          An unexpected error occurred while processing this request.
+        </h3>
       </div>
     </section>
   </body>
@@ -964,22 +764,22 @@ http.Header{
                     </label>
                     <div class="field">
                       <div class="control is-expanded">
-                        <input class="input is-danger" type="text" name="username" value="longlonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglonglong">
+                        <input class="input" type="text" name="username">
                       </div>
-                      <div class="mt-1">
-                        <p class="has-text-danger is-size-7">
-                          User Does Not Exist
-                        </p>
-                      </div>
+                      <div class="mt-1"></div>
                     </div>
                     <label class="label" for="password">
                       Password
                     </label>
                     <div class="field">
                       <div class="control is-expanded">
-                        <input class="input" type="password" name="password" value="password123">
+                        <input class="input is-danger" type="password" name="password">
                       </div>
-                      <div class="mt-1"></div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Incorrect Credentials
+                        </p>
+                      </div>
                     </div>
                     <hr>
                     <div class="field">
@@ -1109,24 +909,22 @@ http.Header{
                     </label>
                     <div class="field">
                       <div class="control is-expanded">
-                        <input class="input is-danger" type="text" name="username" value="ï¿½ 
-                                                                                                    
- !&#34;#$%&amp;&#39;()*+,-./0123456789:;&lt;=&gt;?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ">
+                        <input class="input" type="text" name="username">
                       </div>
-                      <div class="mt-1">
-                        <p class="has-text-danger is-size-7">
-                          User Does Not Exist
-                        </p>
-                      </div>
+                      <div class="mt-1"></div>
                     </div>
                     <label class="label" for="password">
                       Password
                     </label>
                     <div class="field">
                       <div class="control is-expanded">
-                        <input class="input" type="password" name="password" value="password123">
+                        <input class="input is-danger" type="password" name="password">
                       </div>
-                      <div class="mt-1"></div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Incorrect Credentials
+                        </p>
+                      </div>
                     </div>
                     <hr>
                     <div class="field">
@@ -1256,25 +1054,22 @@ http.Header{
                     </label>
                     <div class="field">
                       <div class="control is-expanded">
-                        <input class="input is-danger" type="text" name="username" value="ï¿½ 
-                                                                                                    
- !&#34;#$%&amp;&#39;()*+,-./0123456789:;&lt;=&gt;?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ">
+                        <input class="input" type="text" name="username">
                       </div>
-                      <div class="mt-1">
-                        <p class="has-text-danger is-size-7">
-                          User Does Not Exist
-                        </p>
-                      </div>
+                      <div class="mt-1"></div>
                     </div>
                     <label class="label" for="password">
                       Password
                     </label>
                     <div class="field">
                       <div class="control is-expanded">
-                        <input class="input" type="password" name="password" value="ï¿½	
- !&#34;#$%&amp;&#39;()*+,-./0123456789:;&lt;=&gt;?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ">
+                        <input class="input is-danger" type="password" name="password">
                       </div>
-                      <div class="mt-1"></div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Incorrect Credentials
+                        </p>
+                      </div>
                     </div>
                     <hr>
                     <div class="field">
@@ -1320,9 +1115,8 @@ http.Header{
 }
 password=testpassword&username=testuser2
 =====
-200 OK
+500 Internal Server Error
 http.Header{
-    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -1342,116 +1136,17 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Login
+      Yapp: Error!
     </title>
-    <section class="hero is-fullheight-with-navbar">
-      <div class="hero-head">
-        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
-          <div class="navbar-brand">
-            <a class="navbar-item" href="/home">
-              <img class="image" src="/public/icon.svg">
-              <strong class="is-size-4 is-family-code has-text-info">
-                Yapp
-              </strong>
-            </a>
-            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-            </a>
-          </div>
-          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
-            <div class="navbar-start">
-              <div class="navbar-item">
-                <div class="buttons">
-                  <a class="button is-info" href="/postlist">
-                    Post List
-                  </a>
-                </div>
-              </div>
-            </div>
-            <div class="navbar-end">
-              <div class="navbar-item">
-                <div class="buttons">
-                  <a class="button is-primary" href="/login">
-                    Login
-                  </a>
-                  <a class="button is-light" href="/register">
-                    Register
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </nav>
-      </div>
+    <section class="hero">
       <div class="hero-body">
-        <div class="container">
-          <div class="columns is-centered">
-            <div class="column is-four-fifths">
-              <div>
-                <div class="box">
-                  <h1 class="title mb-5">
-                    Login
-                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/register">
-                      Don&#39;t have an account?
-                    </a>
-                  </h1>
-                  <form method="POST" action="/login">
-                    <label class="label" for="username">
-                      Username
-                    </label>
-                    <div class="field">
-                      <div class="control is-expanded">
-                        <input class="input" type="text" name="username" value="testuser2">
-                      </div>
-                      <div class="mt-1"></div>
-                    </div>
-                    <label class="label" for="password">
-                      Password
-                    </label>
-                    <div class="field">
-                      <div class="control is-expanded">
-                        <input class="input is-danger" type="password" name="password" value="testpassword">
-                      </div>
-                      <div class="mt-1">
-                        <p class="has-text-danger is-size-7">
-                          Wrong Password
-                        </p>
-                      </div>
-                    </div>
-                    <hr>
-                    <div class="field">
-                      <div class="control is-expanded">
-                        <input class="input is-medium is-white" type="submit" value="Login">
-                      </div>
-                    </div>
-                  </form>
-                  <a class="button mt-5 is-warning is-small is-fullwidth" disabled>
-                    Forgot Password?
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="hero-foot">
-        <footer class="footer">
-          <div class="content has-text-centered">
-            <p>
-              <strong>
-                Yapp
-              </strong>
-              by
-              <a href="https://github.com/felixsu7">
-                felixsu7
-              </a>
-              .
-            </p>
-          </div>
-        </footer>
+        <h1 class="title is-1">
+          Internal Server Error
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          An unexpected error occurred while processing this request.
+        </h3>
       </div>
     </section>
   </body>

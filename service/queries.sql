@@ -1,7 +1,7 @@
 -- name: CreateUser :one
 INSERT INTO users (
-    id, username, email, password_hash, display_name, created_at
-) VALUES (?, ?, ?, ?, ?, ?) RETURNING *;
+    username, email, password_hash, display_name, created_at
+) VALUES (?, ?, ?, ?, ?) RETURNING *;
 
 -- name: GetUserByID :one
 SELECT * FROM users
@@ -45,7 +45,7 @@ WHERE id = ? RETURNING *;
 
 -- name: AuthenticateUser :one
 SELECT * FROM users
-WHERE (username = ?, password_hash = ?) LIMIT 1;
+WHERE username = ? AND password_hash = ? LIMIT 1;
 
 
 -- name: IssueSession :one 
@@ -92,6 +92,9 @@ WHERE author_id = ? LIMIT ? OFFSET ?;
 SELECT * FROM posts
 WHERE board_id = ?
 ORDER BY id DESC LIMIT ? OFFSET ?;
+
+-- name: PostCount :one
+SELECT count(board_id) FROM posts WHERE board_id = ?;
 
 -- name: UpdatePost :one
 UPDATE posts SET content = ?

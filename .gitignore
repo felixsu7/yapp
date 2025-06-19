@@ -23,7 +23,7 @@
 
 !example.config.toml
 !dbconfig.yml
-!bobgen.yaml
+!sqlc.yml
 
 !Makefile
 

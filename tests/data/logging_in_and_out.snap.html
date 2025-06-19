@@ -6,18 +6,47 @@ http.Header{
 }
 password=testpassword&username=testuser1
 =====
-301 Moved Permanently
+500 Internal Server Error
 http.Header{
-    "Location":   {"/home"},
-    "Set-Cookie": {"session_token=random_token; Path=/; Expires=Sun, 07 Jul 2019 00:16:32 GMT; HttpOnly; Secure; SameSite=Lax"},
 }
-
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Error!
+    </title>
+    <section class="hero">
+      <div class="hero-body">
+        <h1 class="title is-1">
+          Internal Server Error
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          An unexpected error occurred while processing this request.
+        </h3>
+      </div>
+    </section>
+  </body>
+</html>
 ---
 
 [TestAuthedUser/logging_in_and_out/#00 - 1]
 GET http://example.com/home
 http.Header{
-    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
 <empty request body>
 =====
@@ -75,12 +104,12 @@ http.Header{
             <div class="navbar-end">
               <div class="navbar-item">
                 <div class="buttons">
-                  <a class="button is-info" href="/newpost">
-                    New Post
+                  <a class="button is-primary" href="/login">
+                    Login
                   </a>
-                  <form method="POST" action="/logout">
-                    <input type="submit" class="button is-danger" value="Logout">
-                  </form>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
                 </div>
               </div>
             </div>
@@ -94,18 +123,8 @@ http.Header{
               <div>
                 <div class="box">
                   <h1 class="title">
-                    You are logged in as: testuser1
+                    You are not logged in!
                   </h1>
-                  <h3 class="subtitle">
-                    Also known as: First TestUser
-                  </h3>
-                  <hr>
-                  <p>
-                    TEST-DA-TE TI:ME:00
-                  </p>
-                  <p>
-                    Your email address is: test1@example.com
-                  </p>
                 </div>
               </div>
             </div>
@@ -136,13 +155,11 @@ http.Header{
 [TestAuthedUser/logging_in_and_out/#01 - 1]
 GET http://example.com/newpost
 http.Header{
-    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
 <empty request body>
 =====
-200 OK
+401 Unauthorized
 http.Header{
-    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -162,96 +179,17 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: New Post
+      Yapp: Error!
     </title>
-    <section class="hero is-fullheight-with-navbar">
-      <div class="hero-head">
-        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
-          <div class="navbar-brand">
-            <a class="navbar-item" href="/home">
-              <img class="image" src="/public/icon.svg">
-              <strong class="is-size-4 is-family-code has-text-info">
-                Yapp
-              </strong>
-            </a>
-            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-              <span aria-hidden="true"></span>
-            </a>
-          </div>
-          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
-            <div class="navbar-start">
-              <div class="navbar-item">
-                <div class="buttons">
-                  <a class="button is-info" href="/postlist">
-                    Post List
-                  </a>
-                </div>
-              </div>
-            </div>
-            <div class="navbar-end">
-              <div class="navbar-item">
-                <div class="buttons">
-                  <a class="button is-info" href="/newpost">
-                    New Post
-                  </a>
-                  <form method="POST" action="/logout">
-                    <input type="submit" class="button is-danger" value="Logout">
-                  </form>
-                </div>
-              </div>
-            </div>
-          </div>
-        </nav>
-      </div>
+    <section class="hero">
       <div class="hero-body">
-        <div class="container">
-          <div class="columns is-centered">
-            <div class="column is-four-fifths">
-              <div>
-                <div class="box">
-                  <div class="is-pulled-right is-relative"></div>
-                  <h4 class="title is-4">
-                    First TestUser
-                  </h4>
-                  <h6 class="subtitle is-6">
-                    @testuser1
-                  </h6>
-                  <hr>
-                  <form method="POST" action="/post">
-                    <div class="field">
-                      <textarea class="textarea" rows="7" placeholder="Hello, world!" name="content"></textarea>
-                    </div>
-                    <br>
-                    <div class="field">
-                      <div class="control is-expanded">
-                        <input class="input is-white" type="submit" value="Post">
-                      </div>
-                    </div>
-                  </form>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="hero-foot">
-        <footer class="footer">
-          <div class="content has-text-centered">
-            <p>
-              <strong>
-                Yapp
-              </strong>
-              by
-              <a href="https://github.com/felixsu7">
-                felixsu7
-              </a>
-              .
-            </p>
-          </div>
-        </footer>
+        <h1 class="title is-1">
+          401 Unauthorized
+        </h1>
+        <hr>
+        <h3 class="subtitle is-3">
+          You are not logged in!
+        </h3>
       </div>
     </section>
   </body>
@@ -261,7 +199,6 @@ http.Header{
 [TestAuthedUser/logging_in_and_out/#02 - 1]
 GET http://example.com/postlist
 http.Header{
-    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
 <empty request body>
 =====
@@ -319,12 +256,12 @@ http.Header{
             <div class="navbar-end">
               <div class="navbar-item">
                 <div class="buttons">
-                  <a class="button is-info" href="/newpost">
-                    New Post
+                  <a class="button is-primary" href="/login">
+                    Login
                   </a>
-                  <form method="POST" action="/logout">
-                    <input type="submit" class="button is-danger" value="Logout">
-                  </form>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
                 </div>
               </div>
             </div>
@@ -355,20 +292,18 @@ http.Header{
                 <cite class="mr-1">
                   0s ago.
                 </cite>
-                <a class="button is-small" href="/post/1">
+                <a class="button is-small" href="/post/10">
                   Go to Post
                 </a>
               </div>
               <h4 class="title is-4">
-                First TestUser
+                testuser2
               </h4>
               <h6 class="subtitle is-6">
-                @testuser1
+                @testuser2
               </h6>
               <hr>
-              <div class="content">
-                Hello, world!
-              </div>
+              <div class="content"></div>
             </div>
           </div>
           <div class="py-2">
@@ -377,15 +312,15 @@ http.Header{
                 <cite class="mr-1">
                   0s ago.
                 </cite>
-                <a class="button is-small" href="/post/2">
+                <a class="button is-small" href="/post/9">
                   Go to Post
                 </a>
               </div>
               <h4 class="title is-4">
-                First TestUser
+                testuser2
               </h4>
               <h6 class="subtitle is-6">
-                @testuser1
+                @testuser2
               </h6>
               <hr>
               <div class="content">
@@ -405,18 +340,20 @@ http.Header{
                 <cite class="mr-1">
                   0s ago.
                 </cite>
-                <a class="button is-small" href="/post/3">
+                <a class="button is-small" href="/post/8">
                   Go to Post
                 </a>
               </div>
               <h4 class="title is-4">
-                First TestUser
+                testuser2
               </h4>
               <h6 class="subtitle is-6">
-                @testuser1
+                @testuser2
               </h6>
               <hr>
-              <div class="content"></div>
+              <div class="content">
+                Hello, world!
+              </div>
             </div>
           </div>
           <div class="py-2">
@@ -425,7 +362,7 @@ http.Header{
                 <cite class="mr-1">
                   0s ago.
                 </cite>
-                <a class="button is-small" href="/post/4">
+                <a class="button is-small" href="/post/7">
                   Go to Post
                 </a>
               </div>
@@ -437,28 +374,11 @@ http.Header{
               </h6>
               <hr>
               <div class="content">
-                AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                 
+                <br>
+
+                 !&#34;#$%&amp;&#39;()*+,-./0123456789:;&lt;=&gt;?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü†°¢£§•¶ß®©™´¨≠ÆØ∞±≤≥¥µ∂∑∏π∫ªºΩæø¿¡¬√ƒ≈∆«»… ÀÃÕŒœ–—“”‘’÷◊ÿŸ⁄€‹›ﬁﬂ‡·‚„‰ÂÊÁËÈÍÎÏÌÓÔÒÚÛÙıˆ˜¯˘˙˚¸˝˛ˇ
               </div>
-            </div>
-          </div>
-          <div class="py-2">
-            <div class="box">
-              <div class="is-pulled-right is-relative">
-                <cite class="mr-1">
-                  0s ago.
-                </cite>
-                <a class="button is-small" href="/post/5">
-                  Go to Post
-                </a>
-              </div>
-              <h4 class="title is-4">
-                First TestUser
-              </h4>
-              <h6 class="subtitle is-6">
-                @testuser1
-              </h6>
-              <hr>
-              <div class="content"></div>
             </div>
           </div>
           <div class="py-2">
@@ -688,7 +608,27 @@ http.Header{
                 <cite class="mr-1">
                   0s ago.
                 </cite>
-                <a class="button is-small" href="/post/7">
+                <a class="button is-small" href="/post/5">
+                  Go to Post
+                </a>
+              </div>
+              <h4 class="title is-4">
+                First TestUser
+              </h4>
+              <h6 class="subtitle is-6">
+                @testuser1
+              </h6>
+              <hr>
+              <div class="content"></div>
+            </div>
+          </div>
+          <div class="py-2">
+            <div class="box">
+              <div class="is-pulled-right is-relative">
+                <cite class="mr-1">
+                  0s ago.
+                </cite>
+                <a class="button is-small" href="/post/4">
                   Go to Post
                 </a>
               </div>
@@ -700,10 +640,7 @@ http.Header{
               </h6>
               <hr>
               <div class="content">
-                 
-                <br>
-
-                 !&#34;#$%&amp;&#39;()*+,-./0123456789:;&lt;=&gt;?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü†°¢£§•¶ß®©™´¨≠ÆØ∞±≤≥¥µ∂∑∏π∫ªºΩæø¿¡¬√ƒ≈∆«»… ÀÃÕŒœ–—“”‘’÷◊ÿŸ⁄€‹›ﬁﬂ‡·‚„‰ÂÊÁËÈÍÎÏÌÓÔÒÚÛÙıˆ˜¯˘˙˚¸˝˛ˇ
+                AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
               </div>
             </div>
           </div>
@@ -713,20 +650,18 @@ http.Header{
                 <cite class="mr-1">
                   0s ago.
                 </cite>
-                <a class="button is-small" href="/post/8">
+                <a class="button is-small" href="/post/3">
                   Go to Post
                 </a>
               </div>
               <h4 class="title is-4">
-                testuser2
+                First TestUser
               </h4>
               <h6 class="subtitle is-6">
-                @testuser2
+                @testuser1
               </h6>
               <hr>
-              <div class="content">
-                Hello, world!
-              </div>
+              <div class="content"></div>
             </div>
           </div>
           <div class="py-2">
@@ -735,15 +670,15 @@ http.Header{
                 <cite class="mr-1">
                   0s ago.
                 </cite>
-                <a class="button is-small" href="/post/9">
+                <a class="button is-small" href="/post/2">
                   Go to Post
                 </a>
               </div>
               <h4 class="title is-4">
-                testuser2
+                First TestUser
               </h4>
               <h6 class="subtitle is-6">
-                @testuser2
+                @testuser1
               </h6>
               <hr>
               <div class="content">
@@ -763,18 +698,20 @@ http.Header{
                 <cite class="mr-1">
                   0s ago.
                 </cite>
-                <a class="button is-small" href="/post/10">
+                <a class="button is-small" href="/post/1">
                   Go to Post
                 </a>
               </div>
               <h4 class="title is-4">
-                testuser2
+                First TestUser
               </h4>
               <h6 class="subtitle is-6">
-                @testuser2
+                @testuser1
               </h6>
               <hr>
-              <div class="content"></div>
+              <div class="content">
+                Hello, world!
+              </div>
             </div>
           </div>
           <br>
@@ -819,12 +756,12 @@ http.Header{
 [TestAuthedUser/logging_in_and_out/#03 - 1]
 GET http://example.com/login
 http.Header{
-    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
 <empty request body>
 =====
-400 Bad Request
+200 OK
 http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -844,17 +781,112 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Error!
+      Yapp: Login
     </title>
-    <section class="hero">
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
       <div class="hero-body">
-        <h1 class="title is-1">
-          400 Bad Request
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          You are already authenticated!
-        </h3>
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <h1 class="title mb-5">
+                    Login
+                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/register">
+                      Don&#39;t have an account?
+                    </a>
+                  </h1>
+                  <form method="POST" action="/login">
+                    <label class="label" for="username">
+                      Username
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="username">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="password">
+                      Password
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="password" name="password">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <hr>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-medium is-white" type="submit" value="Login">
+                      </div>
+                    </div>
+                  </form>
+                  <a class="button mt-5 is-warning is-small is-fullwidth" disabled>
+                    Forgot Password?
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
       </div>
     </section>
   </body>
@@ -864,12 +896,12 @@ http.Header{
 [TestAuthedUser/logging_in_and_out/#04 - 1]
 GET http://example.com/register
 http.Header{
-    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
 <empty request body>
 =====
-400 Bad Request
+200 OK
 http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -889,17 +921,143 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Error!
+      Yapp: Register
     </title>
-    <section class="hero">
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
       <div class="hero-body">
-        <h1 class="title is-1">
-          400 Bad Request
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          You are already authenticated!
-        </h3>
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <h1 class="title mb-5">
+                    Register
+                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/login">
+                      Already have an account?
+                    </a>
+                  </h1>
+                  <form method="POST" action="/register">
+                    <label class="label" for="username">
+                      Username
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="username">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="email">
+                      Email Address
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="email" name="email">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="password">
+                      Password
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="password" name="password">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <label class="label" for="display_name">
+                      Display Name
+                      <span class="has-text-dark">
+                        (Optional)
+                      </span>
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="display_name">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <hr>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-medium is-white" type="submit" value="Register">
+                      </div>
+                    </div>
+                    <p>
+                      <sub>
+                        By registering, you agree to Yapp&#39;s non-existent
+                        <a>
+                          Terms of Service
+                        </a>
+                        and
+                        <a>
+                          Privacy Policy
+                        </a>
+                        .
+                      </sub>
+                    </p>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
       </div>
     </section>
   </body>
@@ -909,12 +1067,12 @@ http.Header{
 [TestAuthedUser/logging_in_and_out/#05 - 1]
 POST http://example.com/login
 http.Header{
-    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
 <empty request body>
 =====
-400 Bad Request
+200 OK
 http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -934,17 +1092,120 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Error!
+      Yapp: Login
     </title>
-    <section class="hero">
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
       <div class="hero-body">
-        <h1 class="title is-1">
-          400 Bad Request
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          You are already authenticated!
-        </h3>
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <h1 class="title mb-5">
+                    Login
+                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/register">
+                      Don&#39;t have an account?
+                    </a>
+                  </h1>
+                  <form method="POST" action="/login">
+                    <label class="label" for="username">
+                      Username
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="text" name="username">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Not Filled In
+                        </p>
+                      </div>
+                    </div>
+                    <label class="label" for="password">
+                      Password
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="password" name="password">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Not Filled In
+                        </p>
+                      </div>
+                    </div>
+                    <hr>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-medium is-white" type="submit" value="Login">
+                      </div>
+                    </div>
+                  </form>
+                  <a class="button mt-5 is-warning is-small is-fullwidth" disabled>
+                    Forgot Password?
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
       </div>
     </section>
   </body>
@@ -954,12 +1215,12 @@ http.Header{
 [TestAuthedUser/logging_in_and_out/#06 - 1]
 POST http://example.com/register
 http.Header{
-    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
 <empty request body>
 =====
-400 Bad Request
+200 OK
 http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
 }
 <!doctype html>
 <html lang="en">
@@ -979,17 +1240,164 @@ http.Header{
   </head>
   <body class="has-navbar-fixed-top">
     <title>
-      Yapp: Error!
+      Yapp: Register
     </title>
-    <section class="hero">
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
       <div class="hero-body">
-        <h1 class="title is-1">
-          400 Bad Request
-        </h1>
-        <hr>
-        <h3 class="subtitle is-3">
-          You are already authenticated!
-        </h3>
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <h1 class="title mb-5">
+                    Register
+                    <a class="button is-pulled-right is-light is-outlined is-link is-responsive" href="/login">
+                      Already have an account?
+                    </a>
+                  </h1>
+                  <form method="POST" action="/register">
+                    <label class="label" for="username">
+                      Username
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="text" name="username">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Not Filled In
+                        </p>
+                        <p class="has-text-danger is-size-7">
+                          Invalid Username
+                        </p>
+                        <p class="has-text-danger is-size-7">
+                          Username is Too Short
+                        </p>
+                      </div>
+                    </div>
+                    <label class="label" for="email">
+                      Email Address
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="email" name="email">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Not Filled In
+                        </p>
+                      </div>
+                    </div>
+                    <label class="label" for="password">
+                      Password
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-danger" type="password" name="password">
+                      </div>
+                      <div class="mt-1">
+                        <p class="has-text-danger is-size-7">
+                          Not Filled In
+                        </p>
+                        <p class="has-text-danger is-size-7">
+                          Password is Too Short
+                        </p>
+                      </div>
+                    </div>
+                    <label class="label" for="display_name">
+                      Display Name
+                      <span class="has-text-dark">
+                        (Optional)
+                      </span>
+                    </label>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input" type="text" name="display_name">
+                      </div>
+                      <div class="mt-1"></div>
+                    </div>
+                    <hr>
+                    <div class="field">
+                      <div class="control is-expanded">
+                        <input class="input is-medium is-white" type="submit" value="Register">
+                      </div>
+                    </div>
+                    <p>
+                      <sub>
+                        By registering, you agree to Yapp&#39;s non-existent
+                        <a>
+                          Terms of Service
+                        </a>
+                        and
+                        <a>
+                          Privacy Policy
+                        </a>
+                        .
+                      </sub>
+                    </p>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
       </div>
     </section>
   </body>
@@ -999,28 +1407,11 @@ http.Header{
 [TestAuthedUser/logging_in_and_out/#07 - 1]
 POST http://example.com/logout
 http.Header{
-    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
-}
-<empty request body>
-=====
-303 See Other
-http.Header{
-    "Location":   {"/"},
-    "Set-Cookie": {"session_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax"},
-}
-
----
-
-[TestAuthedUser/logging_in_and_out/#08 - 1]
-GET http://example.com/home
-http.Header{
-    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
 <empty request body>
 =====
 401 Unauthorized
 http.Header{
-    "Set-Cookie": {"session_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax"},
 }
 <!doctype html>
 <html lang="en">
@@ -1049,8 +1440,116 @@ http.Header{
         </h1>
         <hr>
         <h3 class="subtitle is-3">
-          Reauth required!
+          You are not logged in!
         </h3>
+      </div>
+    </section>
+  </body>
+</html>
+---
+
+[TestAuthedUser/logging_in_and_out/#08 - 1]
+GET http://example.com/home
+http.Header{
+}
+<empty request body>
+=====
+200 OK
+http.Header{
+    "Content-Type": {"text/html; charset=utf-8"},
+}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png">
+    <link rel="manifest" href="/public/site.webmanifest.json">
+    <link rel="stylesheet" href="/public/bulma.min.css">
+    <link rel="stylesheet" href="/public/yapp.css">
+    <script src="/public/htmx.min.js"></script>
+    <script src="/public/alpine.min.js" defer></script>
+    <script src="/public/yapp.js"></script>
+  </head>
+  <body class="has-navbar-fixed-top">
+    <title>
+      Yapp: Home
+    </title>
+    <section class="hero is-fullheight-with-navbar">
+      <div class="hero-head">
+        <nav class="navbar is-fixed-top has-background-dark" x-data="{ open: false }">
+          <div class="navbar-brand">
+            <a class="navbar-item" href="/home">
+              <img class="image" src="/public/icon.svg">
+              <strong class="is-size-4 is-family-code has-text-info">
+                Yapp
+              </strong>
+            </a>
+            <a class="navbar-burger" x-bind:class="open ? &#39;navbar-burger is-active&#39; : &#39;navbar-burger&#39;" x-on:click="open = !open">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="navbar-menu" x-bind:class="open ? &#39;is-active&#39; : &#39;&#39;">
+            <div class="navbar-start">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-info" href="/postlist">
+                    Post List
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item">
+                <div class="buttons">
+                  <a class="button is-primary" href="/login">
+                    Login
+                  </a>
+                  <a class="button is-light" href="/register">
+                    Register
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+      <div class="hero-body">
+        <div class="container">
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div>
+                <div class="box">
+                  <h1 class="title">
+                    You are not logged in!
+                  </h1>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <footer class="footer">
+          <div class="content has-text-centered">
+            <p>
+              <strong>
+                Yapp
+              </strong>
+              by
+              <a href="https://github.com/felixsu7">
+                felixsu7
+              </a>
+              .
+            </p>
+          </div>
+        </footer>
       </div>
     </section>
   </body>
@@ -1060,13 +1559,11 @@ http.Header{
 [TestAuthedUser/logging_in_and_out/#09 - 1]
 POST http://example.com/logout
 http.Header{
-    "Cookie": {"session_token=random_token; Expires=Sun, 07 Jul 2019 00:16:32 GMT"},
 }
 <empty request body>
 =====
 401 Unauthorized
 http.Header{
-    "Set-Cookie": {"session_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax"},
 }
 <!doctype html>
 <html lang="en">
@@ -1095,7 +1592,7 @@ http.Header{
         </h1>
         <hr>
         <h3 class="subtitle is-3">
-          Reauth required!
+          You are not logged in!
         </h3>
       </div>
     </section>
