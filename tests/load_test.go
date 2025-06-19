@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"testing"
 	"yapp"
-	"yapp/handler/routes"
+	"yapp/handler"
 	"yapp/service"
 
 	"github.com/jaswdr/faker/v2"
@@ -42,7 +42,7 @@ func TestLoad(t *testing.T) {
 	}
 
 	mux := http.NewServeMux()
-	routes.Install(mux, services)
+	handler.Install(mux, services)
 
 	testFaker := faker.NewWithSeedInt64(testSeed)
 	tf := &testFaker
@@ -51,7 +51,7 @@ func TestLoad(t *testing.T) {
 
 	for i := range users {
 		person := tf.Person()
-		register := &service.UserRegister{
+		register := &service.UserRegisterForm{
 			Username:          person.FirstName(),
 			EmailAddress:      tf.Internet().Email(),
 			PlaintextPassword: "password123",

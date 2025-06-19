@@ -3,7 +3,7 @@ package ui
 import (
 	"strconv"
 	"time"
-	"yapp/handler"
+	"yapp"
 	"yapp/service"
 )
 
@@ -26,7 +26,7 @@ func FromPost(author *service.User, post *service.Post) PostProps {
 }
 
 func getLink(id int64) string {
-	return handler.RoutePost + "/" + strconv.FormatInt(id, 10)
+	return yapp.RoutePost + "/" + strconv.FormatInt(id, 10)
 }
 
 func (p *PostProps) AuthorName() string {

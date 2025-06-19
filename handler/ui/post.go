@@ -3,7 +3,7 @@ package ui
 import (
 	"strconv"
 	"time"
-	"yapp/handler"
+	"yapp"
 
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
@@ -30,7 +30,7 @@ func NewPostPage(session SessionProps) Node {
 	// 	Div(Input(Class("input is-white"), Type("submit"), Value("Post"))))
 
 	body := UIForm{
-		Action: handler.RoutePost,
+		Action: yapp.RoutePost,
 		Fields: []UIField{
 			TextArea{
 				Name:        "content",
@@ -93,19 +93,19 @@ func paginatorNav(currentIndex, maxIndex int) Node {
 
 		buttons[i] = Li(A(
 			Class(class),
-			Href(handler.RoutePostList+"/"+strconv.Itoa(listIndex)),
+			Href(yapp.RoutePostList+"/"+strconv.Itoa(listIndex)),
 			Text(strconv.Itoa(listIndex+1)),
 		))
 	}
 
 	return Nav(Class("pagination is-centered"),
 		Ul(Class("pagination-list"),
-			If(currentIndex > 0, A(Class("pagination-link"), Href(handler.RoutePostList+"/"+strconv.Itoa(currentIndex-1)), Text("<"))),
+			If(currentIndex > 0, A(Class("pagination-link"), Href(yapp.RoutePostList+"/"+strconv.Itoa(currentIndex-1)), Text("<"))),
 			If(currentIndex <= 0, A(Class("pagination-link is-disabled"), Text("<"))),
 
 			buttons,
 
-			If(currentIndex+1 < maxIndex, A(Class("pagination-link"), Href(handler.RoutePostList+"/"+strconv.Itoa(currentIndex+1)), Text(">"))),
+			If(currentIndex+1 < maxIndex, A(Class("pagination-link"), Href(yapp.RoutePostList+"/"+strconv.Itoa(currentIndex+1)), Text(">"))),
 			If(currentIndex+1 >= maxIndex, A(Class("pagination-link is-disabled"), Text(">"))),
 		),
 	)

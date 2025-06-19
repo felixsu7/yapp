@@ -4,8 +4,7 @@ package ui
 import (
 	"html"
 	"strings"
-
-	"yapp/handler"
+	"yapp"
 
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
@@ -33,5 +32,5 @@ func button(classes, href, text string) Node {
 }
 
 func logoutButton() Node {
-	return Form(Method("POST"), Action(handler.RouteLogout), Input(Type("submit"), Class("button is-danger"), Value("Logout")))
+	return Form(Method("POST"), Action(yapp.RouteLogout), Input(Type("submit"), Class("button is-danger"), Value("Logout")))
 }

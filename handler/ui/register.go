@@ -2,7 +2,7 @@ package ui
 
 import (
 	"errors"
-	"yapp/handler"
+	"yapp"
 	"yapp/service"
 
 	. "maragu.dev/gomponents"
@@ -12,7 +12,7 @@ import (
 func RegisterPage(err error) Node {
 	loginLink := A(
 		Class("button is-pulled-right is-light is-outlined is-link is-responsive"),
-		Href(handler.RouteLogin),
+		Href(yapp.RouteLogin),
 		Text("Already have an account?"),
 	)
 	header := H1(Class("title mb-5"), Text("Register"), loginLink)
@@ -31,7 +31,7 @@ func RegisterPage(err error) Node {
 
 func registerForm(err error) Node {
 	return UIForm{
-		Action: handler.RouteRegister,
+		Action: yapp.RouteRegister,
 		Errors: err,
 		Fields: []UIField{
 			usernameField(err),

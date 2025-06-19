@@ -1,5 +1,5 @@
 // Package routes provides the routes for the application, as well as a single New function returning a custom router with all of routes and middlewares registered.
-package routes
+package handler
 
 import (
 	"fmt"
@@ -10,7 +10,6 @@ import (
 	"sync/atomic"
 	"time"
 	"yapp"
-	"yapp/handler"
 	"yapp/handler/ui"
 	"yapp/service"
 )
@@ -22,7 +21,7 @@ type Handlable interface {
 // Middleware is a function that takes a CustomHandlerFunc and returns a new CustomHandlerFunc with added/modified functionality.
 type Middleware func(http.HandlerFunc) http.HandlerFunc
 
-// UseMiddleware chains middlewares which process the request before passing it to the original handler.
+// UseMiddleware chains middlewares which process the request before passing it to the original
 // The first passed middleware will process the request first, not the last one.
 func UseMiddleware(original http.HandlerFunc, middlewares ...Middleware) http.Handler {
 	for i := len(middlewares) - 1; i >= 0; i-- {
@@ -64,36 +63,36 @@ func Install(r Handlable, services *service.Services) {
 	})
 
 	install("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, handler.RouteIndex, http.StatusMovedPermanently)
+		http.Redirect(w, r, yapp.RouteIndex, http.StatusMovedPermanently)
 	})
 
-	install(handler.RouteOldFavicon, func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, handler.RouteNewFavicon, http.StatusMovedPermanently)
+	install(yapp.RouteOldFavicon, func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, yapp.RouteNewFavicon, http.StatusMovedPermanently)
 	})
 
 	publicFS := yapp.PublicFiles()
 
-	install(handler.RoutePublicDir, func(w http.ResponseWriter, r *http.Request) {
+	install(yapp.RoutePublicDir, func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "max-age=604800, immutable")
 		http.ServeFileFS(w, r, publicFS, r.URL.Path)
 	})
 
-	// r.Use(handler.SessionLoader, handler.SessionExpirer)
+	// r.Use(SessionLoader, SessionExpirer)
 
-	get(handler.RouteHome, HomePage)
-	get(handler.RouteRegister, RegisterPage)
-	get(handler.RouteLogin, LoginPage)
+	get(yapp.RouteHome, HomePage)
+	get(yapp.RouteRegister, RegisterPage)
+	get(yapp.RouteLogin, LoginPage)
 
-	post(handler.RouteRegister, RegisterSubmit)
-	post(handler.RouteLogin, LoginSubmit)
-	post(handler.RouteLogout, Logout)
+	post(yapp.RouteRegister, RegisterSubmit)
+	post(yapp.RouteLogin, LoginSubmit)
+	post(yapp.RouteLogout, Logout)
 
-	get(handler.RouteViewPost, ViewPost)
-	get(handler.RoutePostList, ViewPostList)
-	get(handler.RoutePostList+"/{index}", ViewPostList)
+	get(yapp.RouteViewPost, ViewPost)
+	get(yapp.RoutePostList, ViewPostList)
+	get(yapp.RoutePostList+"/{index}", ViewPostList)
 
-	get(handler.RouteNewPost, ViewNewPost)
-	post(handler.RoutePost, PostPost)
+	get(yapp.RouteNewPost, ViewNewPost)
+	post(yapp.RoutePost, PostPost)
 }
 
 func Logger(next http.HandlerFunc) http.HandlerFunc {
@@ -151,49 +150,3 @@ func (lw *logWriter) WriteHeader(code int) {
 
 // Unwrap supports http.ResponseController.
 func (lw *logWriter) Unwrap() http.ResponseWriter { return lw.ResponseWriter }
-
-//
-// func errorHandler(ctx *handler.Context, err error) {
-// 	description := fmt.Sprintf("unexpected error: %s", err.Error())
-// 	code := http.StatusInternalServerError
-//
-// 	if errors.Is(err, handler.ErrSessionNotLoaded) || errors.Is(err, handler.ErrNotLoggedIn) {
-// 		description = "This action requires logging in."
-// 		code = http.StatusUnauthorized
-// 	}
-//
-// 	if errors.Is(err, ErrMalformedPageIndex) || errors.Is(err, store.ErrMalformedPostID) {
-// 		description = "Malformed input(s), this could be a bug!"
-// 		code = http.StatusBadRequest
-// 	}
-//
-// 	if errors.Is(err, ErrAlreadyLoggedIn) {
-// 		description = "You are already authenticated!"
-// 		code = http.StatusBadRequest
-// 	}
-//
-// 	if errors.Is(err, handler.ErrNotFound) {
-// 		description = "What are you looking for doesn't exist."
-// 		code = http.StatusNotFound
-// 	}
-//
-// 	if errors.Is(err, handler.ErrShouldReauth) {
-// 		description = "Reauth required!"
-// 		code = http.StatusUnauthorized
-// 	}
-//
-// 	if errors.Is(err, store.EpostNotFound) {
-// 		description = "That post doesn't exist."
-// 		code = http.StatusNotFound
-// 	}
-//
-// 	ctx.W.WriteHeader(code)
-//
-// 	header := strconv.FormatInt(int64(code), 10) + " " + http.StatusText(code)
-//
-// 	page := ui.ErrorPage(header, description)
-//
-// 	if rerr := page.Render(ctx.W); rerr != nil {
-// 		slog.Error("unexpected error", slog.Any("rendering_error", rerr), slog.Any("handler_error", err))
-// 	}
-// }

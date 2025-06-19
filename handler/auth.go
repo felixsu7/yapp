@@ -1,4 +1,4 @@
-package routes
+package handler
 
 import (
 	"errors"
@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"time"
+	"yapp"
 	"yapp/handler/ui"
 	"yapp/service"
 
@@ -77,18 +78,71 @@ func InternalServerError(w http.ResponseWriter, r *http.Request, err error) {
 	slog.Error("internal server error", "err", err, "req", r)
 }
 
+func ShouldGetSession(w http.ResponseWriter, r *http.Request, services *service.Services) *service.Session {
+	session, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
+	if err != nil {
+		if errors.Is(err, service.ErrNotLoggedIn) {
+			ErrorHandler(w, r, ui.ErrorProps{
+				Subtitle: "You are not logged in!",
+				Code:     http.StatusUnauthorized,
+			})
+			return nil
+		}
+		if errors.Is(err, service.ErrSessionNotExist) || errors.Is(err, service.ErrSessionExpired) {
+			UnsetSession(w)
+			ErrorHandler(w, r, ui.ErrorProps{
+				Subtitle: "Invalid session!",
+				Code:     http.StatusUnauthorized,
+			})
+
+			return nil
+		}
+
+		InternalServerError(w, r, err)
+		return nil
+	}
+	return session
+}
+
+func MaybeGetSession(w http.ResponseWriter, r *http.Request, services *service.Services) (*service.Session, bool) {
+	session, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
+	if err != nil && !errors.Is(err, service.ErrNotLoggedIn) {
+		if errors.Is(err, service.ErrSessionNotExist) || errors.Is(err, service.ErrSessionExpired) {
+			UnsetSession(w)
+			ErrorHandler(w, r, ui.ErrorProps{
+				Subtitle: "Invalid session!",
+				Code:     http.StatusUnauthorized,
+			})
+			return nil, false
+		}
+
+		InternalServerError(w, r, err)
+		return nil, false
+	}
+
+	return session, true
+}
+
+func ShouldBeNotLoggedIn(w http.ResponseWriter, r *http.Request, services *service.Services) error {
+	_, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
+	if err != nil && !errors.Is(err, service.ErrNotLoggedIn) {
+		InternalServerError(w, r, err)
+		return err
+	}
+	if err == nil {
+		ErrorHandler(w, r, ui.ErrorProps{
+			Subtitle: "You are already logged in!",
+			Code:     http.StatusBadRequest,
+		})
+		return ErrAlreadyLoggedIn
+	}
+
+	return nil
+}
+
 func LoginPage(services *service.Services) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		_, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
-		if err != nil && !errors.Is(err, service.ErrNotLoggedIn) {
-			InternalServerError(w, r, err)
-			return
-		}
-		if err == nil {
-			ErrorHandler(w, r, ui.ErrorProps{
-				Subtitle: "You are already logged in!",
-				Code:     http.StatusBadRequest,
-			})
+		if ShouldBeNotLoggedIn(w, r, services) != nil {
 			return
 		}
 
@@ -98,16 +152,7 @@ func LoginPage(services *service.Services) http.HandlerFunc {
 
 func RegisterPage(services *service.Services) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		_, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
-		if err != nil && !errors.Is(err, service.ErrNotLoggedIn) {
-			InternalServerError(w, r, err)
-			return
-		}
-		if err == nil {
-			ErrorHandler(w, r, ui.ErrorProps{
-				Subtitle: "You are already logged in!",
-				Code:     http.StatusBadRequest,
-			})
+		if ShouldBeNotLoggedIn(w, r, services) != nil {
 			return
 		}
 
@@ -117,26 +162,8 @@ func RegisterPage(services *service.Services) http.HandlerFunc {
 
 func Logout(services *service.Services) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		session, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
-		if err != nil {
-			if errors.Is(err, service.ErrNotLoggedIn) {
-				ErrorHandler(w, r, ui.ErrorProps{
-					Subtitle: "You are not logged in!",
-					Code:     http.StatusUnauthorized,
-				})
-				return
-			}
-			if errors.Is(err, service.ErrSessionNotExist) || errors.Is(err, service.ErrSessionExpired) {
-				UnsetSession(w)
-				ErrorHandler(w, r, ui.ErrorProps{
-					Subtitle: "Invalid session!",
-					Code:     http.StatusUnauthorized,
-				})
-
-				return
-			}
-
-			InternalServerError(w, r, err)
+		session := ShouldGetSession(w, r, services)
+		if session == nil {
 			return
 		}
 
@@ -153,16 +180,7 @@ func Logout(services *service.Services) http.HandlerFunc {
 
 func LoginSubmit(services *service.Services) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		_, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
-		if err != nil && !errors.Is(err, service.ErrNotLoggedIn) {
-			InternalServerError(w, r, err)
-			return
-		}
-		if err == nil {
-			ErrorHandler(w, r, ui.ErrorProps{
-				Subtitle: "You are already logged in!",
-				Code:     http.StatusBadRequest,
-			})
+		if ShouldBeNotLoggedIn(w, r, services) != nil {
 			return
 		}
 
@@ -171,7 +189,7 @@ func LoginSubmit(services *service.Services) http.HandlerFunc {
 			PlaintextPassword: r.FormValue("password"),
 		})
 		if err != nil {
-			if errors.Is(err, service.ErrFormError) {
+			if errors.Is(err, service.ErrBadForm) {
 				SafeRender(w, ui.LoginPage(err))
 				return
 			}
@@ -204,33 +222,24 @@ func LoginSubmit(services *service.Services) http.HandlerFunc {
 
 		SetSession(w, session)
 
-		http.Redirect(w, r, "/home", http.StatusMovedPermanently)
+		http.Redirect(w, r, yapp.RouteHome, http.StatusMovedPermanently)
 	}
 }
 
 func RegisterSubmit(services *service.Services) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		_, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
-		if err != nil && !errors.Is(err, service.ErrNotLoggedIn) {
-			InternalServerError(w, r, err)
-			return
-		}
-		if err == nil {
-			ErrorHandler(w, r, ui.ErrorProps{
-				Subtitle: "You are already logged in!",
-				Code:     http.StatusBadRequest,
-			})
+		if ShouldBeNotLoggedIn(w, r, services) != nil {
 			return
 		}
 
-		user, err := services.User.Create(r.Context(), &service.UserRegister{
+		user, err := services.User.Create(r.Context(), &service.UserRegisterForm{
 			Username:          r.FormValue("username"),
 			PlaintextPassword: r.FormValue("password"),
 			EmailAddress:      r.FormValue("email"),
 			DisplayName:       r.FormValue("display_name"),
 		})
 		if err != nil {
-			if errors.Is(err, service.ErrFormError) {
+			if errors.Is(err, service.ErrBadForm) {
 				SafeRender(w, ui.RegisterPage(err))
 				return
 			}
@@ -247,6 +256,6 @@ func RegisterSubmit(services *service.Services) http.HandlerFunc {
 
 		SetSession(w, session)
 
-		http.Redirect(w, r, "/home", http.StatusMovedPermanently)
+		http.Redirect(w, r, yapp.RouteHome, http.StatusMovedPermanently)
 	}
 }

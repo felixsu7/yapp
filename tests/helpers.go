@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 	"yapp"
-	"yapp/handler/routes"
+	"yapp/handler"
 	"yapp/service"
 
 	"github.com/gkampitakis/go-snaps/snaps"
@@ -50,7 +50,7 @@ func helperNewRouter(t *testing.T) http.Handler {
 	}
 
 	mux := http.NewServeMux()
-	routes.Install(mux, services)
+	handler.Install(mux, services)
 
 	return mux
 }

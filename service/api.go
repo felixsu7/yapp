@@ -40,10 +40,10 @@ var (
 
 	ErrIncorrectCredentials = errors.New("incorrect credentials")
 
-	ErrFormError = errors.New("form error")
+	ErrBadForm = errors.New("bad form")
 
 	ErrPasswordFieldNotFilled = errors.New("password field not filled")
-	ErrPasswordTooLong        = errors.New("password is too long")
+	ErrPasswordTooLong        = errors.New("password too long")
 	ErrPasswordTooShort       = errors.New("password is too short")
 
 	ErrUsernameFieldNotFilled = errors.New("username field not filled")
@@ -64,19 +64,19 @@ type Services struct {
 func New(db *sql.DB, config *Config) (*Services, error) {
 	user, err := NewUserService(db, config)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("new user service: %w", err)
 	}
 	session, err := NewSessionService(db, config)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("new session service: %w", err)
 	}
 	post, err := NewPostService(db, config)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("new post service: %w", err)
 	}
 	board, err := NewBoardService(db, config)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("new board service: %w", err)
 	}
 
 	return &Services{
@@ -107,7 +107,7 @@ type User struct {
 	CurrentSession string
 }
 
-type UserRegister struct {
+type UserRegisterForm struct {
 	Username          string
 	EmailAddress      string
 	PlaintextPassword string
@@ -120,15 +120,23 @@ type UserLogin struct {
 }
 
 type UserService struct {
-	queries queries.Queries
+	queries *queries.Queries
+	db      *sql.DB
 	config  *Config
 
 	cache           map[int64]*User
-	usernameMapping map[string]int
+	usernameMapping map[string]int64
 }
 
 func NewUserService(db *sql.DB, config *Config) (*UserService, error) {
-	return &UserService{queries: *queries.New(db), config: config}, nil
+	return &UserService{
+		queries: queries.New(db),
+		db:      db,
+		config:  config,
+
+		cache:           make(map[int64]*User),
+		usernameMapping: make(map[string]int64),
+	}, nil
 }
 
 func loadUser(rawUser queries.User) User {
@@ -153,7 +161,7 @@ func loadUser(rawUser queries.User) User {
 	}
 }
 
-func (us *UserService) Create(ctx context.Context, details *UserRegister) (*User, error) {
+func (us *UserService) Create(ctx context.Context, details *UserRegisterForm) (*User, error) {
 	errs := make([]error, 0)
 	if details.Username == "" {
 		errs = append(errs, ErrUsernameFieldNotFilled)
@@ -192,13 +200,13 @@ func (us *UserService) Create(ctx context.Context, details *UserRegister) (*User
 	}
 
 	if len(errs) != 0 {
-		errs = append(errs, ErrFormError)
+		errs = append(errs, ErrBadForm)
 		return nil, errors.Join(errs...)
 	}
 
 	_, err := us.GetByUsername(ctx, details.Username)
 	if err != nil && !errors.Is(err, ErrUserNotExist) {
-		return nil, err
+		return nil, fmt.Errorf("determine if user exists: %w", err)
 	}
 	if err == nil {
 		errs = append(errs, ErrUserExist)
@@ -207,7 +215,7 @@ func (us *UserService) Create(ctx context.Context, details *UserRegister) (*User
 	if details.EmailAddress != "" && !us.config.Emails.AllowMultipleUsersOnOneEmail {
 		existingEmails, err := us.queries.GetUsersByEmail(ctx, details.EmailAddress)
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			return nil, err
+			return nil, fmt.Errorf("determine if email is used: %w", err)
 		}
 		if len(existingEmails) != 0 {
 			errs = append(errs, ErrEmailUsed)
@@ -215,13 +223,13 @@ func (us *UserService) Create(ctx context.Context, details *UserRegister) (*User
 	}
 
 	if len(errs) != 0 {
-		errs = append(errs, ErrFormError)
+		errs = append(errs, ErrBadForm)
 		return nil, errors.Join(errs...)
 	}
 
 	passwordHash, err := bcrypt.GenerateFromPassword([]byte(details.PlaintextPassword), bcrypt.DefaultCost)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("GenerateFromPassword: %w", err)
 	}
 
 	rawUser, err := us.queries.CreateUser(ctx, queries.CreateUserParams{
@@ -232,7 +240,7 @@ func (us *UserService) Create(ctx context.Context, details *UserRegister) (*User
 		CreatedAt:    time.Now(),
 	})
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("CreateUser: %w", err)
 	}
 
 	user := loadUser(rawUser)
@@ -242,7 +250,7 @@ func (us *UserService) Create(ctx context.Context, details *UserRegister) (*User
 func (us *UserService) GetByID(ctx context.Context, id int64) (*User, error) {
 	rawUser, err := us.queries.GetUserByID(ctx, id)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, err
+		return nil, fmt.Errorf("GetUserByID: %w", err)
 	}
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrUserNotExist
@@ -255,7 +263,7 @@ func (us *UserService) GetByID(ctx context.Context, id int64) (*User, error) {
 func (us *UserService) GetByUsername(ctx context.Context, username string) (*User, error) {
 	rawUser, err := us.queries.GetUserByUsername(ctx, username)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, err
+		return nil, fmt.Errorf("GetUserByUsername: %w", err)
 	}
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrUserNotExist
@@ -280,24 +288,24 @@ func (us *UserService) Authenticate(ctx context.Context, details *UserLogin) (*U
 	}
 
 	if len(errs) != 0 {
-		errs = append(errs, ErrFormError)
+		errs = append(errs, ErrBadForm)
 		return nil, errors.Join(errs...)
 	}
 
 	rawUser, err := us.queries.GetUserByUsername(ctx, details.Username)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, errors.Join(ErrFormError, ErrIncorrectCredentials)
+			return nil, errors.Join(ErrBadForm, ErrIncorrectCredentials)
 		}
 
-		return nil, fmt.Errorf("error while authenticating user: %w", err)
+		return nil, fmt.Errorf("authenticate user: %w", err)
 	}
 
 	if err := bcrypt.CompareHashAndPassword(rawUser.PasswordHash, []byte(details.PlaintextPassword)); err != nil {
 		if errors.Is(err, bcrypt.ErrMismatchedHashAndPassword) {
-			return nil, errors.Join(ErrFormError, ErrIncorrectCredentials)
+			return nil, errors.Join(ErrBadForm, ErrIncorrectCredentials)
 		}
-		return nil, err
+		return nil, fmt.Errorf("CompareHashAndPassword: %w", err)
 	}
 
 	user := loadUser(rawUser)
@@ -325,20 +333,26 @@ func loadSession(rawSession queries.Session) Session {
 }
 
 type SessionService struct {
-	queries queries.Queries
+	queries *queries.Queries
+	db      *sql.DB
 	config  *Config
 	cache   map[string]*Session
 }
 
 func NewSessionService(db *sql.DB, config *Config) (*SessionService, error) {
-	return &SessionService{queries: *queries.New(db), config: config}, nil
+	return &SessionService{
+		queries: queries.New(db),
+		db:      db,
+		config:  config,
+		cache:   make(map[string]*Session),
+	}, nil
 }
 
 func (ss *SessionService) Issue(ctx context.Context, user *User) (*Session, error) {
 	if user.CurrentSession != "" {
 		_, err := ss.queries.GetSessionByToken(ctx, user.CurrentSession)
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			return nil, err
+			return nil, fmt.Errorf("determine if user has session: %w", err)
 		}
 		if err == nil {
 			return nil, ErrSessionExist
@@ -358,7 +372,7 @@ func (ss *SessionService) Issue(ctx context.Context, user *User) (*Session, erro
 		Identifiers: identifiers,
 	})
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("IssueSession: %w", err)
 	}
 
 	_, err = ss.queries.UpdateUserSession(ctx, queries.UpdateUserSessionParams{
@@ -366,7 +380,7 @@ func (ss *SessionService) Issue(ctx context.Context, user *User) (*Session, erro
 		ID:             user.ID,
 	})
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("set user session to new session: %w", err)
 	}
 
 	user.CurrentSession = rawSession.Token
@@ -397,7 +411,7 @@ func (ss *SessionService) GetByToken(ctx context.Context, token string) (*Sessio
 		if errors.Is(err, ErrSessionExpired) {
 			return nil, fmt.Errorf("session was already expired: %w", err)
 		}
-		return nil, err
+		return nil, fmt.Errorf("enforcing expiry on GetByToken: %w", err)
 	}
 	return &session, nil
 }
@@ -406,7 +420,7 @@ func (ss *SessionService) EnforceExpiry(ctx context.Context, session *Session) e
 	if session.Expires.Before(time.Now()) {
 		err := ss.Expire(ctx, session)
 		if err != nil {
-			return fmt.Errorf("error while enforcing expiry: %w", err)
+			return fmt.Errorf("enforcing expiry: %w", err)
 		}
 		return ErrSessionExpired
 	}
@@ -419,7 +433,7 @@ func (ss *SessionService) Expire(ctx context.Context, session *Session) error {
 		ID:             session.OwnerID,
 	})
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return err
+		return fmt.Errorf("set user session to empty: %w", err)
 	}
 	if errors.Is(err, sql.ErrNoRows) {
 		return ErrUserNotExist
@@ -427,7 +441,7 @@ func (ss *SessionService) Expire(ctx context.Context, session *Session) error {
 
 	err = ss.queries.ExpireSession(ctx, session.Token)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return err
+		return fmt.Errorf("ExpireSession query: %w", err)
 	}
 	if errors.Is(err, sql.ErrNoRows) {
 		return ErrSessionNotExist
@@ -461,13 +475,19 @@ type PostFilter struct {
 }
 
 type PostService struct {
-	queries queries.Queries
+	queries *queries.Queries
+	db      *sql.DB
 	config  *Config
 	cache   map[int64]*Post
 }
 
 func NewPostService(db *sql.DB, config *Config) (*PostService, error) {
-	return &PostService{queries: *queries.New(db), config: config}, nil
+	return &PostService{
+		queries: queries.New(db),
+		db:      db,
+		config:  config,
+		cache:   make(map[int64]*Post),
+	}, nil
 }
 
 func loadPost(rawPost queries.Post) Post {
@@ -489,7 +509,7 @@ func (ps *PostService) Create(ctx context.Context, author *User, post *NewPost) 
 		ReplyingTo: nil,
 	})
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("CreatePost query: %w", err)
 	}
 
 	newPost := loadPost(rawPost)
@@ -499,7 +519,7 @@ func (ps *PostService) Create(ctx context.Context, author *User, post *NewPost) 
 func (ps *PostService) GetByID(ctx context.Context, id int64) (*Post, error) {
 	rawPost, err := ps.queries.GetPostById(ctx, id)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, err
+		return nil, fmt.Errorf("GetPostById query: %w", err)
 	}
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrPostNotFound
@@ -511,7 +531,7 @@ func (ps *PostService) GetByID(ctx context.Context, id int64) (*Post, error) {
 
 func (ps *PostService) GetMany(ctx context.Context, filter *PostFilter) ([]*Post, error) {
 	if filter.Offset < 0 || filter.Limit < 0 {
-		return nil, errors.Join(ErrFormError, ErrInvalidLimitOffset)
+		return nil, errors.Join(ErrBadForm, ErrInvalidLimitOffset)
 	}
 
 	rawPosts, err := ps.queries.PaginateNewestPosts(ctx, queries.PaginateNewestPostsParams{
@@ -523,7 +543,7 @@ func (ps *PostService) GetMany(ctx context.Context, filter *PostFilter) ([]*Post
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
-		return nil, err
+		return nil, fmt.Errorf("PaginateNewestPosts query: %w", err)
 	}
 
 	posts := make([]*Post, len(rawPosts))
@@ -541,7 +561,7 @@ func (ps *PostService) PostCount(ctx context.Context, boardID string) (int, erro
 		if errors.Is(err, sql.ErrNoRows) {
 			return 0, nil
 		}
-		return 0, err
+		return 0, fmt.Errorf("PostCount query: %w", err)
 	}
 
 	return int(count), nil
@@ -559,13 +579,19 @@ type Board struct {
 }
 
 type BoardService struct {
-	queries queries.Queries
+	queries *queries.Queries
+	db      *sql.DB
 	config  *Config
 	cache   map[string]*Board
 }
 
 func NewBoardService(db *sql.DB, config *Config) (*BoardService, error) {
-	return &BoardService{queries: *queries.New(db), config: config}, nil
+	return &BoardService{
+		queries: queries.New(db),
+		db:      db,
+		config:  config,
+		cache:   make(map[string]*Board),
+	}, nil
 }
 
 func (bs *BoardService) Close() error {

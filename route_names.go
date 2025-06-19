@@ -1,4 +1,4 @@
-package handler
+package yapp
 
 const (
 	RouteIndex      = RouteHome

@@ -13,7 +13,7 @@ import (
 	"strings"
 	"syscall"
 	"yapp"
-	"yapp/handler/routes"
+	"yapp/handler"
 	"yapp/service"
 
 	"github.com/lmittmann/tint"
@@ -45,7 +45,7 @@ func main() {
 	must(err)
 
 	mux := http.NewServeMux()
-	routes.Install(mux, services)
+	handler.Install(mux, services)
 
 	httpServer := &http.Server{
 		Addr:              config.Server.Address,

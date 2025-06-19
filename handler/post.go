@@ -1,10 +1,11 @@
-package routes
+package handler
 
 import (
 	"errors"
 	"math"
 	"net/http"
 	"strconv"
+	"yapp"
 	"yapp/handler/ui"
 	"yapp/service"
 )
@@ -13,19 +14,13 @@ var ErrMalformedPageIndex = errors.New("malformed page index")
 
 func ViewPost(services *service.Services) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		session, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
-		if err != nil && !errors.Is(err, service.ErrNotLoggedIn) {
-			if errors.Is(err, service.ErrSessionNotExist) {
-				UnsetSession(w)
-				return
-			}
-
-			InternalServerError(w, r, err)
+		session, ok := MaybeGetSession(w, r, services)
+		if !ok {
 			return
 		}
 
 		var currentUserProps ui.SessionProps
-		if err == nil {
+		if session != nil {
 			user, err := services.User.GetByID(r.Context(), session.OwnerID)
 			if err != nil {
 				InternalServerError(w, r, err)
@@ -68,22 +63,8 @@ func ViewPost(services *service.Services) http.HandlerFunc {
 
 func ViewNewPost(services *service.Services) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		session, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
-		if err != nil {
-			if errors.Is(err, service.ErrNotLoggedIn) {
-				ErrorHandler(w, r, ui.ErrorProps{
-					Subtitle: "You are not logged in!",
-					Code:     http.StatusUnauthorized,
-				})
-				return
-			}
-
-			if errors.Is(err, service.ErrSessionNotExist) {
-				UnsetSession(w)
-				return
-			}
-
-			InternalServerError(w, r, err)
+		session := ShouldGetSession(w, r, services)
+		if session == nil {
 			return
 		}
 
@@ -99,19 +80,13 @@ func ViewNewPost(services *service.Services) http.HandlerFunc {
 
 func ViewPostList(services *service.Services) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		session, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
-		if err != nil && !errors.Is(err, service.ErrNotLoggedIn) {
-			if errors.Is(err, service.ErrSessionNotExist) {
-				UnsetSession(w)
-				return
-			}
-
-			InternalServerError(w, r, err)
+		session, ok := MaybeGetSession(w, r, services)
+		if !ok {
 			return
 		}
 
 		var currentUserProps ui.SessionProps
-		if err == nil {
+		if session != nil {
 			user, err := services.User.GetByID(r.Context(), session.OwnerID)
 			if err != nil {
 				InternalServerError(w, r, err)
@@ -123,6 +98,7 @@ func ViewPostList(services *service.Services) http.HandlerFunc {
 		var pageIdx int
 
 		if r.PathValue("index") != "" {
+			var err error
 			pageIdx, err = strconv.Atoi(r.PathValue("index"))
 			if err != nil || pageIdx < 0 {
 				ErrorHandler(w, r, ui.ErrorProps{
@@ -170,22 +146,8 @@ func ViewPostList(services *service.Services) http.HandlerFunc {
 
 func PostPost(services *service.Services) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		session, err := services.Session.GetByToken(r.Context(), GetSessionToken(r))
-		if err != nil {
-			if errors.Is(err, service.ErrNotLoggedIn) {
-				ErrorHandler(w, r, ui.ErrorProps{
-					Subtitle: "You are not logged in!",
-					Code:     http.StatusUnauthorized,
-				})
-				return
-			}
-
-			if errors.Is(err, service.ErrSessionNotExist) {
-				UnsetSession(w)
-				return
-			}
-
-			InternalServerError(w, r, err)
+		session := ShouldGetSession(w, r, services)
+		if session == nil {
 			return
 		}
 
@@ -206,6 +168,6 @@ func PostPost(services *service.Services) http.HandlerFunc {
 			return
 		}
 
-		http.Redirect(w, r, "/post/"+strconv.FormatInt(post.ID, 10), http.StatusMovedPermanently)
+		http.Redirect(w, r, yapp.RoutePost+"/"+strconv.FormatInt(post.ID, 10), http.StatusMovedPermanently)
 	}
 }
