@@ -15,8 +15,12 @@ func HomePage(services *service.Services) http.HandlerFunc {
 				SafeRender(w, ui.HomePage(ui.SessionProps{}))
 				return
 			}
-			if errors.Is(err, service.ErrSessionNotExist) {
+			if errors.Is(err, service.ErrSessionNotExist) || errors.Is(err, service.ErrSessionExpired) {
 				UnsetSession(w)
+				ErrorHandler(w, r, ui.ErrorProps{
+					Subtitle: "Invalid session!",
+					Code:     http.StatusUnauthorized,
+				})
 				return
 			}
 

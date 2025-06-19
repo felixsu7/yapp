@@ -17,9 +17,10 @@ const testSeed = 123456789
 
 func TestLoad(t *testing.T) {
 	snapshotHTML := helperSnapConfig("load")
-	// cfg.Database.Source = "file:yapp.db?cache=shared&_fk=1"
 
 	cfg := helperConfig()
+	// cfg.Database.Source = "file:yapp.db?cache=shared&_fk=1"
+
 	db, err := sql.Open(cfg.Database.Driver, cfg.Database.Source)
 	if err != nil {
 		panic(err)

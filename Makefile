@@ -8,7 +8,7 @@ lint:
 	golangci-lint run --fix
 
 lintsql:
-	sqlfluff lint --dialect sqlite migrations/
+	sqlfluff lint --dialect sqlite migrations/sqlite/*
 
 test:
 	go test ./...

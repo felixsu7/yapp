@@ -91,10 +91,11 @@ WHERE author_id = ? LIMIT ? OFFSET ?;
 -- name: PaginateNewestPosts :many
 SELECT * FROM posts
 WHERE board_id = ?
-ORDER BY id DESC LIMIT ? OFFSET ?;
+ORDER BY id LIMIT ? OFFSET ?;
 
 -- name: PostCount :one
-SELECT count(board_id) FROM posts WHERE board_id = ?;
+SELECT count(board_id) FROM posts
+WHERE board_id = ?;
 
 -- name: UpdatePost :one
 UPDATE posts SET content = ?

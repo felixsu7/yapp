@@ -87,6 +87,7 @@ func LoginPage(services *service.Services) http.HandlerFunc {
 		if err == nil {
 			ErrorHandler(w, r, ui.ErrorProps{
 				Subtitle: "You are already logged in!",
+				Code:     http.StatusBadRequest,
 			})
 			return
 		}
@@ -105,6 +106,7 @@ func RegisterPage(services *service.Services) http.HandlerFunc {
 		if err == nil {
 			ErrorHandler(w, r, ui.ErrorProps{
 				Subtitle: "You are already logged in!",
+				Code:     http.StatusBadRequest,
 			})
 			return
 		}
@@ -124,8 +126,13 @@ func Logout(services *service.Services) http.HandlerFunc {
 				})
 				return
 			}
-			if errors.Is(err, service.ErrSessionNotExist) {
+			if errors.Is(err, service.ErrSessionNotExist) || errors.Is(err, service.ErrSessionExpired) {
 				UnsetSession(w)
+				ErrorHandler(w, r, ui.ErrorProps{
+					Subtitle: "Invalid session!",
+					Code:     http.StatusUnauthorized,
+				})
+
 				return
 			}
 
@@ -154,6 +161,7 @@ func LoginSubmit(services *service.Services) http.HandlerFunc {
 		if err == nil {
 			ErrorHandler(w, r, ui.ErrorProps{
 				Subtitle: "You are already logged in!",
+				Code:     http.StatusBadRequest,
 			})
 			return
 		}
@@ -184,6 +192,8 @@ func LoginSubmit(services *service.Services) http.HandlerFunc {
 				InternalServerError(w, r, err)
 				return
 			}
+
+			user.CurrentSession = ""
 		}
 
 		session, err := services.Session.Issue(r.Context(), user)
@@ -208,6 +218,7 @@ func RegisterSubmit(services *service.Services) http.HandlerFunc {
 		if err == nil {
 			ErrorHandler(w, r, ui.ErrorProps{
 				Subtitle: "You are already logged in!",
+				Code:     http.StatusBadRequest,
 			})
 			return
 		}

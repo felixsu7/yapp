@@ -413,7 +413,7 @@ func (q *Queries) IssueSession(ctx context.Context, arg IssueSessionParams) (Ses
 const paginateNewestPosts = `-- name: PaginateNewestPosts :many
 SELECT id, content, posted_at, author_id, board_id, replying_to FROM posts
 WHERE board_id = ?
-ORDER BY id DESC LIMIT ? OFFSET ?
+ORDER BY id LIMIT ? OFFSET ?
 `
 
 type PaginateNewestPostsParams struct {

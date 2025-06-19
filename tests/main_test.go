@@ -24,7 +24,7 @@ var (
 
 // TestCleanSlate tests against a new application, database has been migrated yet no data, and client has no cookies or any data.
 func TestCleanSlate(t *testing.T) {
-	router = helperNewRouter(t)
+	mux := helperNewRouter(t)
 	snapshotHTML := helperSnapConfig("clean_slate")
 
 	maxPostID := strconv.FormatInt(int64(math.MaxUint32)+1, 10)
@@ -58,10 +58,10 @@ func TestCleanSlate(t *testing.T) {
 	}
 
 	for _, test := range tests {
-		test.do(t, snapshotHTML, router)
+		test.do(t, snapshotHTML, mux)
 	}
 
-	testRequest{path: "/logout", method: http.MethodPost}.do(t, snapshotHTML, router)
+	testRequest{path: "/logout", method: http.MethodPost}.do(t, snapshotHTML, mux)
 }
 
 func FirstRegister(t *testing.T) {

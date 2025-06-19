@@ -38,7 +38,7 @@ var (
 	ErrUserExist    = errors.New("user already does exist")
 	ErrUserNotExist = errors.New("user does not exist")
 
-	ErrIncorrectCredentials = errors.New("incorrect credntials")
+	ErrIncorrectCredentials = errors.New("incorrect credentials")
 
 	ErrFormError = errors.New("form error")
 
@@ -295,7 +295,7 @@ func (us *UserService) Authenticate(ctx context.Context, details *UserLogin) (*U
 
 	if err := bcrypt.CompareHashAndPassword(rawUser.PasswordHash, []byte(details.PlaintextPassword)); err != nil {
 		if errors.Is(err, bcrypt.ErrMismatchedHashAndPassword) {
-			return nil, ErrIncorrectCredentials
+			return nil, errors.Join(ErrFormError, ErrIncorrectCredentials)
 		}
 		return nil, err
 	}
@@ -335,12 +335,14 @@ func NewSessionService(db *sql.DB, config *Config) (*SessionService, error) {
 }
 
 func (ss *SessionService) Issue(ctx context.Context, user *User) (*Session, error) {
-	_, err := ss.queries.GetSessionByToken(ctx, user.CurrentSession)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, err
-	}
-	if err == nil {
-		return nil, ErrSessionExist
+	if user.CurrentSession != "" {
+		_, err := ss.queries.GetSessionByToken(ctx, user.CurrentSession)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return nil, err
+		}
+		if err == nil {
+			return nil, ErrSessionExist
+		}
 	}
 
 	issuedAt := time.Now()
@@ -386,8 +388,29 @@ func (ss *SessionService) GetByToken(ctx context.Context, token string) (*Sessio
 		return nil, ErrSessionNotExist
 	}
 
+	if rawSession.Expired {
+		return nil, ErrSessionExpired
+	}
+
 	session := loadSession(rawSession)
+	if err := ss.EnforceExpiry(ctx, &session); err != nil {
+		if errors.Is(err, ErrSessionExpired) {
+			return nil, fmt.Errorf("session was already expired: %w", err)
+		}
+		return nil, err
+	}
 	return &session, nil
+}
+
+func (ss *SessionService) EnforceExpiry(ctx context.Context, session *Session) error {
+	if session.Expires.Before(time.Now()) {
+		err := ss.Expire(ctx, session)
+		if err != nil {
+			return fmt.Errorf("error while enforcing expiry: %w", err)
+		}
+		return ErrSessionExpired
+	}
+	return nil
 }
 
 func (ss *SessionService) Expire(ctx context.Context, session *Session) error {
