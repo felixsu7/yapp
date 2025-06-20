@@ -159,7 +159,7 @@ func PostPost(services *service.Services) http.HandlerFunc {
 
 		content := r.FormValue("content")
 
-		post, err := services.Post.Create(r.Context(), user, &service.NewPost{
+		post, err := services.Post.NewPost(r.Context(), user, &service.CreatePostParams{
 			Content: []byte(content),
 			BoardID: "index",
 		})

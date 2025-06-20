@@ -51,7 +51,7 @@ func TestLoad(t *testing.T) {
 
 	for i := range users {
 		person := tf.Person()
-		register := &service.UserRegisterForm{
+		register := &service.CreateUserParams{
 			Username:          person.FirstName(),
 			EmailAddress:      tf.Internet().Email(),
 			PlaintextPassword: "password123",
@@ -68,7 +68,7 @@ func TestLoad(t *testing.T) {
 
 	for range 5 {
 		for _, user := range users {
-			_, err := services.Post.Create(t.Context(), user, &service.NewPost{
+			_, err := services.Post.NewPost(t.Context(), user, &service.CreatePostParams{
 				Content: []byte(tf.Lorem().Paragraph(1)),
 			})
 			if err != nil {

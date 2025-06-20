@@ -118,7 +118,7 @@ func RegisterSubmit(services *service.Services) http.HandlerFunc {
 			return
 		}
 
-		user, err := services.User.Create(r.Context(), &service.UserRegisterForm{
+		user, err := services.User.Create(r.Context(), &service.CreateUserParams{
 			Username:          r.FormValue("username"),
 			PlaintextPassword: r.FormValue("password"),
 			EmailAddress:      r.FormValue("email"),

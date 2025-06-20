@@ -64,14 +64,14 @@ func NewUserService(db *sql.DB, config *Config) (*UserService, error) {
 	}, nil
 }
 
-type UserRegisterForm struct {
+type CreateUserParams struct {
 	Username          string
 	EmailAddress      string
 	PlaintextPassword string
 	DisplayName       string
 }
 
-func (details UserRegisterForm) Validate(config *Config) error {
+func (details CreateUserParams) Validate(config *Config) error {
 	errs := make([]error, 0)
 	if details.Username == "" {
 		errs = append(errs, ErrUsernameFieldNotFilled)
@@ -117,7 +117,7 @@ func (details UserRegisterForm) Validate(config *Config) error {
 	return nil
 }
 
-func (us *UserService) CheckUsed(ctx context.Context, details *UserRegisterForm) error {
+func (us *UserService) CheckUsed(ctx context.Context, details *CreateUserParams) error {
 	errs := make([]error, 0)
 
 	_, err := us.GetByUsername(ctx, details.Username)
@@ -146,7 +146,7 @@ func (us *UserService) CheckUsed(ctx context.Context, details *UserRegisterForm)
 	return nil
 }
 
-func (us *UserService) Create(ctx context.Context, details *UserRegisterForm) (*User, error) {
+func (us *UserService) Create(ctx context.Context, details *CreateUserParams) (*User, error) {
 	if err := details.Validate(us.config); err != nil {
 		return nil, err
 	}

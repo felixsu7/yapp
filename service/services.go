@@ -22,7 +22,7 @@ func New(db *sql.DB, config *Config) (*Services, error) {
 	if err != nil {
 		return nil, fmt.Errorf("new session service: %w", err)
 	}
-	post, err := NewPostService(db, config)
+	post, err := NewPostService(NewInMemPostService(), config)
 	if err != nil {
 		return nil, fmt.Errorf("new post service: %w", err)
 	}

@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
 	"time"
@@ -17,6 +16,53 @@ type Post struct {
 	BoardID  string
 }
 
+type CreatePostParams struct {
+	Content  []byte
+	BoardID  string
+	AuthorId int64
+	ReplyTo  int64
+}
+
+type PostQuery struct {
+	PostId   int64
+	BoardId  string
+	AuthorId int64
+
+	Limit  int
+	Offset int
+
+	Keywords string
+
+	Before time.Time
+	After  time.Time
+
+	Count bool
+}
+
+type PostQueryResult struct {
+	Posts []*Post
+	Count int
+}
+
+func (r PostQueryResult) One() *Post {
+	if len(r.Posts) == 0 {
+		return nil
+	}
+
+	return r.Posts[0]
+}
+
+type PostDataLayer interface {
+	Create(ctx context.Context, details *CreatePostParams) (*Post, error) // TODO Possibly take this out and make users use Update instead, basically a flexible Upsert.
+	Query(ctx context.Context, query *PostQuery) (*PostQueryResult, error)
+	Update(ctx context.Context, oldPost *Post, newPost *Post) (*Post, error)
+}
+
+type PostService struct {
+	config *Config
+	data   PostDataLayer
+}
+
 func loadPost(rawPost queries.Post) Post {
 	return Post{
 		ID:       rawPost.ID,
@@ -27,54 +73,39 @@ func loadPost(rawPost queries.Post) Post {
 	}
 }
 
-type PostService struct {
-	queries *queries.Queries
-	db      *sql.DB
-	config  *Config
-	cache   map[int64]*Post
-}
-
-func NewPostService(db *sql.DB, config *Config) (*PostService, error) {
+func NewPostService(data PostDataLayer, config *Config) (*PostService, error) {
 	return &PostService{
-		queries: queries.New(db),
-		db:      db,
-		config:  config,
-		cache:   make(map[int64]*Post),
+		config: config,
+		data:   data,
 	}, nil
 }
 
-type NewPost struct {
-	Content []byte
-	BoardID string
-}
-
-func (ps *PostService) Create(ctx context.Context, author *User, post *NewPost) (*Post, error) {
-	rawPost, err := ps.queries.CreatePost(ctx, queries.CreatePostParams{
-		Content:    post.Content,
-		PostedAt:   time.Now(),
-		AuthorID:   author.ID,
-		BoardID:    "index",
-		ReplyingTo: nil,
+func (ps *PostService) NewPost(ctx context.Context, author *User, post *CreatePostParams) (*Post, error) {
+	newPost, err := ps.data.Create(ctx, &CreatePostParams{
+		Content:  post.Content,
+		BoardID:  "index",
+		AuthorId: author.ID,
+		ReplyTo:  0,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("CreatePost query: %w", err)
 	}
 
-	newPost := loadPost(rawPost)
-	return &newPost, nil
+	return newPost, nil
 }
 
 func (ps *PostService) GetByID(ctx context.Context, id int64) (*Post, error) {
-	rawPost, err := ps.queries.GetPostById(ctx, id)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+	query, err := ps.data.Query(ctx, &PostQuery{
+		PostId: id,
+	})
+	if err != nil {
+		if errors.Is(err, ErrPostNotFound) {
+			return nil, ErrPostNotFound
+		}
 		return nil, fmt.Errorf("GetPostById query: %w", err)
 	}
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil, ErrPostNotFound
-	}
 
-	post := loadPost(rawPost)
-	return &post, nil
+	return query.One(), err
 }
 
 type PostFilter struct {
@@ -88,38 +119,28 @@ func (ps *PostService) GetMany(ctx context.Context, filter *PostFilter) ([]*Post
 	if filter.Offset < 0 || filter.Limit < 0 {
 		return nil, errors.Join(ErrBadForm, ErrInvalidLimitOffset)
 	}
-
-	rawPosts, err := ps.queries.PaginateNewestPosts(ctx, queries.PaginateNewestPostsParams{
-		BoardID: filter.BoardID,
-		Limit:   int64(filter.Limit),
-		Offset:  int64(filter.Offset),
+	query, err := ps.data.Query(ctx, &PostQuery{
+		BoardId: filter.BoardID,
+		Limit:   filter.Limit,
+		Offset:  filter.Offset,
 	})
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, nil
-		}
 		return nil, fmt.Errorf("PaginateNewestPosts query: %w", err)
 	}
 
-	posts := make([]*Post, len(rawPosts))
-	for i, rawPost := range rawPosts {
-		post := loadPost(rawPost)
-		posts[i] = &post
-	}
-
-	return posts, nil
+	return query.Posts, nil
 }
 
 func (ps *PostService) PostCount(ctx context.Context, boardID string) (int, error) {
-	count, err := ps.queries.PostCount(ctx, boardID)
+	query, err := ps.data.Query(ctx, &PostQuery{
+		BoardId: boardID,
+		Count:   true,
+	})
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return 0, nil
-		}
 		return 0, fmt.Errorf("PostCount query: %w", err)
 	}
 
-	return int(count), nil
+	return query.Count, nil
 }
 
 func (ps *PostService) Close() error {
