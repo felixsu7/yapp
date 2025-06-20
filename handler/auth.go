@@ -134,6 +134,7 @@ func ShouldBeNotLoggedIn(w http.ResponseWriter, r *http.Request, services *servi
 			Subtitle: "You are already logged in!",
 			Code:     http.StatusBadRequest,
 		})
+
 		return ErrAlreadyLoggedIn
 	}
 
@@ -167,7 +168,18 @@ func Logout(services *service.Services) http.HandlerFunc {
 			return
 		}
 
+		user, err := services.User.GetByID(r.Context(), session.OwnerID)
+		if err != nil {
+			InternalServerError(w, r, err)
+			return
+		}
+
 		if err := services.Session.Expire(r.Context(), session); err != nil {
+			InternalServerError(w, r, err)
+			return
+		}
+
+		if err := services.User.SetSession(r.Context(), user, nil); err != nil {
 			InternalServerError(w, r, err)
 			return
 		}
@@ -220,6 +232,11 @@ func LoginSubmit(services *service.Services) http.HandlerFunc {
 			return
 		}
 
+		if err := services.User.SetSession(r.Context(), user, session); err != nil {
+			InternalServerError(w, r, err)
+			return
+		}
+
 		SetSession(w, session)
 
 		http.Redirect(w, r, yapp.RouteHome, http.StatusMovedPermanently)
@@ -250,6 +267,11 @@ func RegisterSubmit(services *service.Services) http.HandlerFunc {
 
 		session, err := services.Session.Issue(r.Context(), user)
 		if err != nil {
+			InternalServerError(w, r, err)
+			return
+		}
+
+		if err := services.User.SetSession(r.Context(), user, session); err != nil {
 			InternalServerError(w, r, err)
 			return
 		}

@@ -277,6 +277,25 @@ func (us *UserService) Update(ctx context.Context, user *User) (*User, error) {
 	return nil, ErrNotImplemented
 }
 
+func (us *UserService) SetSession(ctx context.Context, user *User, session *Session) error {
+	var token string
+	if session != nil {
+		token = session.Token
+	}
+
+	_, err := us.queries.UpdateUserSession(ctx, queries.UpdateUserSessionParams{
+		CurrentSession: token,
+		ID:             user.ID,
+	})
+	if err != nil {
+		return fmt.Errorf("set user session to new session: %w", err)
+	}
+
+	user.CurrentSession = token
+
+	return nil
+}
+
 func (us *UserService) Authenticate(ctx context.Context, details *UserLogin) (*User, error) {
 	errs := make([]error, 0)
 	if details.Username == "" {
@@ -375,16 +394,16 @@ func (ss *SessionService) Issue(ctx context.Context, user *User) (*Session, erro
 		return nil, fmt.Errorf("IssueSession: %w", err)
 	}
 
-	_, err = ss.queries.UpdateUserSession(ctx, queries.UpdateUserSessionParams{
-		CurrentSession: rawSession.Token,
-		ID:             user.ID,
-	})
-	if err != nil {
-		return nil, fmt.Errorf("set user session to new session: %w", err)
-	}
-
-	user.CurrentSession = rawSession.Token
-
+	// _, err = ss.queries.UpdateUserSession(ctx, queries.UpdateUserSessionParams{
+	// 	CurrentSession: rawSession.Token,
+	// 	ID:             user.ID,
+	// })
+	// if err != nil {
+	// 	return nil, fmt.Errorf("set user session to new session: %w", err)
+	// }
+	//
+	// user.CurrentSession = rawSession.Token
+	//
 	session := loadSession(rawSession)
 
 	return &session, nil
@@ -428,18 +447,18 @@ func (ss *SessionService) EnforceExpiry(ctx context.Context, session *Session) e
 }
 
 func (ss *SessionService) Expire(ctx context.Context, session *Session) error {
-	_, err := ss.queries.UpdateUserSession(ctx, queries.UpdateUserSessionParams{
-		CurrentSession: "",
-		ID:             session.OwnerID,
-	})
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return fmt.Errorf("set user session to empty: %w", err)
-	}
-	if errors.Is(err, sql.ErrNoRows) {
-		return ErrUserNotExist
-	}
-
-	err = ss.queries.ExpireSession(ctx, session.Token)
+	// _, err := ss.queries.UpdateUserSession(ctx, queries.UpdateUserSessionParams{
+	// 	CurrentSession: "",
+	// 	ID:             session.OwnerID,
+	// })
+	// if err != nil && !errors.Is(err, sql.ErrNoRows) {
+	// 	return fmt.Errorf("set user session to empty: %w", err)
+	// }
+	// if errors.Is(err, sql.ErrNoRows) {
+	// 	return ErrUserNotExist
+	// }
+	//
+	err := ss.queries.ExpireSession(ctx, session.Token)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return fmt.Errorf("ExpireSession query: %w", err)
 	}
