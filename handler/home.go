@@ -13,7 +13,7 @@ func HomePage(services *service.Services) http.HandlerFunc {
 			return
 		}
 		if session == nil {
-			SafeRender(w, ui.HomePage(ui.SessionProps{}))
+			ui.SafeRender(w, ui.HomePage(ui.SessionProps{}))
 			return
 		}
 
@@ -24,6 +24,6 @@ func HomePage(services *service.Services) http.HandlerFunc {
 		}
 
 		props := ui.FromUser(user)
-		SafeRender(w, ui.HomePage(props))
+		ui.SafeRender(w, ui.HomePage(props))
 	}
 }

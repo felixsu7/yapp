@@ -57,7 +57,7 @@ func ViewPost(services *service.Services) http.HandlerFunc {
 			return
 		}
 
-		SafeRender(w, ui.PostPage(currentUserProps, ui.FromPost(author, post)))
+		ui.SafeRender(w, ui.PostPage(currentUserProps, ui.FromPost(author, post)))
 	}
 }
 
@@ -74,7 +74,7 @@ func ViewNewPost(services *service.Services) http.HandlerFunc {
 			return
 		}
 
-		SafeRender(w, ui.NewPostPage(ui.FromUser(user)))
+		ui.SafeRender(w, ui.NewPostPage(ui.FromUser(user)))
 	}
 }
 
@@ -140,7 +140,7 @@ func ViewPostList(services *service.Services) http.HandlerFunc {
 
 		c := ui.PostList(currentUserProps, arguments, pageIdx, int(math.Ceil(float64(maxIndex)/10)))
 
-		SafeRender(w, c)
+		ui.SafeRender(w, c)
 	}
 }
 

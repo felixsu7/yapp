@@ -3,12 +3,20 @@ package ui
 
 import (
 	"html"
+	"io"
+	"log/slog"
 	"strings"
 	"yapp"
 
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )
+
+func SafeRender(w io.Writer, node Node) {
+	if err := node.Render(w); err != nil {
+		slog.Error("error while rendering", "err", err)
+	}
+}
 
 func title(title string) Node {
 	return TitleEl(Text(title))
