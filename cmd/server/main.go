@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
 	"io"
@@ -20,7 +19,6 @@ import (
 
 	"github.com/lmittmann/tint"
 	_ "github.com/mattn/go-sqlite3"
-	migrate "github.com/rubenv/sql-migrate"
 )
 
 // No need to abstruct this into many smaller functions.
@@ -35,20 +33,20 @@ func main() {
 	must(err)
 	slog.SetDefault(logger)
 
-	db, err := sql.Open(config.Database.Driver, config.Database.Source)
-	must(err)
-
-	times, err := migrate.Exec(db, config.Database.Driver, yapp.Migrations(), migrate.Up)
-	must(err)
-	slog.Info("Applied migrations!", slog.Int("migrations", times))
-	must(db.Ping())
+	// db, err := sql.Open(config.Database.Driver, config.Database.Source)
+	// must(err)
+	//
+	// times, err := migrate.Exec(db, config.Database.Driver, yapp.Migrations(), migrate.Up)
+	// must(err)
+	// slog.Info("Applied migrations!", slog.Int("migrations", times))
+	// must(db.Ping())
 
 	// TODO TEMPORARY
 	services := &service.Services{
 		User:    service.NewUserService(datalayer.NewInMemUserDataLayer(), config),
-		Session: service.NewSessionService(db, config),
+		Session: service.NewSessionService(datalayer.NewInMemSessionDataLayer(), config),
 		Post:    service.NewPostService(datalayer.NewInMemPostDataLayer(), config),
-		Board:   service.NewBoardService(db, config),
+		Board:   service.NewBoardService(datalayer.NewInMemBoardDataLayer(), config),
 		Config:  config,
 	}
 

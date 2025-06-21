@@ -72,6 +72,10 @@ func usernameField(errs error) TextField {
 		footer = append(footer, errorSubscript("Username Has Already Been Used"))
 		classes = "is-danger"
 	}
+	if errors.Is(errs, service.ErrIncorrectCredentials) {
+		footer = append(footer, errorSubscript("Incorrect Credentials"))
+		classes = "is-danger"
+	}
 	if errors.Is(errs, service.ErrInvalidUsername) {
 		footer = append(footer, errorSubscript("Invalid Username"))
 		classes = "is-danger"

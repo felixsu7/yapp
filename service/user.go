@@ -129,7 +129,7 @@ func NewUserService(dl UserDataLayer, config *yapp.Config) *UserService {
 	}
 }
 
-func (us *UserService) CheckUsed(ctx context.Context, details *UserRegisterForm) error {
+func (us *UserService) checkUsed(ctx context.Context, details *UserRegisterForm) error {
 	errs := make([]error, 0)
 
 	_, err := us.GetByUsername(ctx, details.Username)
@@ -167,7 +167,7 @@ func (us *UserService) Create(ctx context.Context, details *UserRegisterForm) (*
 		return nil, err
 	}
 
-	if err := us.CheckUsed(ctx, details); err != nil {
+	if err := us.checkUsed(ctx, details); err != nil {
 		return nil, err
 	}
 

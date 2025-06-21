@@ -2,13 +2,11 @@ package service
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
 	"time"
 
 	"yapp"
-	"yapp/service/datalayer/queries"
 )
 
 type Session struct {
@@ -16,37 +14,62 @@ type Session struct {
 	OwnerID int64
 	Issued  time.Time
 	Expires time.Time
+	Expired bool
 }
 
-func loadSession(rawSession queries.Session) Session {
-	return Session{
-		Token:   rawSession.Token,
-		OwnerID: rawSession.OwnerID,
-		Issued:  rawSession.IssuedAt,
-		Expires: rawSession.ExpiresAt,
+type CreateSessionParams struct {
+	Token   string
+	Issued  time.Time
+	Expiry  time.Time
+	OwnerId int64
+}
+
+type SessionQuery struct {
+	Token   string
+	OwnerId int64
+	Expired bool
+
+	Limit  int
+	Offset int
+
+	Count bool
+}
+
+type SessionQueryResult struct {
+	Sessions []*Session
+	Count    int
+}
+
+func (r SessionQueryResult) One() *Session {
+	if len(r.Sessions) == 0 {
+		return nil
 	}
+
+	return r.Sessions[0]
+}
+
+type SessionDataLayer interface {
+	Create(ctx context.Context, details *CreateSessionParams) (*Session, error)
+	Query(ctx context.Context, query *SessionQuery) (*SessionQueryResult, error)
+	Update(ctx context.Context, oldSession *Session, newSession *Session) (*Session, error)
 }
 
 type SessionService struct {
-	queries *queries.Queries
-	db      *sql.DB
-	config  *yapp.Config
-	cache   map[string]*Session
+	dl     SessionDataLayer
+	config *yapp.Config
 }
 
-func NewSessionService(db *sql.DB, config *yapp.Config) *SessionService {
+func NewSessionService(dl SessionDataLayer, config *yapp.Config) *SessionService {
 	return &SessionService{
-		queries: queries.New(db),
-		db:      db,
-		config:  config,
-		cache:   make(map[string]*Session),
+		dl:     dl,
+		config: config,
 	}
 }
 
 func (ss *SessionService) Issue(ctx context.Context, user *User) (*Session, error) {
 	if user.CurrentSession != "" {
-		_, err := ss.queries.GetSessionByToken(ctx, user.CurrentSession)
-		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		_, err := ss.dl.Query(ctx, &SessionQuery{Token: user.CurrentSession})
+		if err != nil && !errors.Is(err, ErrSessionNotExist) {
 			return nil, fmt.Errorf("determine if user has session: %w", err)
 		}
 		if err == nil {
@@ -57,49 +80,46 @@ func (ss *SessionService) Issue(ctx context.Context, user *User) (*Session, erro
 	issuedAt := time.Now()
 	expiresAt := issuedAt.Add(ss.config.Sessions.ExpirationDuration)
 	token := newToken()
-	identifiers := make([]byte, 0)
 
-	rawSession, err := ss.queries.IssueSession(ctx, queries.IssueSessionParams{
-		Token:       token,
-		IssuedAt:    issuedAt,
-		ExpiresAt:   expiresAt,
-		OwnerID:     user.ID,
-		Identifiers: identifiers,
+	session, err := ss.dl.Create(ctx, &CreateSessionParams{
+		Token:   token,
+		Issued:  issuedAt,
+		Expiry:  expiresAt,
+		OwnerId: user.ID,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("IssueSession: %w", err)
 	}
 
-	session := loadSession(rawSession)
-
-	return &session, nil
+	return session, nil
 }
 
 func (ss *SessionService) GetByToken(ctx context.Context, token string) (*Session, error) {
 	if token == "" {
 		return nil, ErrNotLoggedIn
 	}
-	rawSession, err := ss.queries.GetSessionByToken(ctx, token)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+	query, err := ss.dl.Query(ctx, &SessionQuery{Token: token})
+	if err != nil && !errors.Is(err, ErrSessionNotExist) {
 		return nil, fmt.Errorf("GetByToken: %w", err)
 	}
-	if errors.Is(err, sql.ErrNoRows) {
+	if errors.Is(err, ErrSessionNotExist) || query.Count == 0 {
 		return nil, ErrSessionNotExist
 	}
 
-	if rawSession.Expired {
+	session := query.One()
+
+	if session.Expired {
 		return nil, ErrSessionExpired
 	}
 
-	session := loadSession(rawSession)
-	if err := ss.EnforceExpiry(ctx, &session); err != nil {
+	if err := ss.EnforceExpiry(ctx, session); err != nil {
 		if errors.Is(err, ErrSessionExpired) {
 			return nil, fmt.Errorf("session was already expired: %w", err)
 		}
 		return nil, fmt.Errorf("enforcing expiry on GetByToken: %w", err)
 	}
 
-	return &session, nil
+	return session, nil
 }
 
 func (ss *SessionService) EnforceExpiry(ctx context.Context, session *Session) error {
@@ -114,13 +134,22 @@ func (ss *SessionService) EnforceExpiry(ctx context.Context, session *Session) e
 }
 
 func (ss *SessionService) Expire(ctx context.Context, session *Session) error {
-	err := ss.queries.ExpireSession(ctx, session.Token)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+	newSession := &Session{
+		Token:   session.Token,
+		OwnerID: session.OwnerID,
+		Issued:  session.Issued,
+		Expires: session.Expires,
+		Expired: true,
+	}
+	_, err := ss.dl.Update(ctx, session, newSession)
+	if err != nil && !errors.Is(err, ErrSessionNotExist) {
 		return fmt.Errorf("ExpireSession query: %w", err)
 	}
-	if errors.Is(err, sql.ErrNoRows) {
+	if errors.Is(err, ErrSessionNotExist) {
 		return ErrSessionNotExist
 	}
+
+	session.Expired = true
 
 	return nil
 }

@@ -1,18 +1,14 @@
 package tests
 
 import (
-	"database/sql"
-	"log/slog"
 	"net/http"
 	"testing"
 
-	"yapp"
 	"yapp/handler"
 	"yapp/service"
 	"yapp/service/datalayer"
 
 	"github.com/jaswdr/faker/v2"
-	migrate "github.com/rubenv/sql-migrate"
 )
 
 const testSeed = 123456789
@@ -22,29 +18,29 @@ func TestLoad(t *testing.T) {
 
 	cfg := helperConfig()
 	// cfg.Database.Source = "file:yapp.db?cache=shared&_fk=1"
-
-	db, err := sql.Open(cfg.Database.Driver, cfg.Database.Source)
-	if err != nil {
-		panic(err)
-	}
-
-	times, err := migrate.Exec(db, cfg.Database.Driver, yapp.Migrations(), migrate.Up)
-	if err != nil {
-		panic(err)
-	}
-
-	slog.Info("Applied migrations!", slog.Int("migrations", times))
-	if err := db.Ping(); err != nil {
-		panic(err)
-	}
+	//
+	// db, err := sql.Open(cfg.Database.Driver, cfg.Database.Source)
+	// if err != nil {
+	// 	panic(err)
+	// }
+	//
+	// times, err := migrate.Exec(db, cfg.Database.Driver, yapp.Migrations(), migrate.Up)
+	// if err != nil {
+	// 	panic(err)
+	// }
+	//
+	// slog.Info("Applied migrations!", slog.Int("migrations", times))
+	// if err := db.Ping(); err != nil {
+	// 	panic(err)
+	// }
 
 	userDatalayer := datalayer.NewInMemUserDataLayer()
 
 	services := &service.Services{
 		User:    service.NewUserService(userDatalayer, cfg),
-		Session: service.NewSessionService(db, cfg),
+		Session: service.NewSessionService(datalayer.NewInMemSessionDataLayer(), cfg),
 		Post:    service.NewPostService(datalayer.NewInMemPostDataLayer(), cfg),
-		Board:   service.NewBoardService(db, cfg),
+		Board:   service.NewBoardService(datalayer.NewInMemBoardDataLayer(), cfg),
 		Config:  cfg,
 	}
 

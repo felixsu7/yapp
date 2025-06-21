@@ -1,10 +1,9 @@
 package service
 
 import (
-	"database/sql"
+	"context"
 
 	"yapp"
-	"yapp/service/datalayer/queries"
 )
 
 type Board struct {
@@ -14,19 +13,54 @@ type Board struct {
 	Category    string
 }
 
-type BoardService struct {
-	queries *queries.Queries
-	db      *sql.DB
-	config  *yapp.Config
-	cache   map[string]*Board
+type CreateBoardParams struct {
+	Id          string
+	Name        string
+	Description string
+	Category    string
 }
 
-func NewBoardService(db *sql.DB, config *yapp.Config) *BoardService {
+type BoardQuery struct {
+	BoardId  string
+	Category string
+
+	Limit  int
+	Offset int
+
+	SearchName        string
+	SearchDescription string
+
+	Count bool
+}
+
+type BoardQueryResult struct {
+	Boards []*Board
+	Count  int
+}
+
+func (r BoardQueryResult) One() *Board {
+	if len(r.Boards) == 0 {
+		return nil
+	}
+
+	return r.Boards[0]
+}
+
+type BoardDataLayer interface {
+	Create(ctx context.Context, details *CreateBoardParams) (*Board, error)
+	Query(ctx context.Context, query *BoardQuery) (*BoardQueryResult, error)
+	Update(ctx context.Context, oldBoard *Board, newBoard *Board) (*Board, error)
+}
+
+type BoardService struct {
+	dl     BoardDataLayer
+	config *yapp.Config
+}
+
+func NewBoardService(dl BoardDataLayer, config *yapp.Config) *BoardService {
 	return &BoardService{
-		queries: queries.New(db),
-		db:      db,
-		config:  config,
-		cache:   make(map[string]*Board),
+		dl:     dl,
+		config: config,
 	}
 }
 

@@ -174,6 +174,135 @@ func (dl *InMemUserDataLayer) Update(ctx context.Context, oldUser *service.User,
 	return newUser, nil
 }
 
+type InMemSessionDataLayer struct {
+	sessions map[string]*service.Session
+
+	mu sync.RWMutex
+}
+
+func NewInMemSessionDataLayer() *InMemSessionDataLayer {
+	return &InMemSessionDataLayer{
+		sessions: make(map[string]*service.Session),
+	}
+}
+
+func (dl *InMemSessionDataLayer) Create(ctx context.Context, details *service.CreateSessionParams) (*service.Session, error) {
+	dl.mu.Lock()
+	defer dl.mu.Unlock()
+
+	session := &service.Session{
+		Token:   details.Token,
+		OwnerID: details.OwnerId,
+		Issued:  details.Issued,
+		Expires: details.Expiry,
+		Expired: false,
+	}
+
+	dl.sessions[session.Token] = session
+
+	return session, nil
+}
+
+func checkSession(session *service.Session, query *service.SessionQuery) bool {
+	if query.Token != "" && session.Token != query.Token {
+		return false
+	}
+
+	if query.OwnerId != 0 && session.OwnerID != query.OwnerId {
+		return false
+	}
+
+	if session.Expired != query.Expired {
+		return false
+	}
+
+	return true
+}
+
+func (dl *InMemSessionDataLayer) Query(ctx context.Context, query *service.SessionQuery) (*service.SessionQueryResult, error) {
+	dl.mu.RLock()
+	defer dl.mu.RUnlock()
+
+	if query.Token != "" {
+		session, exists := dl.sessions[query.Token]
+		if !exists {
+			return nil, service.ErrSessionNotExist
+		}
+		if !checkSession(session, query) {
+			return &service.SessionQueryResult{}, nil
+		}
+		return &service.SessionQueryResult{
+			Sessions: []*service.Session{session},
+			Count:    1,
+		}, nil
+	}
+
+	sessions := make([]*service.Session, 0, query.Limit)
+	var offsetCounter int
+	for _, session := range dl.sessions {
+		if !checkSession(session, query) {
+			continue
+		}
+
+		if offsetCounter >= query.Offset {
+			sessions = append(sessions, session)
+		}
+		offsetCounter++
+
+		if query.Limit != 0 && len(sessions) >= query.Limit {
+			break
+		}
+	}
+
+	result := service.SessionQueryResult{
+		Count: len(sessions),
+	}
+
+	if !query.Count {
+		result.Sessions = sessions
+	}
+
+	return &result, nil
+}
+
+func (dl *InMemSessionDataLayer) Update(ctx context.Context, oldSession *service.Session, newSession *service.Session) (*service.Session, error) {
+	dl.mu.Lock()
+	defer dl.mu.Unlock()
+
+	if oldSession.Token != newSession.Token {
+		return nil, service.ErrCannotChangeDataId
+	}
+
+	existing, exists := dl.sessions[oldSession.Token]
+	if !exists {
+		return nil, service.ErrSessionNotExist
+	}
+
+	if existing.Token != oldSession.Token {
+		return nil, service.ErrExistingAndOldDataMismatch
+	}
+
+	if existing.OwnerID != oldSession.OwnerID {
+		return nil, service.ErrExistingAndOldDataMismatch
+	}
+
+	if existing.Expired != oldSession.Expired {
+		return nil, service.ErrExistingAndOldDataMismatch
+	}
+
+	if !existing.Issued.Equal(oldSession.Issued) {
+		return nil, service.ErrExistingAndOldDataMismatch
+	}
+
+	if !existing.Expires.Equal(oldSession.Expires) {
+		return nil, service.ErrExistingAndOldDataMismatch
+	}
+
+	dl.sessions[newSession.Token] = newSession
+
+	return newSession, nil
+}
+
 type InMemPostDataLayer struct {
 	posts   map[int64]*service.Post
 	counter int64
@@ -327,4 +456,26 @@ func (dl *InMemPostDataLayer) Update(ctx context.Context, oldPost *service.Post,
 	dl.posts[newPost.ID] = newPost
 
 	return newPost, nil
+}
+
+type InMemBoardDataLayer struct {
+	boards map[string]*service.Board
+}
+
+func NewInMemBoardDataLayer() *InMemBoardDataLayer {
+	return &InMemBoardDataLayer{
+		boards: make(map[string]*service.Board),
+	}
+}
+
+func (inmemboarddatalayer *InMemBoardDataLayer) Create(ctx context.Context, details *service.CreateBoardParams) (*service.Board, error) {
+	panic("not implemented") // TODO: Implement
+}
+
+func (inmemboarddatalayer *InMemBoardDataLayer) Query(ctx context.Context, query *service.BoardQuery) (*service.BoardQueryResult, error) {
+	panic("not implemented") // TODO: Implement
+}
+
+func (inmemboarddatalayer *InMemBoardDataLayer) Update(ctx context.Context, oldBoard *service.Board, newBoard *service.Board) (*service.Board, error) {
+	panic("not implemented") // TODO: Implement
 }
