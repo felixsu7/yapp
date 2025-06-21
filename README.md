@@ -2,10 +2,10 @@
 
 A bulletin board with messaging features.
 
-- Built with HTMX and Alpine.js on the frontend.
-- Bob as the "ORM".
+- HTMX and Alpine.js on the frontend.
+- Supports multiple data stores, currently in-memory and Sqlite3 data store is implemented.
 - Gomponents as the templating engine.
-- The standard net/http (albeit i built custom handlers on the top of it) as the "web framework".
+- The standard net/http as the "web framework".
 
 # Building
 
@@ -15,5 +15,5 @@ Then just `go run ./cmd/server`, or `go tool air` or `make` for live reloading.
 
 # Credits
 
-* [Original Icon](https://www.svgrepo.com/svg/449604/bulletin-board) (used the site's editor for customization)
-* [Favicon Converter](https://favicon.io/favicon-converter)
+- [Original Icon](https://www.svgrepo.com/svg/449604/bulletin-board) (used the site's editor for customization)
+- [Favicon Converter](https://favicon.io/favicon-converter)

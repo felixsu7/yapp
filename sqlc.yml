@@ -1,9 +1,9 @@
 version: "2"
 sql:
   - engine: "sqlite"
-    queries: "service/queries.sql"
-    schema: "migrations/sqlite"
+    queries: "service/datalayer/queries.sql"
+    schema: "service/datalayer/migrations/sqlite"
     gen:
       go:
         package: "queries"
-        out: "queries"
+        out: "service/datalayer/queries"

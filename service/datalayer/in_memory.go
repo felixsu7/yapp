@@ -1,4 +1,4 @@
-package service
+package datalayer
 
 import (
 	"bytes"
@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"yapp/service"
 )
 
 var (
@@ -15,7 +16,7 @@ var (
 )
 
 type InMemPostService struct {
-	posts   map[int64]*Post
+	posts   map[int64]*service.Post
 	counter int64
 
 	mu sync.RWMutex
@@ -23,17 +24,17 @@ type InMemPostService struct {
 
 func NewInMemPostService() *InMemPostService {
 	return &InMemPostService{
-		posts: make(map[int64]*Post),
+		posts: make(map[int64]*service.Post),
 	}
 }
 
-func (ps *InMemPostService) Create(ctx context.Context, details *CreatePostParams) (*Post, error) {
+func (ps *InMemPostService) Create(ctx context.Context, details *service.CreatePostParams) (*service.Post, error) {
 	ps.mu.Lock()
 	defer ps.mu.Unlock()
 
 	ps.counter++
 
-	post := Post{
+	post := service.Post{
 		ID:       ps.counter,
 		Content:  details.Content,
 		Posted:   time.Now(),
@@ -45,7 +46,7 @@ func (ps *InMemPostService) Create(ctx context.Context, details *CreatePostParam
 	return &post, nil
 }
 
-func checkPost(post *Post, query *PostQuery) bool {
+func checkPost(post *service.Post, query *service.PostQuery) bool {
 	if query.PostId != 0 && post.ID != query.PostId {
 		return false
 	}
@@ -78,30 +79,29 @@ func checkPost(post *Post, query *PostQuery) bool {
 	return true
 }
 
-func (ps *InMemPostService) Query(ctx context.Context, query *PostQuery) (*PostQueryResult, error) {
+func (ps *InMemPostService) Query(ctx context.Context, query *service.PostQuery) (*service.PostQueryResult, error) {
 	ps.mu.RLock()
 	defer ps.mu.RUnlock()
 
 	if query.PostId != 0 {
 		post, exists := ps.posts[query.PostId]
 		if !exists {
-			return nil, ErrPostNotFound
+			return nil, service.ErrPostNotFound
 		}
 		if !checkPost(post, query) {
-			return &PostQueryResult{}, nil
+			return &service.PostQueryResult{}, nil
 		}
-		return &PostQueryResult{
-			Posts: []*Post{post},
+		return &service.PostQueryResult{
+			Posts: []*service.Post{post},
 			Count: 1,
 		}, nil
 	}
 
-	posts := make([]*Post, 0)
+	posts := make([]*service.Post, 0)
 	var offsetCounter int
 	counter := int64(1)
 	var existingPostsCounter int
 	for existingPostsCounter < len(ps.posts) {
-
 		post, exists := ps.posts[counter]
 		if !exists {
 			continue
@@ -123,7 +123,7 @@ func (ps *InMemPostService) Query(ctx context.Context, query *PostQuery) (*PostQ
 		counter++
 	}
 
-	result := PostQueryResult{
+	result := service.PostQueryResult{
 		Count: len(posts),
 	}
 
@@ -134,7 +134,7 @@ func (ps *InMemPostService) Query(ctx context.Context, query *PostQuery) (*PostQ
 	return &result, nil
 }
 
-func (ps *InMemPostService) Update(ctx context.Context, oldPost *Post, newPost *Post) (*Post, error) {
+func (ps *InMemPostService) Update(ctx context.Context, oldPost *service.Post, newPost *service.Post) (*service.Post, error) {
 	ps.mu.Lock()
 	defer ps.mu.Unlock()
 
@@ -144,7 +144,7 @@ func (ps *InMemPostService) Update(ctx context.Context, oldPost *Post, newPost *
 
 	existingPost, exists := ps.posts[oldPost.ID]
 	if !exists {
-		return nil, ErrPostNotFound
+		return nil, service.ErrPostNotFound
 	}
 
 	if existingPost.ID != oldPost.ID {

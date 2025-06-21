@@ -2,7 +2,8 @@ package service
 
 import (
 	"database/sql"
-	"yapp/queries"
+	"yapp"
+	"yapp/service/datalayer/queries"
 )
 
 type Board struct {
@@ -15,17 +16,17 @@ type Board struct {
 type BoardService struct {
 	queries *queries.Queries
 	db      *sql.DB
-	config  *Config
+	config  *yapp.Config
 	cache   map[string]*Board
 }
 
-func NewBoardService(db *sql.DB, config *Config) (*BoardService, error) {
+func NewBoardService(db *sql.DB, config *yapp.Config) *BoardService {
 	return &BoardService{
 		queries: queries.New(db),
 		db:      db,
 		config:  config,
 		cache:   make(map[string]*Board),
-	}, nil
+	}
 }
 
 func (bs *BoardService) Close() error {

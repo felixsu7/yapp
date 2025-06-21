@@ -7,7 +7,8 @@ import (
 	"fmt"
 	"net/mail"
 	"time"
-	"yapp/queries"
+	"yapp"
+	"yapp/service/datalayer/queries"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -47,13 +48,13 @@ func loadUser(rawUser queries.User) User {
 type UserService struct {
 	queries *queries.Queries
 	db      *sql.DB
-	config  *Config
+	config  *yapp.Config
 
 	cache           map[int64]*User
 	usernameMapping map[string]int64
 }
 
-func NewUserService(db *sql.DB, config *Config) (*UserService, error) {
+func NewUserService(db *sql.DB, config *yapp.Config) *UserService {
 	return &UserService{
 		queries: queries.New(db),
 		db:      db,
@@ -61,7 +62,7 @@ func NewUserService(db *sql.DB, config *Config) (*UserService, error) {
 
 		cache:           make(map[int64]*User),
 		usernameMapping: make(map[string]int64),
-	}, nil
+	}
 }
 
 type CreateUserParams struct {
@@ -71,7 +72,7 @@ type CreateUserParams struct {
 	DisplayName       string
 }
 
-func (details CreateUserParams) Validate(config *Config) error {
+func (details CreateUserParams) Validate(config *yapp.Config) error {
 	errs := make([]error, 0)
 	if details.Username == "" {
 		errs = append(errs, ErrUsernameFieldNotFilled)

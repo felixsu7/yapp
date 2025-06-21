@@ -8,6 +8,7 @@ import (
 	"yapp"
 	"yapp/handler"
 	"yapp/service"
+	"yapp/service/datalayer"
 
 	"github.com/jaswdr/faker/v2"
 	migrate "github.com/rubenv/sql-migrate"
@@ -36,9 +37,12 @@ func TestLoad(t *testing.T) {
 		panic(err)
 	}
 
-	services, err := service.New(db, cfg)
-	if err != nil {
-		panic(err)
+	services := &service.Services{
+		User:    service.NewUserService(db, cfg),
+		Session: service.NewSessionService(db, cfg),
+		Post:    service.NewPostService(datalayer.NewInMemPostService(), cfg),
+		Board:   service.NewBoardService(db, cfg),
+		Config:  cfg,
 	}
 
 	mux := http.NewServeMux()

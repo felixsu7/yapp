@@ -1,6 +1,6 @@
 module yapp
 
-go 1.24.2
+go 1.24.4
 
 require (
 	github.com/gkampitakis/go-snaps v0.5.13

@@ -453,7 +453,8 @@ func (q *Queries) PaginateNewestPosts(ctx context.Context, arg PaginateNewestPos
 }
 
 const postCount = `-- name: PostCount :one
-SELECT count(board_id) FROM posts WHERE board_id = ?
+SELECT count(board_id) FROM posts
+WHERE board_id = ?
 `
 
 func (q *Queries) PostCount(ctx context.Context, boardID string) (int64, error) {

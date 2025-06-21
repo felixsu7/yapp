@@ -15,6 +15,7 @@ import (
 	"yapp"
 	"yapp/handler"
 	"yapp/service"
+	"yapp/service/datalayer"
 
 	"github.com/lmittmann/tint"
 	_ "github.com/mattn/go-sqlite3"
@@ -26,7 +27,7 @@ import (
 //nolint:funlen
 func main() {
 	configFilename, _ := os.LookupEnv("YAPP_CONFIG")
-	config, err := service.LoadConfig(configFilename)
+	config, err := yapp.LoadConfig(configFilename)
 	must(err)
 
 	logger, err := newLogger(config.Logger.Level, config.Logger.File)
@@ -41,8 +42,14 @@ func main() {
 	slog.Info("Applied migrations!", slog.Int("migrations", times))
 	must(db.Ping())
 
-	services, err := service.New(db, config)
-	must(err)
+	// TODO TEMPORARY
+	services := &service.Services{
+		User:    service.NewUserService(db, config),
+		Session: service.NewSessionService(db, config),
+		Post:    service.NewPostService(datalayer.NewInMemPostService(), config),
+		Board:   service.NewBoardService(db, config),
+		Config:  config,
+	}
 
 	mux := http.NewServeMux()
 	handler.Install(mux, services)

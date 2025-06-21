@@ -5,7 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"time"
-	"yapp/queries"
+	"yapp"
+	"yapp/service/datalayer/queries"
 )
 
 type Post struct {
@@ -59,7 +60,7 @@ type PostDataLayer interface {
 }
 
 type PostService struct {
-	config *Config
+	config *yapp.Config
 	data   PostDataLayer
 }
 
@@ -73,11 +74,11 @@ func loadPost(rawPost queries.Post) Post {
 	}
 }
 
-func NewPostService(data PostDataLayer, config *Config) (*PostService, error) {
+func NewPostService(data PostDataLayer, config *yapp.Config) *PostService {
 	return &PostService{
 		config: config,
 		data:   data,
-	}, nil
+	}
 }
 
 func (ps *PostService) NewPost(ctx context.Context, author *User, post *CreatePostParams) (*Post, error) {

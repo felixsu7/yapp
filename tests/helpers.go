@@ -12,6 +12,7 @@ import (
 	"yapp"
 	"yapp/handler"
 	"yapp/service"
+	"yapp/service/datalayer"
 
 	"github.com/gkampitakis/go-snaps/snaps"
 	migrate "github.com/rubenv/sql-migrate"
@@ -44,9 +45,12 @@ func helperNewRouter(t *testing.T) http.Handler {
 		panic(err)
 	}
 
-	services, err := service.New(db, cfg)
-	if err != nil {
-		panic(err)
+	services := &service.Services{
+		User:    service.NewUserService(db, cfg),
+		Session: service.NewSessionService(db, cfg),
+		Post:    service.NewPostService(datalayer.NewInMemPostService(), cfg),
+		Board:   service.NewBoardService(db, cfg),
+		Config:  cfg,
 	}
 
 	mux := http.NewServeMux()
@@ -59,10 +63,10 @@ func helperSnapConfig(name string) *snaps.Config {
 	return snaps.WithConfig(snaps.Filename(name), snaps.Ext(".html"), snaps.Dir("./data"))
 }
 
-func helperConfig() *service.Config {
+func helperConfig() *yapp.Config {
 	newCounter := dbCounter.Add(1)
 	//nolint:mnd
-	return &service.Config{
+	return &yapp.Config{
 		Server: struct {
 			Address           string        "env-default:\":8080\" env:\"YAPP_ADDRESS\""
 			ReadHeaderTimeout time.Duration "env-default:\"5s\""

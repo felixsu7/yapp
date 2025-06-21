@@ -6,7 +6,7 @@ import (
 	migrate "github.com/rubenv/sql-migrate"
 )
 
-//go:embed migrations/*
+//go:embed service/datalayer/migrations/*
 var dbMigrations embed.FS
 
 //go:embed public/*
@@ -15,7 +15,7 @@ var embeddedPublic embed.FS
 func Migrations() migrate.EmbedFileSystemMigrationSource {
 	return migrate.EmbedFileSystemMigrationSource{
 		FileSystem: dbMigrations,
-		Root:       "migrations/sqlite",
+		Root:       "service/datalayer/migrations/sqlite",
 	}
 }
 

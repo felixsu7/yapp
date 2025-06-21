@@ -6,7 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"time"
-	"yapp/queries"
+	"yapp"
+	"yapp/service/datalayer/queries"
 )
 
 type Session struct {
@@ -28,17 +29,17 @@ func loadSession(rawSession queries.Session) Session {
 type SessionService struct {
 	queries *queries.Queries
 	db      *sql.DB
-	config  *Config
+	config  *yapp.Config
 	cache   map[string]*Session
 }
 
-func NewSessionService(db *sql.DB, config *Config) (*SessionService, error) {
+func NewSessionService(db *sql.DB, config *yapp.Config) *SessionService {
 	return &SessionService{
 		queries: queries.New(db),
 		db:      db,
 		config:  config,
 		cache:   make(map[string]*Session),
-	}, nil
+	}
 }
 
 func (ss *SessionService) Issue(ctx context.Context, user *User) (*Session, error) {
