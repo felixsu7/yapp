@@ -3,47 +3,206 @@ package datalayer
 import (
 	"bytes"
 	"context"
-	"errors"
 	"strings"
 	"sync"
 	"time"
+
 	"yapp/service"
 )
 
-var (
-	ErrExistingAndOldPostMismatch = errors.New("existing and old post mismatch")
-	ErrCannotChangePostId         = errors.New("cannot change post id")
-)
+type InMemUserDataLayer struct {
+	users   map[int64]*service.User
+	counter int64
 
-type InMemPostService struct {
+	mu sync.RWMutex
+}
+
+func NewInMemUserDataLayer() *InMemUserDataLayer {
+	return &InMemUserDataLayer{
+		users: make(map[int64]*service.User),
+	}
+}
+
+func (dl *InMemUserDataLayer) Create(ctx context.Context, details *service.CreateUserParams) (*service.User, error) {
+	dl.mu.Lock()
+	defer dl.mu.Unlock()
+
+	dl.counter++
+
+	user := &service.User{
+		ID:             dl.counter,
+		Username:       details.Username,
+		EmailAddress:   details.EmailAddress,
+		PasswordHash:   details.PasswordHash,
+		DisplayName:    details.DisplayName,
+		RegisteredAt:   time.Now(),
+		CurrentSession: "",
+	}
+
+	dl.users[user.ID] = user
+
+	return user, nil
+}
+
+func checkUser(user *service.User, query *service.UserQuery) bool {
+	if query.UserId != 0 && user.ID != query.UserId {
+		return false
+	}
+
+	if query.Username != "" && user.Username != query.Username {
+		return false
+	}
+
+	if query.Email != "" && user.EmailAddress != query.Email {
+		return false
+	}
+
+	if !query.RegisteredAfter.IsZero() && user.RegisteredAt.Before(query.RegisteredAfter) {
+		return false
+	}
+
+	if !query.RegisteredBefore.IsZero() && user.RegisteredAt.After(query.RegisteredBefore) {
+		return false
+	}
+
+	if query.SearchName != "" {
+		inUsername := strings.Contains(user.Username, query.SearchName)
+		inDisplayName := strings.Contains(user.DisplayName, query.SearchName)
+
+		return inUsername || inDisplayName
+	}
+
+	return true
+}
+
+func (dl *InMemUserDataLayer) Query(ctx context.Context, query *service.UserQuery) (*service.UserQueryResult, error) {
+	dl.mu.RLock()
+	defer dl.mu.RUnlock()
+
+	if query.UserId != 0 {
+		user, exists := dl.users[query.UserId]
+		if !exists {
+			return nil, service.ErrUserNotExist
+		}
+		if !checkUser(user, query) {
+			return &service.UserQueryResult{}, nil
+		}
+		return &service.UserQueryResult{
+			Users: []*service.User{user},
+			Count: 1,
+		}, nil
+	}
+
+	users := make([]*service.User, 0, query.Limit)
+	var offsetCounter int
+	counter := int64(1)
+	for range dl.counter {
+		user, exists := dl.users[counter]
+		if !exists {
+			continue
+		}
+
+		if !checkUser(user, query) {
+			continue
+		}
+
+		if offsetCounter >= query.Offset {
+			users = append(users, user)
+		}
+		offsetCounter++
+
+		if query.Limit != 0 && len(users) >= query.Limit {
+			break
+		}
+		counter++
+	}
+
+	result := service.UserQueryResult{
+		Count: len(users),
+	}
+
+	if !query.Count {
+		result.Users = users
+	}
+
+	return &result, nil
+}
+
+func (dl *InMemUserDataLayer) Update(ctx context.Context, oldUser *service.User, newUser *service.User) (*service.User, error) {
+	dl.mu.Lock()
+	defer dl.mu.Unlock()
+
+	if oldUser.ID != newUser.ID {
+		return nil, service.ErrCannotChangeDataId
+	}
+
+	existingUser, exists := dl.users[oldUser.ID]
+	if !exists {
+		return nil, service.ErrUserNotExist
+	}
+
+	if existingUser.ID != oldUser.ID {
+		return nil, service.ErrExistingAndOldDataMismatch
+	}
+
+	if existingUser.Username != oldUser.Username {
+		return nil, service.ErrExistingAndOldDataMismatch
+	}
+
+	if existingUser.EmailAddress != oldUser.EmailAddress {
+		return nil, service.ErrExistingAndOldDataMismatch
+	}
+
+	if !bytes.Equal(existingUser.PasswordHash, oldUser.PasswordHash) {
+		return nil, service.ErrExistingAndOldDataMismatch
+	}
+
+	if existingUser.DisplayName != oldUser.DisplayName {
+		return nil, service.ErrExistingAndOldDataMismatch
+	}
+
+	if !existingUser.RegisteredAt.Equal(oldUser.RegisteredAt) {
+		return nil, service.ErrExistingAndOldDataMismatch
+	}
+
+	if existingUser.CurrentSession != oldUser.CurrentSession {
+		return nil, service.ErrExistingAndOldDataMismatch
+	}
+
+	dl.users[newUser.ID] = newUser
+
+	return newUser, nil
+}
+
+type InMemPostDataLayer struct {
 	posts   map[int64]*service.Post
 	counter int64
 
 	mu sync.RWMutex
 }
 
-func NewInMemPostService() *InMemPostService {
-	return &InMemPostService{
+func NewInMemPostDataLayer() *InMemPostDataLayer {
+	return &InMemPostDataLayer{
 		posts: make(map[int64]*service.Post),
 	}
 }
 
-func (ps *InMemPostService) Create(ctx context.Context, details *service.CreatePostParams) (*service.Post, error) {
-	ps.mu.Lock()
-	defer ps.mu.Unlock()
+func (dl *InMemPostDataLayer) Create(ctx context.Context, details *service.CreatePostParams) (*service.Post, error) {
+	dl.mu.Lock()
+	defer dl.mu.Unlock()
 
-	ps.counter++
+	dl.counter++
 
-	post := service.Post{
-		ID:       ps.counter,
+	post := &service.Post{
+		ID:       dl.counter,
 		Content:  details.Content,
 		Posted:   time.Now(),
 		AuthorID: details.AuthorId,
 		BoardID:  details.BoardID,
 	}
 
-	ps.posts[post.ID] = &post
-	return &post, nil
+	dl.posts[post.ID] = post
+	return post, nil
 }
 
 func checkPost(post *service.Post, query *service.PostQuery) bool {
@@ -79,12 +238,12 @@ func checkPost(post *service.Post, query *service.PostQuery) bool {
 	return true
 }
 
-func (ps *InMemPostService) Query(ctx context.Context, query *service.PostQuery) (*service.PostQueryResult, error) {
-	ps.mu.RLock()
-	defer ps.mu.RUnlock()
+func (dl *InMemPostDataLayer) Query(ctx context.Context, query *service.PostQuery) (*service.PostQueryResult, error) {
+	dl.mu.RLock()
+	defer dl.mu.RUnlock()
 
 	if query.PostId != 0 {
-		post, exists := ps.posts[query.PostId]
+		post, exists := dl.posts[query.PostId]
 		if !exists {
 			return nil, service.ErrPostNotFound
 		}
@@ -100,13 +259,11 @@ func (ps *InMemPostService) Query(ctx context.Context, query *service.PostQuery)
 	posts := make([]*service.Post, 0)
 	var offsetCounter int
 	counter := int64(1)
-	var existingPostsCounter int
-	for existingPostsCounter < len(ps.posts) {
-		post, exists := ps.posts[counter]
+	for range dl.counter {
+		post, exists := dl.posts[counter]
 		if !exists {
 			continue
 		}
-		existingPostsCounter++
 
 		if !checkPost(post, query) {
 			continue
@@ -134,40 +291,40 @@ func (ps *InMemPostService) Query(ctx context.Context, query *service.PostQuery)
 	return &result, nil
 }
 
-func (ps *InMemPostService) Update(ctx context.Context, oldPost *service.Post, newPost *service.Post) (*service.Post, error) {
-	ps.mu.Lock()
-	defer ps.mu.Unlock()
+func (dl *InMemPostDataLayer) Update(ctx context.Context, oldPost *service.Post, newPost *service.Post) (*service.Post, error) {
+	dl.mu.Lock()
+	defer dl.mu.Unlock()
 
 	if oldPost.ID != newPost.ID {
-		return nil, ErrCannotChangePostId
+		return nil, service.ErrCannotChangeDataId
 	}
 
-	existingPost, exists := ps.posts[oldPost.ID]
+	existingPost, exists := dl.posts[oldPost.ID]
 	if !exists {
 		return nil, service.ErrPostNotFound
 	}
 
 	if existingPost.ID != oldPost.ID {
-		return nil, ErrExistingAndOldPostMismatch
+		return nil, service.ErrExistingAndOldDataMismatch
 	}
 
 	if existingPost.AuthorID != oldPost.AuthorID {
-		return nil, ErrExistingAndOldPostMismatch
+		return nil, service.ErrExistingAndOldDataMismatch
 	}
 
 	if existingPost.BoardID != oldPost.BoardID {
-		return nil, ErrExistingAndOldPostMismatch
+		return nil, service.ErrExistingAndOldDataMismatch
 	}
 
 	if !existingPost.Posted.Equal(oldPost.Posted) {
-		return nil, ErrExistingAndOldPostMismatch
+		return nil, service.ErrExistingAndOldDataMismatch
 	}
 
 	if !bytes.Equal(existingPost.Content, oldPost.Content) {
-		return nil, ErrExistingAndOldPostMismatch
+		return nil, service.ErrExistingAndOldDataMismatch
 	}
 
-	ps.posts[newPost.ID] = newPost
+	dl.posts[newPost.ID] = newPost
 
 	return newPost, nil
 }

@@ -119,7 +119,7 @@ func register(cmd *cobra.Command, args []string) {
 
 	if tokensFile != "" {
 		data := strings.Join(slices.DeleteFunc(sessionsTokens, func(s string) bool { return s == "" }), "\n")
-		file, err := os.OpenFile(tokensFile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
+		file, err := os.OpenFile(tokensFile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600) //nolint:gosec
 		if err != nil {
 			panic(err)
 		}
@@ -127,7 +127,7 @@ func register(cmd *cobra.Command, args []string) {
 		if err != nil {
 			panic(err)
 		}
-		file.Close()
+		file.Close() //nolint:gosec
 		fmt.Println("Successfully appended the tokens into", tokensFile)
 	}
 }

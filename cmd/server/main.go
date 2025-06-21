@@ -12,6 +12,7 @@ import (
 	"os/signal"
 	"strings"
 	"syscall"
+
 	"yapp"
 	"yapp/handler"
 	"yapp/service"
@@ -44,9 +45,9 @@ func main() {
 
 	// TODO TEMPORARY
 	services := &service.Services{
-		User:    service.NewUserService(db, config),
+		User:    service.NewUserService(datalayer.NewInMemUserDataLayer(), config),
 		Session: service.NewSessionService(db, config),
-		Post:    service.NewPostService(datalayer.NewInMemPostService(), config),
+		Post:    service.NewPostService(datalayer.NewInMemPostDataLayer(), config),
 		Board:   service.NewBoardService(db, config),
 		Config:  config,
 	}

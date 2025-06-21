@@ -2,6 +2,7 @@ package service
 
 import (
 	"database/sql"
+
 	"yapp"
 	"yapp/service/datalayer/queries"
 )

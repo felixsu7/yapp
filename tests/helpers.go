@@ -9,6 +9,7 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
 	"yapp"
 	"yapp/handler"
 	"yapp/service"
@@ -46,9 +47,9 @@ func helperNewRouter(t *testing.T) http.Handler {
 	}
 
 	services := &service.Services{
-		User:    service.NewUserService(db, cfg),
+		User:    service.NewUserService(datalayer.NewInMemUserDataLayer(), cfg),
 		Session: service.NewSessionService(db, cfg),
-		Post:    service.NewPostService(datalayer.NewInMemPostService(), cfg),
+		Post:    service.NewPostService(datalayer.NewInMemPostDataLayer(), cfg),
 		Board:   service.NewBoardService(db, cfg),
 		Config:  cfg,
 	}

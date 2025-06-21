@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 	"testing"
+
 	"yapp"
 	"yapp/handler"
 	"yapp/service"
@@ -37,10 +38,12 @@ func TestLoad(t *testing.T) {
 		panic(err)
 	}
 
+	userDatalayer := datalayer.NewInMemUserDataLayer()
+
 	services := &service.Services{
-		User:    service.NewUserService(db, cfg),
+		User:    service.NewUserService(userDatalayer, cfg),
 		Session: service.NewSessionService(db, cfg),
-		Post:    service.NewPostService(datalayer.NewInMemPostService(), cfg),
+		Post:    service.NewPostService(datalayer.NewInMemPostDataLayer(), cfg),
 		Board:   service.NewBoardService(db, cfg),
 		Config:  cfg,
 	}
@@ -56,13 +59,12 @@ func TestLoad(t *testing.T) {
 	for i := range users {
 		person := tf.Person()
 		register := &service.CreateUserParams{
-			Username:          person.FirstName(),
-			EmailAddress:      tf.Internet().Email(),
-			PlaintextPassword: "password123",
-			DisplayName:       person.Name(),
+			Username:     person.FirstName(),
+			EmailAddress: tf.Internet().Email(),
+			DisplayName:  person.Name(),
 		}
 
-		user, err := services.User.Create(t.Context(), register)
+		user, err := userDatalayer.Create(t.Context(), register)
 		if err != nil {
 			panic(err)
 		}

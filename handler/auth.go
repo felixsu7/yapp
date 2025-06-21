@@ -3,6 +3,7 @@ package handler
 import (
 	"errors"
 	"net/http"
+
 	"yapp"
 	"yapp/handler/ui"
 	"yapp/service"
@@ -118,7 +119,7 @@ func RegisterSubmit(services *service.Services) http.HandlerFunc {
 			return
 		}
 
-		user, err := services.User.Create(r.Context(), &service.CreateUserParams{
+		user, err := services.User.Create(r.Context(), &service.UserRegisterForm{
 			Username:          r.FormValue("username"),
 			PlaintextPassword: r.FormValue("password"),
 			EmailAddress:      r.FormValue("email"),

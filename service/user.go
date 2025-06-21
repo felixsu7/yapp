@@ -2,13 +2,12 @@ package service
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
 	"net/mail"
 	"time"
+
 	"yapp"
-	"yapp/service/datalayer/queries"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -23,56 +22,21 @@ type User struct {
 	CurrentSession string
 }
 
-func loadUser(rawUser queries.User) User {
-	var currentSession string
-	switch rawUser.CurrentSession.(type) {
-	case string:
-		currentSession = rawUser.CurrentSession.(string)
-	case nil:
-		currentSession = ""
-	default:
-		panic("schema error: users.current_session is not either a string or nil.")
-	}
-
-	return User{
-		ID:             rawUser.ID,
-		Username:       rawUser.Username,
-		EmailAddress:   rawUser.Email,
-		PasswordHash:   rawUser.PasswordHash,
-		DisplayName:    rawUser.DisplayName,
-		RegisteredAt:   rawUser.CreatedAt,
-		CurrentSession: currentSession,
-	}
-}
-
-type UserService struct {
-	queries *queries.Queries
-	db      *sql.DB
-	config  *yapp.Config
-
-	cache           map[int64]*User
-	usernameMapping map[string]int64
-}
-
-func NewUserService(db *sql.DB, config *yapp.Config) *UserService {
-	return &UserService{
-		queries: queries.New(db),
-		db:      db,
-		config:  config,
-
-		cache:           make(map[int64]*User),
-		usernameMapping: make(map[string]int64),
-	}
-}
-
 type CreateUserParams struct {
+	Username     string
+	EmailAddress string
+	PasswordHash []byte
+	DisplayName  string
+}
+
+type UserRegisterForm struct {
 	Username          string
 	EmailAddress      string
 	PlaintextPassword string
 	DisplayName       string
 }
 
-func (details CreateUserParams) Validate(config *yapp.Config) error {
+func (details UserRegisterForm) Validate(config *yapp.Config) error {
 	errs := make([]error, 0)
 	if details.Username == "" {
 		errs = append(errs, ErrUsernameFieldNotFilled)
@@ -118,7 +82,54 @@ func (details CreateUserParams) Validate(config *yapp.Config) error {
 	return nil
 }
 
-func (us *UserService) CheckUsed(ctx context.Context, details *CreateUserParams) error {
+type UserQuery struct {
+	UserId   int64
+	Username string
+	Email    string
+
+	Limit  int
+	Offset int
+
+	SearchName string
+
+	RegisteredBefore time.Time
+	RegisteredAfter  time.Time
+
+	Count bool
+}
+
+type UserQueryResult struct {
+	Users []*User
+	Count int
+}
+
+func (r UserQueryResult) One() *User {
+	if len(r.Users) == 0 {
+		return nil
+	}
+
+	return r.Users[0]
+}
+
+type UserDataLayer interface {
+	Create(ctx context.Context, details *CreateUserParams) (*User, error)
+	Query(ctx context.Context, query *UserQuery) (*UserQueryResult, error)
+	Update(ctx context.Context, oldUser *User, newUser *User) (*User, error)
+}
+
+type UserService struct {
+	dl     UserDataLayer
+	config *yapp.Config
+}
+
+func NewUserService(dl UserDataLayer, config *yapp.Config) *UserService {
+	return &UserService{
+		dl:     dl,
+		config: config,
+	}
+}
+
+func (us *UserService) CheckUsed(ctx context.Context, details *UserRegisterForm) error {
 	errs := make([]error, 0)
 
 	_, err := us.GetByUsername(ctx, details.Username)
@@ -130,11 +141,15 @@ func (us *UserService) CheckUsed(ctx context.Context, details *CreateUserParams)
 	}
 
 	if details.EmailAddress != "" && !us.config.Emails.AllowMultipleUsersOnOneEmail {
-		existingEmails, err := us.queries.GetUsersByEmail(ctx, details.EmailAddress)
-		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		existingEmails, err := us.dl.Query(ctx, &UserQuery{
+			Email: details.EmailAddress,
+			Limit: 1,
+			Count: true,
+		})
+		if err != nil {
 			return fmt.Errorf("determine if email is used: %w", err)
 		}
-		if len(existingEmails) != 0 {
+		if existingEmails.Count != 0 {
 			errs = append(errs, ErrEmailUsed)
 		}
 	}
@@ -147,7 +162,7 @@ func (us *UserService) CheckUsed(ctx context.Context, details *CreateUserParams)
 	return nil
 }
 
-func (us *UserService) Create(ctx context.Context, details *CreateUserParams) (*User, error) {
+func (us *UserService) Create(ctx context.Context, details *UserRegisterForm) (*User, error) {
 	if err := details.Validate(us.config); err != nil {
 		return nil, err
 	}
@@ -161,45 +176,44 @@ func (us *UserService) Create(ctx context.Context, details *CreateUserParams) (*
 		return nil, fmt.Errorf("GenerateFromPassword: %w", err)
 	}
 
-	rawUser, err := us.queries.CreateUser(ctx, queries.CreateUserParams{
+	user, err := us.dl.Create(ctx, &CreateUserParams{
 		Username:     details.Username,
-		Email:        details.EmailAddress,
+		EmailAddress: details.EmailAddress,
 		PasswordHash: passwordHash,
 		DisplayName:  details.DisplayName,
-		CreatedAt:    time.Now(),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("CreateUser: %w", err)
 	}
 
-	user := loadUser(rawUser)
-	return &user, nil
+	return user, nil
 }
 
 func (us *UserService) GetByID(ctx context.Context, id int64) (*User, error) {
-	rawUser, err := us.queries.GetUserByID(ctx, id)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+	query, err := us.dl.Query(ctx, &UserQuery{UserId: id})
+	if err != nil && !errors.Is(err, ErrUserNotExist) {
 		return nil, fmt.Errorf("GetUserByID: %w", err)
 	}
-	if errors.Is(err, sql.ErrNoRows) {
+	if errors.Is(err, ErrUserNotExist) {
 		return nil, ErrUserNotExist
 	}
 
-	user := loadUser(rawUser)
-	return &user, nil
+	user := query.One()
+
+	return user, nil
 }
 
 func (us *UserService) GetByUsername(ctx context.Context, username string) (*User, error) {
-	rawUser, err := us.queries.GetUserByUsername(ctx, username)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+	query, err := us.dl.Query(ctx, &UserQuery{Username: username})
+	if err != nil {
 		return nil, fmt.Errorf("GetUserByUsername: %w", err)
 	}
-	if errors.Is(err, sql.ErrNoRows) {
+	if query.Count == 0 {
 		return nil, ErrUserNotExist
 	}
 
-	user := loadUser(rawUser)
-	return &user, nil
+	user := query.One()
+	return user, nil
 }
 
 func (us *UserService) Update(ctx context.Context, user *User) (*User, error) {
@@ -212,10 +226,17 @@ func (us *UserService) SetSession(ctx context.Context, user *User, session *Sess
 		token = session.Token
 	}
 
-	_, err := us.queries.UpdateUserSession(ctx, queries.UpdateUserSessionParams{
-		CurrentSession: token,
+	newUser := &User{
 		ID:             user.ID,
-	})
+		Username:       user.Username,
+		EmailAddress:   user.EmailAddress,
+		PasswordHash:   user.PasswordHash,
+		DisplayName:    user.DisplayName,
+		RegisteredAt:   user.RegisteredAt,
+		CurrentSession: token,
+	}
+
+	_, err := us.dl.Update(ctx, user, newUser)
 	if err != nil {
 		return fmt.Errorf("set user session to new session: %w", err)
 	}
@@ -253,24 +274,25 @@ func (us *UserService) Authenticate(ctx context.Context, details *UserLoginForm)
 		return nil, err
 	}
 
-	rawUser, err := us.queries.GetUserByUsername(ctx, details.Username)
+	query, err := us.dl.Query(ctx, &UserQuery{Username: details.Username})
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, errors.Join(ErrBadForm, ErrIncorrectCredentials)
-		}
-
 		return nil, fmt.Errorf("authenticate user: %w", err)
 	}
 
-	if err := bcrypt.CompareHashAndPassword(rawUser.PasswordHash, []byte(details.PlaintextPassword)); err != nil {
+	if query.Count == 0 {
+		return nil, errors.Join(ErrBadForm, ErrIncorrectCredentials)
+	}
+
+	user := query.One()
+
+	if err := bcrypt.CompareHashAndPassword(user.PasswordHash, []byte(details.PlaintextPassword)); err != nil {
 		if errors.Is(err, bcrypt.ErrMismatchedHashAndPassword) {
 			return nil, errors.Join(ErrBadForm, ErrIncorrectCredentials)
 		}
 		return nil, fmt.Errorf("CompareHashAndPassword: %w", err)
 	}
 
-	user := loadUser(rawUser)
-	return &user, nil
+	return user, nil
 }
 
 func (us *UserService) Close() error {

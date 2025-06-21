@@ -9,7 +9,10 @@ var usernameValidator = regexp.MustCompile(`^[a-zA-Z0-9]+$`)
 
 var (
 	ErrNotImplemented = errors.New("not implemented")
-	ErrInvalidQuery   = errors.New("invalid query")
+
+	ErrInvalidQuery               = errors.New("invalid query")
+	ErrExistingAndOldDataMismatch = errors.New("existing and old data mismatches")
+	ErrCannotChangeDataId         = errors.New("cannot change data id")
 
 	ErrEmailRequired = errors.New("email required")
 	ErrEmailUsed     = errors.New("email is already used")

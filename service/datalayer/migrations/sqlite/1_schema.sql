@@ -22,11 +22,7 @@ CREATE TABLE IF NOT EXISTS sessions (
     expires_at DATETIME NOT NULL,
     expired BOOLEAN NOT NULL DEFAULT FALSE,
     owner_id INTEGER NOT NULL,
-    identifiers BLOB NOT NULL,
-
-    CONSTRAINT owner FOREIGN KEY (
-        owner_id
-    ) REFERENCES users (id)
+    identifiers BLOB NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS boards (
@@ -42,19 +38,7 @@ CREATE TABLE IF NOT EXISTS posts (
     posted_at DATETIME NOT NULL,
     author_id INTEGER NOT NULL,
     board_id TEXT NOT NULL,
-    replying_to INTEGER NULL,
-
-    CONSTRAINT author FOREIGN KEY (
-        author_id
-    ) REFERENCES users (id),
-
-    CONSTRAINT board FOREIGN KEY (
-        board_id
-    ) REFERENCES boards (id),
-
-    CONSTRAINT reply FOREIGN KEY (
-        replying_to
-    ) REFERENCES posts (id)
+    replying_to INTEGER NULL
 );
 
 -- +migrate Down

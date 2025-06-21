@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"time"
+
 	"yapp"
-	"yapp/service/datalayer/queries"
 )
 
 type Post struct {
@@ -54,35 +54,25 @@ func (r PostQueryResult) One() *Post {
 }
 
 type PostDataLayer interface {
-	Create(ctx context.Context, details *CreatePostParams) (*Post, error) // TODO Possibly take this out and make users use Update instead, basically a flexible Upsert.
+	Create(ctx context.Context, details *CreatePostParams) (*Post, error)
 	Query(ctx context.Context, query *PostQuery) (*PostQueryResult, error)
 	Update(ctx context.Context, oldPost *Post, newPost *Post) (*Post, error)
 }
 
 type PostService struct {
 	config *yapp.Config
-	data   PostDataLayer
-}
-
-func loadPost(rawPost queries.Post) Post {
-	return Post{
-		ID:       rawPost.ID,
-		Content:  rawPost.Content,
-		Posted:   rawPost.PostedAt,
-		AuthorID: rawPost.AuthorID,
-		BoardID:  rawPost.BoardID,
-	}
+	dl     PostDataLayer
 }
 
 func NewPostService(data PostDataLayer, config *yapp.Config) *PostService {
 	return &PostService{
 		config: config,
-		data:   data,
+		dl:     data,
 	}
 }
 
 func (ps *PostService) NewPost(ctx context.Context, author *User, post *CreatePostParams) (*Post, error) {
-	newPost, err := ps.data.Create(ctx, &CreatePostParams{
+	newPost, err := ps.dl.Create(ctx, &CreatePostParams{
 		Content:  post.Content,
 		BoardID:  "index",
 		AuthorId: author.ID,
@@ -96,7 +86,7 @@ func (ps *PostService) NewPost(ctx context.Context, author *User, post *CreatePo
 }
 
 func (ps *PostService) GetByID(ctx context.Context, id int64) (*Post, error) {
-	query, err := ps.data.Query(ctx, &PostQuery{
+	query, err := ps.dl.Query(ctx, &PostQuery{
 		PostId: id,
 	})
 	if err != nil {
@@ -120,7 +110,7 @@ func (ps *PostService) GetMany(ctx context.Context, filter *PostFilter) ([]*Post
 	if filter.Offset < 0 || filter.Limit < 0 {
 		return nil, errors.Join(ErrBadForm, ErrInvalidLimitOffset)
 	}
-	query, err := ps.data.Query(ctx, &PostQuery{
+	query, err := ps.dl.Query(ctx, &PostQuery{
 		BoardId: filter.BoardID,
 		Limit:   filter.Limit,
 		Offset:  filter.Offset,
@@ -133,7 +123,7 @@ func (ps *PostService) GetMany(ctx context.Context, filter *PostFilter) ([]*Post
 }
 
 func (ps *PostService) PostCount(ctx context.Context, boardID string) (int, error) {
-	query, err := ps.data.Query(ctx, &PostQuery{
+	query, err := ps.dl.Query(ctx, &PostQuery{
 		BoardId: boardID,
 		Count:   true,
 	})
