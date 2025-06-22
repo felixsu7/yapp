@@ -1,10 +1,7 @@
 package ui
 
 import (
-	"errors"
-
 	"yapp"
-	"yapp/service"
 
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
@@ -54,75 +51,6 @@ func forgotPasswordLink() Node {
 		Text("Forgot Password?"),
 		Disabled(),
 	)
-}
-
-func usernameField(errs error) TextField {
-	var classes string
-	footer := make(Group, 0)
-
-	if errors.Is(errs, service.ErrUsernameFieldNotFilled) {
-		footer = append(footer, errorSubscript("Not Filled In"))
-		classes = "is-danger"
-	}
-	if errors.Is(errs, service.ErrUserNotExist) {
-		footer = append(footer, errorSubscript("User Does Not Exist"))
-		classes = "is-danger"
-	}
-	if errors.Is(errs, service.ErrUserExist) {
-		footer = append(footer, errorSubscript("Username Has Already Been Used"))
-		classes = "is-danger"
-	}
-	if errors.Is(errs, service.ErrIncorrectCredentials) {
-		footer = append(footer, errorSubscript("Incorrect Credentials"))
-		classes = "is-danger"
-	}
-	if errors.Is(errs, service.ErrInvalidUsername) {
-		footer = append(footer, errorSubscript("Invalid Username"))
-		classes = "is-danger"
-	}
-	if errors.Is(errs, service.ErrUsernameTooShort) {
-		footer = append(footer, errorSubscript("Username is Too Short"))
-		classes = "is-danger"
-	}
-	if errors.Is(errs, service.ErrUsernameTooLong) {
-		footer = append(footer, errorSubscript("Username is Too Long"))
-		classes = "is-danger"
-	}
-
-	return TextField{
-		Name:    "username",
-		Classes: classes,
-		Footer:  Div(Class("mt-1"), footer),
-	}
-}
-
-func passwordField(errs error) TextField {
-	var classes string
-	footer := make(Group, 0)
-
-	if errors.Is(errs, service.ErrPasswordFieldNotFilled) {
-		footer = append(footer, errorSubscript("Not Filled In"))
-		classes = "is-danger"
-	}
-	if errors.Is(errs, service.ErrIncorrectCredentials) {
-		footer = append(footer, errorSubscript("Incorrect Credentials"))
-		classes = "is-danger"
-	}
-	if errors.Is(errs, service.ErrPasswordTooShort) {
-		footer = append(footer, errorSubscript("Password is Too Short"))
-		classes = "is-danger"
-	}
-	if errors.Is(errs, service.ErrPasswordTooLong) {
-		footer = append(footer, errorSubscript("Password is Too Long"))
-		classes = "is-danger"
-	}
-
-	return TextField{
-		Name:    "password",
-		Type:    "password",
-		Classes: classes,
-		Footer:  Div(Class("mt-1"), footer),
-	}
 }
 
 func errorSubscript(msg string) Node {

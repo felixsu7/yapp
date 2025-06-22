@@ -27,3 +27,14 @@ func ErrorPage(props ErrorProps) Node {
 		),
 	))
 }
+
+// Hack to pass around form values and requirements.
+type FormDetails struct {
+	Username    string
+	Email       string
+	DisplayName string
+}
+
+func (fd FormDetails) Error() string {
+	return "bad form"
+}

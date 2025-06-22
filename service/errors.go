@@ -35,8 +35,7 @@ var (
 	ErrUserNotExist = errors.New("user does not exist")
 
 	ErrIncorrectCredentials = errors.New("incorrect credentials")
-
-	ErrBadForm = errors.New("bad form")
+	ErrBadForm              = errors.New("bad form")
 
 	ErrPasswordFieldNotFilled = errors.New("password field not filled")
 	ErrPasswordTooLong        = errors.New("password too long")

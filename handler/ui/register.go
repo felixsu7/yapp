@@ -1,10 +1,7 @@
 package ui
 
 import (
-	"errors"
-
 	"yapp"
-	"yapp/service"
 
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
@@ -57,42 +54,4 @@ func registerFormDisclaimer() Node {
 		A(Text("Privacy Policy")),
 		Text("."),
 	))
-}
-
-func emailField(err error) TextField {
-	var classes string
-	footer := make(Group, 0)
-
-	if errors.Is(err, service.ErrEmailRequired) {
-		footer = append(footer, errorSubscript("Not Filled In"))
-		classes = "is-danger"
-	}
-	if errors.Is(err, service.ErrInvalidEmail) {
-		footer = append(footer, errorSubscript("Invalid Email Address"))
-		classes = "is-danger"
-	}
-	if errors.Is(err, service.ErrEmailUsed) {
-		footer = append(footer, errorSubscript("Email Address Has Already Been Used"))
-		classes = "is-danger"
-	}
-
-	return TextField{
-		Name:    "email",
-		Type:    "email",
-		Label:   Text("Email Address"),
-		Classes: classes,
-		Footer:  Div(Class("mt-1"), footer),
-	}
-}
-
-func displayNameField(err error) TextField {
-	var classes string
-	footer := make(Group, 0)
-
-	return TextField{
-		Name:    "display_name",
-		Label:   Group{Text("Display Name"), Span(Class("has-text-dark"), Text(" (Optional)"))},
-		Classes: classes,
-		Footer:  Div(Class("mt-1"), footer),
-	}
 }

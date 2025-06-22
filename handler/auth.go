@@ -66,13 +66,16 @@ func LoginSubmit(services *service.Services) http.HandlerFunc {
 			return
 		}
 
+		username := r.FormValue("username")
+		password := r.FormValue("password")
+
 		user, err := services.User.Authenticate(r.Context(), &service.UserLoginForm{
-			Username:          r.FormValue("username"),
-			PlaintextPassword: r.FormValue("password"),
+			Username:          username,
+			PlaintextPassword: password,
 		})
 		if err != nil {
 			if errors.Is(err, service.ErrBadForm) {
-				ui.SafeRender(w, ui.LoginPage(err))
+				ui.SafeRender(w, ui.LoginPage(errors.Join(err, ui.FormDetails{Username: username})))
 				return
 			}
 
@@ -118,16 +121,20 @@ func RegisterSubmit(services *service.Services) http.HandlerFunc {
 		if ShouldBeNotLoggedIn(w, r, services) != nil {
 			return
 		}
+		username := r.FormValue("username")
+		password := r.FormValue("password")
+		email := r.FormValue("email")
+		displayName := r.FormValue("display_name")
 
 		user, err := services.User.Create(r.Context(), &service.UserRegisterForm{
-			Username:          r.FormValue("username"),
-			PlaintextPassword: r.FormValue("password"),
-			EmailAddress:      r.FormValue("email"),
-			DisplayName:       r.FormValue("display_name"),
+			Username:          username,
+			PlaintextPassword: password,
+			EmailAddress:      email,
+			DisplayName:       displayName,
 		})
 		if err != nil {
 			if errors.Is(err, service.ErrBadForm) {
-				ui.SafeRender(w, ui.RegisterPage(err))
+				ui.SafeRender(w, ui.RegisterPage(errors.Join(err, ui.FormDetails{Username: username, Email: email, DisplayName: displayName})))
 				return
 			}
 
