@@ -97,6 +97,7 @@ func ViewPostList(services *service.Services) http.HandlerFunc {
 		}
 
 		var pageIdx int
+		searchKeywords := r.URL.Query().Get("search")
 
 		if r.PathValue("index") != "" {
 			var err error
@@ -114,6 +115,7 @@ func ViewPostList(services *service.Services) http.HandlerFunc {
 			BoardID: "index",
 			Limit:   10,
 			Offset:  pageIdx * 10,
+			Keyword: searchKeywords,
 		})
 		if err != nil {
 			InternalServerError(w, r, err)

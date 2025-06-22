@@ -465,12 +465,15 @@ func checkPost(post *service.Post, query *service.PostQuery) bool {
 	}
 
 	if query.Keywords != "" {
-		content := string(post.Content)
+		var met bool
 		for keyword := range strings.SplitSeq(query.Keywords, " ") {
-			if !strings.Contains(content, keyword) {
-				return false
+			if bytes.Contains(post.Content, []byte(strings.ToLower(keyword))) {
+				fmt.Println("met!", keyword)
+				met = true
 			}
 		}
+
+		return met
 	}
 
 	return true
@@ -496,9 +499,8 @@ func (dl *InMemPostDataLayer) Query(ctx context.Context, query *service.PostQuer
 
 	posts := make([]*service.Post, 0)
 	var offsetCounter int
-	counter := int64(1)
-	for range dl.counter {
-		post, exists := dl.posts[counter]
+	for i := range dl.counter {
+		post, exists := dl.posts[i]
 		if !exists {
 			continue
 		}
@@ -515,7 +517,6 @@ func (dl *InMemPostDataLayer) Query(ctx context.Context, query *service.PostQuer
 		if query.Limit != 0 && len(posts) >= query.Limit {
 			break
 		}
-		counter++
 	}
 
 	result := service.PostQueryResult{

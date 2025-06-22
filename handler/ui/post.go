@@ -80,10 +80,13 @@ func PostList(session SessionProps, posts []PostProps, currentIndex, maxIndex in
 }
 
 func searchBar() Node {
-	return Input(
-		Class("input is-normal mb-4"),
-		Type("text"),
-		Placeholder("Search"),
+	return Form(
+		Input(
+			Class("input is-normal mb-4"),
+			Name("search"),
+			Type("text"),
+			Placeholder("Search"),
+		),
 	)
 }
 

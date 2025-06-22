@@ -103,6 +103,7 @@ type PostFilter struct {
 	BoardID string
 	Limit   int
 	Offset  int
+	Keyword string
 	// SortOption ???
 }
 
@@ -111,9 +112,10 @@ func (ps *PostService) GetMany(ctx context.Context, filter *PostFilter) ([]*Post
 		return nil, errors.Join(ErrBadForm, ErrInvalidLimitOffset)
 	}
 	query, err := ps.dl.Query(ctx, &PostQuery{
-		BoardId: filter.BoardID,
-		Limit:   filter.Limit,
-		Offset:  filter.Offset,
+		BoardId:  filter.BoardID,
+		Limit:    filter.Limit,
+		Offset:   filter.Offset,
+		Keywords: filter.Keyword,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("PaginateNewestPosts query: %w", err)
