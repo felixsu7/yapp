@@ -62,6 +62,7 @@ func PostList(session SessionProps, posts []PostProps, currentIndex, maxIndex in
 	return baseLayout("Yapp: Post List", Section(Class("hero is-fullheight-with-navbar"),
 		navbar(session),
 		Div(Class("hero-body"), Div(Class("container"),
+			searchBar(),
 			paginate,
 			Br(),
 
@@ -76,6 +77,14 @@ func PostList(session SessionProps, posts []PostProps, currentIndex, maxIndex in
 		)),
 		footer(),
 	))
+}
+
+func searchBar() Node {
+	return Input(
+		Class("input is-normal mb-4"),
+		Type("text"),
+		Placeholder("Search"),
+	)
 }
 
 func paginatorNav(currentIndex, maxIndex int) Node {

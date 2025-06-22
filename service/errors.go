@@ -34,6 +34,10 @@ var (
 	ErrUserExist    = errors.New("user already does exist")
 	ErrUserNotExist = errors.New("user does not exist")
 
+	ErrBoardNotExist    = errors.New("board not exist")
+	ErrBoardExist       = errors.New("board exists")
+	ErrBoardIdNotFilled = errors.New("board id field not filled")
+
 	ErrIncorrectCredentials = errors.New("incorrect credentials")
 	ErrBadForm              = errors.New("bad form")
 

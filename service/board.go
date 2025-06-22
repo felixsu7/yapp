@@ -64,6 +64,28 @@ func NewBoardService(dl BoardDataLayer, config *yapp.Config) *BoardService {
 	}
 }
 
+func (bs *BoardService) Create(ctx context.Context, board *Board) (*Board, error) {
+	if board.ID == "" {
+		return nil, ErrBoardIdNotFilled
+	}
+	newBoard, err := bs.dl.Create(ctx, &CreateBoardParams{
+		Id:          board.ID,
+		Name:        board.Name,
+		Description: board.Description,
+		Category:    board.Category,
+	})
+
+	return newBoard, err
+}
+
+func (bs *BoardService) GetById(ctx context.Context, id string) (*Board, error) {
+	board, err := bs.dl.Query(ctx, &BoardQuery{BoardId: id})
+	if err != nil {
+		return nil, err
+	}
+	return board.One(), err
+}
+
 func (bs *BoardService) Close() error {
 	return ErrNotImplemented
 }

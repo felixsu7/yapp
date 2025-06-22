@@ -274,16 +274,14 @@ func (us *UserService) Authenticate(ctx context.Context, details *UserLoginForm)
 		return nil, err
 	}
 
-	query, err := us.dl.Query(ctx, &UserQuery{Username: details.Username})
-	if err != nil {
+	user, err := us.GetByUsername(ctx, details.Username)
+	if err != nil && !errors.Is(err, ErrUserNotExist) {
 		return nil, fmt.Errorf("authenticate user: %w", err)
 	}
 
-	if query.Count == 0 {
+	if errors.Is(err, ErrUserNotExist) {
 		return nil, errors.Join(ErrBadForm, ErrIncorrectCredentials)
 	}
-
-	user := query.One()
 
 	if err := bcrypt.CompareHashAndPassword(user.PasswordHash, []byte(details.PlaintextPassword)); err != nil {
 		if errors.Is(err, bcrypt.ErrMismatchedHashAndPassword) {

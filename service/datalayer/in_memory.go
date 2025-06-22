@@ -3,6 +3,9 @@ package datalayer
 import (
 	"bytes"
 	"context"
+	"encoding/json"
+	"fmt"
+	"io"
 	"strings"
 	"sync"
 	"time"
@@ -17,10 +20,47 @@ type InMemUserDataLayer struct {
 	mu sync.RWMutex
 }
 
+type usersSave struct {
+	Users   map[int64]*service.User
+	Counter int64
+}
+
 func NewInMemUserDataLayer() *InMemUserDataLayer {
 	return &InMemUserDataLayer{
 		users: make(map[int64]*service.User),
 	}
+}
+
+func NewInMemUserDataLayerFromJSON(r io.Reader) (*InMemUserDataLayer, error) {
+	decoded := usersSave{}
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return nil, fmt.Errorf("reading from r: %w", err)
+	}
+
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return nil, fmt.Errorf("unmarshaling json: %w", err)
+	}
+
+	return &InMemUserDataLayer{
+		users:   decoded.Users,
+		counter: decoded.Counter,
+	}, nil
+}
+
+func (dl *InMemUserDataLayer) Save(w io.Writer) error {
+	dl.mu.RLock()
+	defer dl.mu.RUnlock()
+
+	encoded, err := json.Marshal(usersSave{Users: dl.users, Counter: dl.counter})
+	if err != nil {
+		return fmt.Errorf("marshaling data layer to json: %w", err)
+	}
+	if _, err := w.Write(encoded); err != nil {
+		return fmt.Errorf("while writing marshaled data layer: %w", err)
+	}
+
+	return nil
 }
 
 func (dl *InMemUserDataLayer) Create(ctx context.Context, details *service.CreateUserParams) (*service.User, error) {
@@ -95,13 +135,7 @@ func (dl *InMemUserDataLayer) Query(ctx context.Context, query *service.UserQuer
 
 	users := make([]*service.User, 0, query.Limit)
 	var offsetCounter int
-	counter := int64(1)
-	for range dl.counter {
-		user, exists := dl.users[counter]
-		if !exists {
-			continue
-		}
-
+	for _, user := range dl.users {
 		if !checkUser(user, query) {
 			continue
 		}
@@ -114,7 +148,6 @@ func (dl *InMemUserDataLayer) Query(ctx context.Context, query *service.UserQuer
 		if query.Limit != 0 && len(users) >= query.Limit {
 			break
 		}
-		counter++
 	}
 
 	result := service.UserQueryResult{
@@ -180,15 +213,54 @@ type InMemSessionDataLayer struct {
 	mu sync.RWMutex
 }
 
+type sessionsSave struct {
+	Sessions map[string]*service.Session
+}
+
 func NewInMemSessionDataLayer() *InMemSessionDataLayer {
 	return &InMemSessionDataLayer{
 		sessions: make(map[string]*service.Session),
 	}
 }
 
+func NewInMemSessionDataLayerFromJSON(r io.Reader) (*InMemSessionDataLayer, error) {
+	decoded := sessionsSave{}
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return nil, fmt.Errorf("reading from r: %w", err)
+	}
+
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return nil, fmt.Errorf("unmarshaling json: %w", err)
+	}
+
+	return &InMemSessionDataLayer{
+		sessions: decoded.Sessions,
+	}, nil
+}
+
+func (dl *InMemSessionDataLayer) Save(w io.Writer) error {
+	dl.mu.RLock()
+	defer dl.mu.RUnlock()
+
+	encoded, err := json.Marshal(sessionsSave{Sessions: dl.sessions})
+	if err != nil {
+		return fmt.Errorf("marshaling data layer to json: %w", err)
+	}
+	if _, err := w.Write(encoded); err != nil {
+		return fmt.Errorf("while writing marshaled data layer: %w", err)
+	}
+
+	return nil
+}
+
 func (dl *InMemSessionDataLayer) Create(ctx context.Context, details *service.CreateSessionParams) (*service.Session, error) {
 	dl.mu.Lock()
 	defer dl.mu.Unlock()
+
+	if _, exists := dl.sessions[details.Token]; exists {
+		return nil, service.ErrSessionExist
+	}
 
 	session := &service.Session{
 		Token:   details.Token,
@@ -314,6 +386,43 @@ func NewInMemPostDataLayer() *InMemPostDataLayer {
 	return &InMemPostDataLayer{
 		posts: make(map[int64]*service.Post),
 	}
+}
+
+type postsSave struct {
+	Posts   map[int64]*service.Post
+	Counter int64
+}
+
+func NewInMemPostDataLayerFromJSON(r io.Reader) (*InMemPostDataLayer, error) {
+	decoded := postsSave{}
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return nil, fmt.Errorf("reading from r: %w", err)
+	}
+
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return nil, fmt.Errorf("unmarshaling json: %w", err)
+	}
+
+	return &InMemPostDataLayer{
+		posts:   decoded.Posts,
+		counter: decoded.Counter,
+	}, nil
+}
+
+func (dl *InMemPostDataLayer) Save(w io.Writer) error {
+	dl.mu.RLock()
+	defer dl.mu.RUnlock()
+
+	encoded, err := json.Marshal(postsSave{Posts: dl.posts, Counter: dl.counter})
+	if err != nil {
+		return fmt.Errorf("marshaling data layer to json: %w", err)
+	}
+	if _, err := w.Write(encoded); err != nil {
+		return fmt.Errorf("while writing marshaled data layer: %w", err)
+	}
+
+	return nil
 }
 
 func (dl *InMemPostDataLayer) Create(ctx context.Context, details *service.CreatePostParams) (*service.Post, error) {
@@ -460,6 +569,7 @@ func (dl *InMemPostDataLayer) Update(ctx context.Context, oldPost *service.Post,
 
 type InMemBoardDataLayer struct {
 	boards map[string]*service.Board
+	mu     sync.RWMutex
 }
 
 func NewInMemBoardDataLayer() *InMemBoardDataLayer {
@@ -468,14 +578,124 @@ func NewInMemBoardDataLayer() *InMemBoardDataLayer {
 	}
 }
 
-func (inmemboarddatalayer *InMemBoardDataLayer) Create(ctx context.Context, details *service.CreateBoardParams) (*service.Board, error) {
-	panic("not implemented") // TODO: Implement
+func (dl *InMemBoardDataLayer) Create(ctx context.Context, details *service.CreateBoardParams) (*service.Board, error) {
+	dl.mu.Lock()
+	defer dl.mu.Unlock()
+
+	if _, exists := dl.boards[details.Id]; exists {
+		return nil, service.ErrBoardExist
+	}
+
+	board := &service.Board{
+		ID:          details.Id,
+		Name:        details.Name,
+		Description: details.Description,
+		Category:    details.Category,
+	}
+
+	dl.boards[board.ID] = board
+
+	return board, nil
 }
 
-func (inmemboarddatalayer *InMemBoardDataLayer) Query(ctx context.Context, query *service.BoardQuery) (*service.BoardQueryResult, error) {
-	panic("not implemented") // TODO: Implement
+func checkBoard(board *service.Board, query *service.BoardQuery) bool {
+	if query.BoardId != "" && board.ID != query.BoardId {
+		return false
+	}
+	if query.Category != "" && board.Category != query.Category {
+		return false
+	}
+
+	if query.SearchName != "" {
+		if !strings.Contains(board.Name, query.SearchName) {
+			return false
+		}
+	}
+
+	if query.SearchDescription != "" {
+		if !strings.Contains(board.Description, query.SearchDescription) {
+			return false
+		}
+	}
+
+	return true
 }
 
-func (inmemboarddatalayer *InMemBoardDataLayer) Update(ctx context.Context, oldBoard *service.Board, newBoard *service.Board) (*service.Board, error) {
-	panic("not implemented") // TODO: Implement
+func (dl *InMemBoardDataLayer) Query(ctx context.Context, query *service.BoardQuery) (*service.BoardQueryResult, error) {
+	dl.mu.RLock()
+	defer dl.mu.RUnlock()
+
+	if query.BoardId != "" {
+		board, exists := dl.boards[query.BoardId]
+		if !exists {
+			return nil, service.ErrBoardNotExist
+		}
+		if !checkBoard(board, query) {
+			return &service.BoardQueryResult{}, nil
+		}
+		return &service.BoardQueryResult{
+			Boards: []*service.Board{board},
+			Count:  1,
+		}, nil
+	}
+
+	boards := make([]*service.Board, 0, query.Limit)
+	var offsetCounter int
+	for _, board := range dl.boards {
+		if !checkBoard(board, query) {
+			continue
+		}
+
+		if offsetCounter >= query.Offset {
+			boards = append(boards, board)
+		}
+		offsetCounter++
+
+		if query.Limit != 0 && len(boards) >= query.Limit {
+			break
+		}
+	}
+
+	result := service.BoardQueryResult{
+		Count: len(boards),
+	}
+
+	if !query.Count {
+		result.Boards = boards
+	}
+
+	return &result, nil
+}
+
+func (dl *InMemBoardDataLayer) Update(ctx context.Context, oldBoard *service.Board, newBoard *service.Board) (*service.Board, error) {
+	dl.mu.Lock()
+	defer dl.mu.Unlock()
+
+	// Should be changeable, but it isn't for now.
+	if oldBoard.ID != newBoard.ID {
+		return nil, service.ErrCannotChangeDataId
+	}
+
+	existingBoard, exists := dl.boards[oldBoard.ID]
+	if !exists {
+		return nil, service.ErrBoardNotExist
+	}
+
+	if existingBoard.ID != oldBoard.ID {
+		return nil, service.ErrExistingAndOldDataMismatch
+	}
+
+	if existingBoard.Name != oldBoard.Name {
+		return nil, service.ErrExistingAndOldDataMismatch
+	}
+
+	if existingBoard.Description != oldBoard.Description {
+		return nil, service.ErrExistingAndOldDataMismatch
+	}
+	if existingBoard.Category != oldBoard.Category {
+		return nil, service.ErrExistingAndOldDataMismatch
+	}
+
+	dl.boards[newBoard.ID] = newBoard
+	return newBoard, nil
 }

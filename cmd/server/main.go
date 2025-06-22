@@ -42,10 +42,43 @@ func main() {
 	// must(db.Ping())
 
 	// TODO TEMPORARY
+	var user *datalayer.InMemUserDataLayer
+	if file, err := os.Open("users.json"); err == nil {
+		user, err = datalayer.NewInMemUserDataLayerFromJSON(file)
+		if err != nil {
+			panic(err)
+		}
+		file.Close()
+	} else {
+		user = datalayer.NewInMemUserDataLayer()
+	}
+
+	var session *datalayer.InMemSessionDataLayer
+	if file, err := os.Open("sessions.json"); err == nil {
+		session, err = datalayer.NewInMemSessionDataLayerFromJSON(file)
+		if err != nil {
+			panic(err)
+		}
+		file.Close()
+	} else {
+		session = datalayer.NewInMemSessionDataLayer()
+	}
+
+	var post *datalayer.InMemPostDataLayer
+	if file, err := os.Open("posts.json"); err == nil {
+		post, err = datalayer.NewInMemPostDataLayerFromJSON(file)
+		if err != nil {
+			panic(err)
+		}
+		file.Close()
+	} else {
+		post = datalayer.NewInMemPostDataLayer()
+	}
+
 	services := &service.Services{
-		User:    service.NewUserService(datalayer.NewInMemUserDataLayer(), config),
-		Session: service.NewSessionService(datalayer.NewInMemSessionDataLayer(), config),
-		Post:    service.NewPostService(datalayer.NewInMemPostDataLayer(), config),
+		User:    service.NewUserService(user, config),
+		Session: service.NewSessionService(session, config),
+		Post:    service.NewPostService(post, config),
 		Board:   service.NewBoardService(datalayer.NewInMemBoardDataLayer(), config),
 		Config:  config,
 	}
@@ -99,6 +132,35 @@ func main() {
 	}
 
 	<-serverCtx.Done()
+	if file, err := os.OpenFile("users.json", os.O_WRONLY|os.O_CREATE, 0o600); err == nil {
+		err := user.Save(file)
+		if err != nil {
+			panic(err)
+		}
+		file.Close()
+	} else {
+		panic(err)
+	}
+
+	if file, err := os.OpenFile("sessions.json", os.O_WRONLY|os.O_CREATE, 0o600); err == nil {
+		err := session.Save(file)
+		if err != nil {
+			panic(err)
+		}
+		file.Close()
+	} else {
+		panic(err)
+	}
+
+	if file, err := os.OpenFile("posts.json", os.O_WRONLY|os.O_CREATE, 0o600); err == nil {
+		err := post.Save(file)
+		if err != nil {
+			panic(err)
+		}
+		file.Close()
+	} else {
+		panic(err)
+	}
 
 	logger.Info("server shut down.")
 }
